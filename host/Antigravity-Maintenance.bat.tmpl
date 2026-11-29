@@ -1,0 +1,132 @@
+@echo off
+"%SystemRoot%\System32\chcp.com" 936 >nul
+title Antigravity 汉化 + 监控插件 + 免TUN + AI工程套件 一体维护
+:menu
+if not exist "%LOCALAPPDATA%\Antigravity-maintenance\proxy-status.txt" (
+  "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Antigravity-maintenance\maintain.ps1" -WriteStatusFiles >nul 2>&1
+)
+if not exist "%LOCALAPPDATA%\Antigravity-maintenance\forge-status.txt" (
+  "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Antigravity-maintenance\maintain.ps1" -WriteStatusFiles >nul 2>&1
+)
+set ARSTATE=未知
+set LMSTATE=未知
+set PXSTATE=未知
+set FGSTATE=未同步
+if exist "%LOCALAPPDATA%\Antigravity-maintenance\restart-status.txt" set /p ARSTATE=<"%LOCALAPPDATA%\Antigravity-maintenance\restart-status.txt"
+if exist "%LOCALAPPDATA%\Antigravity-maintenance\locmode-status.txt" set /p LMSTATE=<"%LOCALAPPDATA%\Antigravity-maintenance\locmode-status.txt"
+if exist "%LOCALAPPDATA%\Antigravity-maintenance\proxy-status.txt" set /p PXSTATE=<"%LOCALAPPDATA%\Antigravity-maintenance\proxy-status.txt"
+if exist "%LOCALAPPDATA%\Antigravity-maintenance\forge-status.txt" set /p FGSTATE=<"%LOCALAPPDATA%\Antigravity-maintenance\forge-status.txt"
+cls
+echo ========================================================================
+echo    Antigravity 汉化 + 顶端监控 + 免TUN + AI工程套件 统一维护中心
+echo ========================================================================
+echo    当前：自动重启【%ARSTATE%】 ^| 汉化【%LMSTATE%】 ^| 免TUN【%PXSTATE%】
+echo    AI 工程套件（ag-forge + 图谱）：【%FGSTATE%】
+echo ------------------------------------------------------------------------
+echo    1. 一键更新并优化全部（汉化 + 插件 + 免TUN + AI工程套件联动）
+echo    2. 立即应用暂存包并优化（需先关闭客户端）
+echo    3. 还原官方英文原版（从 app.asar.bak，同时移除汉化与插件）
+echo    4. 查看维护日志
+echo    5. 切换“更新后自动重启生效”：【%ARSTATE%】
+echo    6. 仅从 GitHub 更新插件并自动执行汉化/免TUN优化
+echo    7. 切换汉化引擎模式：【%LMSTATE%】
+echo    8. 免TUN代理检测与一键同步（测试连通 + 同步代理配置）
+echo    9. 同步/体检 AI 工程套件 (ag-forge + 图谱工具链)：【%FGSTATE%】
+echo    0. 退出
+echo.
+"%SystemRoot%\System32\choice.exe" /c 1234567890 /n /m "请选择: "
+if errorlevel 10 goto end
+if errorlevel 9 goto syncforge
+if errorlevel 8 goto syncproxy
+if errorlevel 7 goto togglelocmode
+if errorlevel 6 goto pluginonly
+if errorlevel 5 goto togglerestart
+if errorlevel 4 goto showlog
+if errorlevel 3 goto restore
+if errorlevel 2 goto applyonly
+if errorlevel 1 goto check
+
+:check
+echo.
+echo 正在执行一键更新与优化（汉化 + GitHub最新版插件 + 免TUN同步）...
+echo 提示：如自动重启已开启，请等待下方出现 [完成] 后再操作客户端，期间勿提前手动重开。
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Antigravity-maintenance\maintain.ps1" -Once -UpdatePlugin -VerboseConsole
+echo.
+echo 正在联动同步与体检 AI 工程套件（CodeGraph + Graphify + ag-forge）...
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Antigravity-maintenance\maintain.ps1" -SyncForge -VerboseConsole
+echo.
+echo [完成] 汉化、插件更新、免TUN优化及 AI 工程套件联动校验已全部执行。按任意键返回。
+pause >nul
+goto menu
+
+:applyonly
+echo.
+echo 正在应用暂存汉化包、安装插件并执行免TUN优化...
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Antigravity-maintenance\maintain.ps1" -Once -ApplyOnly -VerboseConsole
+echo.
+echo [完成] 已尝试应用暂存包与插件优化（需先关闭 Antigravity）。按任意键返回。
+pause >nul
+goto menu
+
+:restore
+echo.
+echo 正在还原官方英文原版，请确保 Antigravity 已关闭...
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Antigravity-maintenance\maintain.ps1" -Restore -VerboseConsole
+echo.
+echo [完成] 按任意键返回。
+pause >nul
+goto menu
+
+:togglerestart
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Antigravity-maintenance\maintain.ps1" -ToggleAutoRestart
+echo.
+echo [完成] 按任意键返回。
+pause >nul
+goto menu
+
+:pluginonly
+echo.
+echo 正在从 GitHub 更新插件并自动执行汉化去重与免TUN优化...
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Antigravity-maintenance\maintain.ps1" -Once -PluginOnly -UpdatePlugin -VerboseConsole
+echo.
+echo [完成] 插件更新与优化已执行（如客户端运行中，请重启后生效）。按任意键返回。
+pause >nul
+goto menu
+
+:togglelocmode
+echo.
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Antigravity-maintenance\maintain.ps1" -ToggleLocalizationMode
+echo.
+echo [完成] 按任意键返回。
+pause >nul
+goto menu
+
+:syncproxy
+echo.
+echo 正在同步免TUN代理配置并检测连通性...
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Antigravity-maintenance\maintain.ps1" -SyncProxy -VerboseConsole
+echo.
+echo [完成] 免TUN检测与同步已完成。按任意键返回。
+pause >nul
+goto menu
+
+:syncforge
+echo.
+echo 正在同步与体检 AI 工程套件（CodeGraph + Graphify + ag-forge strict 校验）...
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%LOCALAPPDATA%\Antigravity-maintenance\maintain.ps1" -SyncForge -VerboseConsole
+echo.
+echo [完成] AI 工程套件同步与校验已执行。按任意键返回。
+pause >nul
+goto menu
+
+:showlog
+if exist "%LOCALAPPDATA%\Antigravity-maintenance\maintain.log" (
+  start "" notepad "%LOCALAPPDATA%\Antigravity-maintenance\maintain.log"
+) else (
+  echo 暂无日志文件。
+  pause >nul
+)
+goto menu
+
+:end
+exit /b 0

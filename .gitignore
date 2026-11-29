@@ -1,0 +1,36 @@
+# Logs & runtime state (never commit personal machine state)
+*.log
+*.log.*
+*.bak
+*.bak.*
+*.tmp
+*.tmp-*
+state.json
+settings.json
+toolchain-status.json
+*-status.txt
+modules.json
+installation.json
+
+# Binaries, downloaded archives & caches
+node_modules/
+context-viewer/
+downloads/
+staged/
+proxy-backup/
+repo/
+version.dll
+version.dll.disabled
+app.asar*
+
+# Workspace graph caches & Python artifacts
+.codegraph/
+graphify-out/
+__pycache__/
+*.pyc
+*.pyo
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini

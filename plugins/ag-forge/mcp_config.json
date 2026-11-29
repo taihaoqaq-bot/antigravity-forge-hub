@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "ag-forge-codegraph": {
+      "command": "C:/Tools/codegraph/current/node.exe",
+      "args": [
+        "--liftoff-only",
+        "--disable-warning=ExperimentalWarning",
+        "--max-semi-space-size=16",
+        "C:/Tools/codegraph/current/lib/dist/bin/codegraph.js",
+        "serve",
+        "--mcp",
+        "--no-telemetry"
+      ],
+      "env": {
+        "CODEGRAPH_TELEMETRY": "0"
+      }
+    }
+  }
+}
