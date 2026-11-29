@@ -20,5 +20,5 @@
 | 上游项目 | 协议 / 性质 | 借鉴的设计思想 |
 | :--- | :---: | :--- |
 | [`addyosmani/agent-skills`](https://github.com/addyosmani/agent-skills) | `MIT` | 借鉴其渐进式披露 SDLC 门禁、垂直切片规划、五轴 Code Review rubric、反借口表与证据验收纪律，浓缩重构至 `plugins/ag-forge/skills/ag-dev-forge/references/` |
-| [`google/elephant-goldfish-model`](https://github.com/google/elephant-goldfish-model) | `Apache-2.0` | 借鉴“大象起草 + 金鱼零上下文只读对抗评审”范式，设计 `plugins/ag-forge/agents/ag-forge-goldfish-reviewer.md` |
+| [`google/elephant-goldfish-model`](https://github.com/google/elephant-goldfish-model) | `Apache-2.0` | 借鉴“大象起草 + 金鱼零偏见对抗评审”范式，融入 `plugins/ag-forge/skills/ag-dev-forge/references/03-review-and-antiexcuse.md`（主会话 1x 费率自检，避免触发自定义 Agent 的 4x 额度倍率） |
 | [`udaysharmadev/Gravitas`](https://github.com/udaysharmadev/Gravitas) | 参考范式 | 借鉴“薄 Skill 入口 + 插件根目录 `hooks.json` 窄门禁”架构（针对 Windows `py -X utf8` 与窄工具匹配进行了重构） |

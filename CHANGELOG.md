@@ -1,0 +1,25 @@
+# 更新日志（Changelog）
+
+本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
+
+## [v1.1.0] - 2026-11-29
+
+### 核心变更（1x 省额度防倍率）
+- **移除自定义评审子代理**：删除 `plugins/ag-forge/agents/ag-forge-goldfish-reviewer.md`（插件严格校验 `agents 0`），彻底避免触发 Antigravity 自定义 Agent 的 **4x 额度倍率**消耗。
+- **五轴对抗自检并入主会话（1x 费率）**：将零偏见五轴对抗审查维度与 `PASS / CHANGES_REQUIRED` 固定输出格式整合至 `plugins/ag-forge/skills/ag-dev-forge/references/03-review-and-antiexcuse.md`，改由默认主 Agent 直接以 **1x 标准费率**执行自检（超大改动支持通过 `impact_pack.py --out` 落盘证据包后执行 `/compact` 或新开默认主会话完成零偏见核验）。
+
+### 规则与文档更新
+- **1x 防倍率约束落地**：在 `plugins/ag-forge/rules/AGENTS.md` 与 `plugins/ag-forge/skills/ag-dev-forge/SKILL.md` 中新增“全程默认主 Agent 单线程执行，禁自发派生自定义 Agent、并行子代理或 `/swarm`”规范。
+- **版本与说明同步**：将 `plugins/ag-forge/plugin.json` 版本迭代至 `1.1.0`，同步更新 `README.md` 与 `THIRD_PARTY_NOTICES.md`，并新增本 `CHANGELOG.md`。
+
+### 安装器修复（Windows）
+- **修复运行中覆盖安装嵌套问题**：在 `install.ps1` 新增 `Sync-DirectorySafe` 原地清理同步逻辑，解决 Antigravity 客户端运行中占用目录句柄时 `Remove-Item` + `Copy-Item` 可能触发的子目录套娃问题（继续严格保留 `.ps1` UTF-8 BOM）。
+
+---
+
+## [v1.0.0] - 2026-11-29
+
+### 首个开源版本发布
+- **Windows 一体化维护中心**：整合桌面 `Antigravity汉化维护.bat`（菜单 `1`–`9` + `0`）、`maintain.ps1`、开机守护 `guard-supervisor.ps1` 与 `stage-localize.js`，统一社区汉化去重、`antigravity-context-viewer`、免 TUN 动态代理发现与 `-SyncForge` 联动同步。
+- **双轨知识图谱工程套件（`ag-forge`）**：基于纯 ASCII `AG_TOOLS_ROOT`（默认 `C:\Tools`）自动化部署 `CodeGraph` MCP（单工具 `codegraph_explore`）与 `Graphify` CLI，配合五阶段工作流与会话内宿主防护 Hook。
+- **零侵入诊断微 Skill（`ag-host-bridge`）**：独立常驻、0 MCP / 0 Hook 的只读宿主健康体检与 `.bat` 菜单指引。

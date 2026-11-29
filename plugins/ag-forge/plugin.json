@@ -1,11 +1,11 @@
 {
   "name": "ag-forge",
   "displayName": "AG Forge（图谱驱动研发套件）",
-  "version": "1.0.0",
-  "description": "融合 CodeGraph 实时代码图谱与 Graphify 跨模态索引的工程套件：提供五阶段渐进式研发工作流、只读五轴对抗评审代理，以及轻量级 Windows 宿主安全护栏。",
+  "version": "1.1.0",
+  "description": "融合 CodeGraph 实时代码图谱与 Graphify 跨模态索引的工程套件：提供五阶段渐进式研发工作流、主会话 1x 费率五轴对抗自检（零自定义 Agent，避免 4x 额度损耗），以及轻量级 Windows 宿主安全护栏。",
   "suggestedPrompts": [
     "用 CodeGraph 梳理当前项目核心调用链并规划安全修改方案",
     "按五阶段流程实现需求并通过只读影响面与测试闭环验收",
-    "针对当前改动生成精简影响面证据包并做零上下文五轴审查"
+    "针对当前改动生成精简影响面证据包并由主 Agent 按五轴清单执行 1x 对抗自检"
   ]
 }

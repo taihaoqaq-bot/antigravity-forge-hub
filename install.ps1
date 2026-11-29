@@ -67,13 +67,18 @@ if (-not $NoDesktopShortcut) {
   Write-Host "[成功] 已生成桌面维护脚本：$batDst（CP936 CRLF）"
 }
 
+function Sync-DirectorySafe {
+  param([string]$Src, [string]$Dst)
+  New-Item -ItemType Directory -Force -Path $Dst | Out-Null
+  Get-ChildItem -LiteralPath $Dst -Force -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
+  Copy-Item -Path (Join-Path $Src '*') -Destination $Dst -Recurse -Force
+}
+
 $ConfigRoot = Join-Path $env:USERPROFILE '.gemini\config'
 $PluginDst  = Join-Path $ConfigRoot 'plugins\ag-forge'
 $SkillDst   = Join-Path $ConfigRoot 'skills\ag-host-bridge'
-New-Item -ItemType Directory -Force -Path (Split-Path -Parent $PluginDst), (Split-Path -Parent $SkillDst) | Out-Null
 
-if (Test-Path -LiteralPath $PluginDst) { Remove-Item -LiteralPath $PluginDst -Recurse -Force }
-Copy-Item -LiteralPath (Join-Path $RepoRoot 'plugins\ag-forge') -Destination $PluginDst -Recurse -Force
+Sync-DirectorySafe -Src (Join-Path $RepoRoot 'plugins\ag-forge') -Dst $PluginDst
 
 $mcpPath = Join-Path $PluginDst 'mcp_config.json'
 if (Test-Path -LiteralPath $mcpPath) {
@@ -84,8 +89,7 @@ if (Test-Path -LiteralPath $mcpPath) {
 }
 Write-Host "[成功] 已安装研发插件至 $PluginDst"
 
-if (Test-Path -LiteralPath $SkillDst) { Remove-Item -LiteralPath $SkillDst -Recurse -Force }
-Copy-Item -LiteralPath (Join-Path $RepoRoot 'skills\ag-host-bridge') -Destination $SkillDst -Recurse -Force
+Sync-DirectorySafe -Src (Join-Path $RepoRoot 'skills\ag-host-bridge') -Dst $SkillDst
 Write-Host "[成功] 已安装只读宿主诊断技能至 $SkillDst"
 
 if (-not $NoStartupGuard) {

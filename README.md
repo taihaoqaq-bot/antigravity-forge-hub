@@ -2,11 +2,12 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6.svg)](#环境要求)
+[![Version: v1.1.0](https://img.shields.io/badge/Version-v1.1.0-brightgreen.svg)](./CHANGELOG.md)
 
 面向 **Windows Antigravity Desktop / CLI** 的开源一体式维护与 AI 研发效率套件：
 
 - **客户端长效运维**：统一桌面 `.bat` 维护中心，集成社区最新汉化去重、顶部 `antigravity-context-viewer` 容量监控 + 压缩复水、双层免 TUN 代理同步、以及开机守护进程。
-- **双轨知识图谱与工程插件（`ag-forge`）**：以极低上下文增量接入 **CodeGraph**（实时单工具 MCP `codegraph_explore`）与 **Graphify**（纯 CLI 跨模态文档/SQL/PDF 图谱），搭配五阶段渐进式研发纪律、只读五轴对抗评审子代理，以及会话内宿主安全护栏。
+- **双轨知识图谱与工程插件（`ag-forge`）**：以极低上下文增量接入 **CodeGraph**（实时单工具 MCP `codegraph_explore`）与 **Graphify**（纯 CLI 跨模态文档/SQL/PDF 图谱），搭配五阶段渐进式研发纪律、主会话 1x 费率五轴对抗自检（零自定义 Agent，避免触发 4x 额度倍率），以及会话内宿主安全护栏。
 - **零侵入伴生诊断 Skill（`ag-host-bridge`）**：独立常驻且 **0 MCP / 0 Hook**，关闭 `ag-forge` 时依然可以纯只读体检汉化/代理/日志状态，并提示对应桌面 `.bat` 菜单项。
 
 ---
@@ -22,7 +23,7 @@ flowchart TD
     BRIDGE -. "指引运维操作" .-> BAT
     FORGE["可整包开关插件: plugins/ag-forge/"] --> CG["CodeGraph MCP (单工具 codegraph_explore)"]
     FORGE --> GR["Graphify CLI (Docs/SQL/PDF/ADR, 0 常驻 MCP 税)"]
-    FORGE --> WF["ag-dev-forge 五阶段 Skill + 只读五轴 Reviewer"]
+    FORGE --> WF["ag-dev-forge 五阶段 Skill + 1x 五轴自检清单"]
     FORGE --> HK["2 个极窄插件 Hook (SessionStart + PreToolUse 防护)"]
 ```
 
@@ -85,6 +86,7 @@ flowchart TD
    - `host/maintain.ps1` 按优先级自动解析代理：① `AntigravityContextMeter\modules.json` → ② `$env:AG_PROXY_URL` → ③ `$env:HTTPS_PROXY` / `$env:HTTP_PROXY` → ④ Windows 用户系统代理（`ProxyEnable=1`）；均未开启时自动直连。
    - 同步 Graphify 时会自动启用 `UV_SYSTEM_CERTS=true`，避免代理环境下 `uv` 出现 TLS 握手失败。
 3. **按场景启停插件（降负载与上下文控制）**：
+   - **1x 省额度防倍率设计**：`ag-forge` **不含**任何自定义 `agents/*.md` 代理，全程在默认主 Agent 以 **1x 标准费率** 完成读写、图谱查询与五轴对抗自检，不触发 Antigravity 自定义 Agent 4x 额度倍率；同时建议在设置中关闭闲置的多代理或高工具数插件（如 `swarm`、`data-agent-kit-plugin`）。
    - **开发 / 重构项目时**：保持 **Antigravity 设置 → Customizations（自定义）→ Plugins** 中的 `ag-forge` 开启，并在需要索引的代码库根目录运行一次 `codegraph init --local-only`。
    - **仅做 PPT / 设计 / 轻问答时**：可在界面或通过 CLI（`agy plugin disable ag-forge`）暂时关闭 `ag-forge`，立即释放全部代码图谱 MCP 上下文；独立微 Skill `ag-host-bridge` 仍保持可用。
    - **强烈推荐的额外减负**：若日常不使用 Google Cloud / BigQuery 数据管道，可在同一插件页面禁用内置的 `data-agent-kit-plugin`，能立刻减少 **37 个 Skill + 11 个 MCP + 2 个 Hook** 的常驻上下文消耗。
@@ -130,6 +132,7 @@ flowchart TD
 ```text
 antigravity-forge-hub/
 ├── .gitignore
+├── CHANGELOG.md
 ├── LICENSE
 ├── README.md
 ├── THIRD_PARTY_NOTICES.md
@@ -146,7 +149,6 @@ antigravity-forge-hub/
 │   ├── mcp_config.json
 │   ├── hooks.json
 │   ├── rules/AGENTS.md
-│   ├── agents/ag-forge-goldfish-reviewer.md
 │   ├── scripts/
 │   │   ├── hook_host_guard.py
 │   │   └── hook_session_probe.py
@@ -180,5 +182,5 @@ antigravity-forge-hub/
 | [colbymchenry/codegraph](https://github.com/colbymchenry/codegraph) | `MIT` | **运行时集成 + 逻辑借鉴**：主代码图谱 MCP；Windows rename-aside 热替换逻辑借鉴自其 `install.ps1` |
 | [Graphify-Labs/graphify](https://github.com/Graphify-Labs/graphify) | `Apache-2.0` | **运行时集成**：跨模态文档/SQL/PDF 知识图谱 CLI |
 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | `MIT` | **方法论借鉴**：提炼 Spec/Plan 垂直切片、五轴审查与反借口表纪律重写为轻量参考清单 |
-| [google/elephant-goldfish-model](https://github.com/google/elephant-goldfish-model) | `Apache-2.0` | **范式借鉴**：借鉴零上下文只读对抗评审理念设计 `ag-forge-goldfish-reviewer` |
+| [google/elephant-goldfish-model](https://github.com/google/elephant-goldfish-model) | `Apache-2.0` | **范式借鉴**：借鉴零偏见只读对抗评审理念，以主会话 1x 自检协议落盘至 `references/03-review-and-antiexcuse.md`（不派生 4x 自定义子代理） |
 | [udaysharmadev/Gravitas](https://github.com/udaysharmadev/Gravitas) | 参考范式 | **架构借鉴**：借鉴薄 Skill + 插件根目录窄门禁 Hook 结构 |
