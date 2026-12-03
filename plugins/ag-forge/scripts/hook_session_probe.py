@@ -49,6 +49,23 @@ def main() -> int:
     elif toolchain and toolchain.get("agForge", {}).get("exists") and not toolchain.get("agForge", {}).get("strictValid"):
         notices.append("ag-forge validation stale (.bat [9])")
 
+    if toolchain:
+        pending_updates: list[str] = []
+        for key, label in (
+            ("forgeHub", "forgeHub"),
+            ("contextViewer", "CV"),
+            ("codegraph", "CG"),
+            ("graphify", "Graphify"),
+        ):
+            comp = toolchain.get(key)
+            if isinstance(comp, dict) and comp.get("updateAvailable"):
+                ver = str(comp.get("latestVersion") or "").strip().lstrip("vV")
+                pending_updates.append(f"{label} v{ver}" if ver else label)
+        if pending_updates:
+            notices.append(
+                f"GitHub updates pending: {', '.join(pending_updates)} (.bat [1]/[6]/[9] to confirm)"
+            )
+
     ws_candidates: list[Path] = []
     for p in payload.get("workspacePaths") or []:
         if isinstance(p, str) and p.strip():

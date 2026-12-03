@@ -2,6 +2,17 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
+## [v1.2.0] - 2026-12-03
+
+### 插件结构重构与 GitHub 新版本命令行交互确认机制
+- **显式更新策略清单**：在 `plugins/ag-forge/scripts/update_policy.json` 中声明 `mode: "prompt"`、`autoUpdate: false`、`defaultChoice: "no"` 与全部 4 个追踪组件（`Antigravity Forge Hub`、`antigravity-context-viewer`、`CodeGraph`、`Graphify`）元数据。
+- **`ag-forge` 元数据升级**：`plugins/ag-forge/plugin.json` 升级至 `1.2.0`，补齐标准字段 `homepage` 与 `repository`，并通过 `agy plugin validate --strict` 严格校验（`agents: 0`）。
+- **检测到新版本不再直接覆盖**：改造 `host/maintain.ps1`，在 `Update-ContextViewerFromGitHub`、`Sync-CodeGraphToolchain`、`Sync-GraphifyToolchain` 及新增的 `Sync-ForgeHubRelease` 中统一接入 `Confirm-GitHubReleaseUpdate` 门禁——展示当前本地版本、GitHub 最新版本与 Release 链接，由用户在命令行输入 `[y/N]`（直接回车默认 `N` 保留当前版本），仅明确选择 `y` 时才下载并更新。
+- **非交互与单机诊断增强**：后台常驻守护及非交互调用自动跳过更新写入，仅持久化 `updateAvailable` / `latestVersion` / `releaseUrl` 至 `toolchain-status.json`；新增 `-CheckUpdatesOnly`、`-SyncHub`、`-SkipSelfUpdate`、`-AutoApproveUpdates` 开关。
+- **宿主诊断与门禁联动**：更新 `hook_session_probe.py`、`hook_host_guard.py`、`host_doctor.py`、`ag-host-bridge/SKILL.md`、`host/Antigravity-Maintenance.bat.tmpl` 与 `install.ps1`（首次安装传 `-SkipSelfUpdate` 避免重复提示自更新）。
+
+---
+
 ## [v1.1.0] - 2026-11-29
 
 ### 核心变更（1x 省额度防倍率）

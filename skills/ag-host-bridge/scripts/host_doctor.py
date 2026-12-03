@@ -155,6 +155,27 @@ def collect_report() -> dict[str, Any]:
     gr_exe = tools_root / "uv-tools" / "graphifyy" / "Scripts" / "graphify.exe"
     forge_manifest = gemini_cfg / "plugins" / "ag-forge" / "plugin.json"
 
+    available_updates: list[dict[str, Any]] = []
+    if toolchain:
+        for key, display_name in (
+            ("forgeHub", "Antigravity Forge Hub"),
+            ("contextViewer", "antigravity-context-viewer"),
+            ("codegraph", "CodeGraph"),
+            ("graphify", "Graphify"),
+        ):
+            comp = toolchain.get(key)
+            if isinstance(comp, dict) and comp.get("updateAvailable"):
+                available_updates.append(
+                    {
+                        "component": key,
+                        "name": display_name,
+                        "currentVersion": comp.get("version"),
+                        "latestVersion": comp.get("latestVersion"),
+                        "userSkipped": bool(comp.get("userSkipped")),
+                        "releaseUrl": comp.get("releaseUrl"),
+                    }
+                )
+
     warnings = read_log_warnings(maint_dir / "maintain.log")
     recommendations: list[str] = []
 
@@ -197,6 +218,16 @@ def collect_report() -> dict[str, Any]:
         recommendations.append(
             "ag-forge / CodeGraph / Graphify toolchain incomplete or unvalidated: run .bat option [9]."
         )
+    if available_updates:
+        summary_items = [
+            f"{u['name']} ({u.get('currentVersion') or '?'} -> {u.get('latestVersion') or '?'})"
+            for u in available_updates
+        ]
+        recommendations.append(
+            "GitHub updates available (manual CLI confirmation required): "
+            + ", ".join(summary_items)
+            + " — run Desktop .bat [1], [6], or [9] and choose [y/N]."
+        )
 
     return {
         "toolsRoot": str(tools_root),
@@ -211,6 +242,8 @@ def collect_report() -> dict[str, Any]:
         },
         "contextViewer": {
             "meterVersion": (inst or {}).get("meterVersion"),
+            "latestVersion": ((toolchain or {}).get("contextViewer") or {}).get("latestVersion"),
+            "updateAvailable": bool(((toolchain or {}).get("contextViewer") or {}).get("updateAvailable")),
             "chineseEnabled": mod_ch.get("enabled"),
             "chineseBrandTitle": mod_ch.get("brandTitle"),
             "enhancePromptTier": mod_enh.get("promptTier"),
@@ -234,11 +267,15 @@ def collect_report() -> dict[str, Any]:
             "graphifyExeExists": gr_exe.exists(),
             "agForgePluginExists": forge_manifest.exists(),
             "statusFilePresent": toolchain is not None,
+            "forgeHub": (toolchain or {}).get("forgeHub"),
+            "contextViewer": (toolchain or {}).get("contextViewer"),
             "codegraph": (toolchain or {}).get("codegraph"),
             "graphify": (toolchain or {}).get("graphify"),
             "agForge": (toolchain or {}).get("agForge"),
+            "updatePolicy": (toolchain or {}).get("updatePolicy"),
             "errors": [e for e in (toolchain_err,) if e],
         },
+        "availableUpdates": available_updates,
         "recentLogWarnings": warnings,
         "recommendations": recommendations,
     }
@@ -258,6 +295,12 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- **No-TUN Proxy**: enabled=`{p['enabled']}`, url=`{p['proxyUrl']}`, tcpReachable=`{p['tcpReachable']}`, loopbackBypass=`{p['hasLoopbackBypass']}`, version.dll=`{p['versionDllPresent']}`, agyTargeted=`{p['agyInTargetProcesses']}`",
         f"- **AI Forge Toolchain**: codegraphNode=`{f['codegraphNodeExists']}`, graphifyExe=`{f['graphifyExeExists']}`, agForgePlugin=`{f['agForgePluginExists']}`, strictValid=`{(f.get('agForge') or {}).get('strictValid')}`",
     ]
+    if report.get("availableUpdates"):
+        upd_texts = [
+            f"`{u['name']}` v`{u.get('currentVersion') or '?'}` -> v`{u.get('latestVersion') or '?'}`"
+            for u in report["availableUpdates"]
+        ]
+        lines.append(f"- **GitHub Updates Available (CLI Confirm Required)**: {'; '.join(upd_texts)}")
     if report["recentLogWarnings"]:
         lines.append("- **Recent `maintain.log` WARN/ERROR**:")
         for w in report["recentLogWarnings"]:

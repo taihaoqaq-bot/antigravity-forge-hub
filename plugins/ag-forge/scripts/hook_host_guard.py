@@ -25,7 +25,7 @@ KILL_HOST_RE = re.compile(
 )
 
 MAINTAIN_MUTATE_RE = re.compile(
-    r"(?is)\bmaintain\.ps1\b[^;\r\n]*-(Once|ApplyOnly|Restore|ToggleAutoRestart|ToggleLocalizationMode|SyncProxy|UpdatePlugin|PluginOnly|SyncForge)\b"
+    r"(?is)\bmaintain\.ps1\b[^;\r\n]*-(Once|ApplyOnly|Restore|ToggleAutoRestart|ToggleLocalizationMode|SyncProxy|UpdatePlugin|PluginOnly|SyncForge|SyncHub|AutoApproveUpdates)\b"
 )
 
 PROTECTED_ANCHOR_RE = re.compile(

@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6.svg)](#环境要求)
-[![Version: v1.1.0](https://img.shields.io/badge/Version-v1.1.0-brightgreen.svg)](./CHANGELOG.md)
+[![Version: v1.2.0](https://img.shields.io/badge/Version-v1.2.0-brightgreen.svg)](./CHANGELOG.md)
 
 面向 **Windows Antigravity Desktop / CLI** 的开源一体式维护与 AI 研发效率套件：
 
@@ -64,16 +64,35 @@ flowchart TD
 
 | 按键 | 功能说明 |
 | :---: | :--- |
-| **`1`** | **一键更新并优化全部（联动）**：更新汉化 + GitHub 最新 `antigravity-context-viewer` + 去重与免 TUN 同步，并在完成后自动联动 `-SyncForge` 同步图谱工具链与严格校验 |
+| **`1`** | **一键检查并优化全部（联动）**：汉化 + 检查 GitHub 最新 `antigravity-context-viewer` + 去重与免 TUN 同步，并在完成后自动联动 `-SyncForge` 检查图谱工具链与 Forge Hub 新版（**发现新版时会在命令行询问确认**） |
 | `2` | 立即应用已暂存更新并注入插件（需先退出 Antigravity） |
 | `3` | 从 `app.asar.bak` 还原官方英文原版（同时移除汉化与注入插件） |
 | `4` | 使用记事本打开 `maintain.log` 排查日志 |
 | `5` | 切换“更新后自动重启生效”开关 |
-| `6` | 仅从 GitHub 更新 `antigravity-context-viewer` 并自动执行汉化去重/免 TUN 优化 |
+| `6` | 仅检查 GitHub `antigravity-context-viewer` 新版本（**发现新版时询问是否更新**）并自动执行汉化去重/免 TUN 优化 |
 | `7` | 切换汉化引擎模式（社区最新去重 vs 纯插件内置） |
 | `8` | 同步免 TUN 代理配置并执行连通性校验 |
-| **`9`** | **单独同步与体检 AI 工程套件**：检查/热升级 `CodeGraph` 与 `Graphify`，并运行 `agy plugin validate --strict` |
+| **`9`** | **检查/同步与体检 AI 工程套件**：检查 `Forge Hub`、`CodeGraph` 与 `Graphify` 新版本（**发现新版时逐项在命令行询问是否更新**），并运行 `agy plugin validate --strict` |
 | `0` | 退出 |
+
+---
+
+## 交互式 GitHub 版本检测与确认更新
+
+从 **v1.2.0** 起，插件内新增显式更新策略声明 [plugins/ag-forge/scripts/update_policy.json](./plugins/ag-forge/scripts/update_policy.json)（`mode: "prompt"`、`autoUpdate: false`、`defaultChoice: "no"`），维护脚本对以下 4 个组件均采用 **「先检测展示、再命令行询问确认」** 机制，不再检测到 GitHub 新版本就直接静默覆盖：
+
+- **Antigravity Forge Hub**（`taihaoqaq-bot/antigravity-forge-hub`）
+- **antigravity-context-viewer**（`elviscjn-cjn/antigravity-context-viewer`）
+- **CodeGraph**（`colbymchenry/codegraph`）
+- **Graphify**（`Graphify-Labs/graphify` / PyPI `graphifyy`）
+
+工作规则：
+1. **交互终端确认 `[y/N]`**：当在桌面 `.bat` 或带 `-VerboseConsole` 的命令行中检测到 GitHub 有新版本时，会打印当前版本、GitHub 最新版本与 Release 详情链接，并询问是否更新——输入 `y`（或 `yes`）才下载更新，输入 `n` 或直接回车（默认 `N`）则保留当前版本。
+2. **后台与非交互保护**：后台常驻守护或无交互输入流运行时**一律自动跳过下载更新**，仅把待更新信息写入 `toolchain-status.json`（并在桌面 `.bat` 状态与 `ag-host-bridge` 体检中提示有新版），等待你亲自打开 `.bat` 决定。
+3. **首次缺失安装与命令行辅助开关**：新机器本地尚未安装某个工具链组件时仍会自动首次安装；命令行也可直接传入：
+   - `-CheckUpdatesOnly`：纯只读检查 4 个组件的 GitHub 新版本并输出对照表，绝不下载或修改本地文件；
+   - `-SyncHub`：仅检查并交互式自更新 `Antigravity Forge Hub` 套件本身；
+   - `-AutoApproveUpdates`：仅供自动化 CI/无人值守脚本显式授权跳过交互确认（桌面 `.bat` 永不启用）。
 
 ---
 
@@ -151,7 +170,8 @@ antigravity-forge-hub/
 │   ├── rules/AGENTS.md
 │   ├── scripts/
 │   │   ├── hook_host_guard.py
-│   │   └── hook_session_probe.py
+│   │   ├── hook_session_probe.py
+│   │   └── update_policy.json
 │   └── skills/ag-dev-forge/
 │       ├── SKILL.md
 │       ├── scripts/

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "mode": "prompt",
+  "autoUpdate": false,
+  "defaultChoice": "no",
+  "nonInteractiveBehavior": "skip",
+  "components": {
+    "forgeHub": {
+      "displayName": "Antigravity Forge Hub (ag-forge 插件与维护套件)",
+      "repo": "taihaoqaq-bot/antigravity-forge-hub",
+      "latestUrl": "https://github.com/taihaoqaq-bot/antigravity-forge-hub/releases/latest",
+      "releasesBaseUrl": "https://github.com/taihaoqaq-bot/antigravity-forge-hub/releases"
+    },
+    "contextViewer": {
+      "displayName": "antigravity-context-viewer (顶端监控插件)",
+      "repo": "elviscjn-cjn/antigravity-context-viewer",
+      "latestUrl": "https://github.com/elviscjn-cjn/antigravity-context-viewer/releases/latest",
+      "releasesBaseUrl": "https://github.com/elviscjn-cjn/antigravity-context-viewer/releases"
+    },
+    "codegraph": {
+      "displayName": "CodeGraph (代码图谱 MCP 与 CLI)",
+      "repo": "colbymchenry/codegraph",
+      "latestUrl": "https://github.com/colbymchenry/codegraph/releases/latest",
+      "releasesBaseUrl": "https://github.com/colbymchenry/codegraph/releases"
+    },
+    "graphify": {
+      "displayName": "Graphify (跨模态知识图谱 CLI)",
+      "repo": "Graphify-Labs/graphify",
+      "latestUrl": "https://github.com/Graphify-Labs/graphify/releases/latest",
+      "releasesBaseUrl": "https://github.com/Graphify-Labs/graphify/releases",
+      "pypiPackage": "graphifyy"
+    }
+  }
+}

@@ -10,13 +10,17 @@
   [switch]$UpdatePlugin,
   [switch]$PluginOnly,
   [switch]$SyncForge,
+  [switch]$SyncHub,
+  [switch]$CheckUpdatesOnly,
+  [switch]$SkipSelfUpdate,
+  [switch]$AutoApproveUpdates,
   [switch]$VerboseConsole
 )
 
 $ErrorActionPreference = 'SilentlyContinue'
 
 # 常驻守护只允许一个实例；菜单/单次命令不占用守护互斥量
-if (-not ($Once -or $ApplyOnly -or $Restore -or $ToggleAutoRestart -or $AutoRestartStatus -or $ToggleLocalizationMode -or $SyncProxy -or $WriteStatusFiles -or $PluginOnly -or $SyncForge)) {
+if (-not ($Once -or $ApplyOnly -or $Restore -or $ToggleAutoRestart -or $AutoRestartStatus -or $ToggleLocalizationMode -or $SyncProxy -or $WriteStatusFiles -or $PluginOnly -or $SyncForge -or $SyncHub -or $CheckUpdatesOnly)) {
   try {
     $script:GuardMutex = New-Object System.Threading.Mutex($false, 'Local\AntigravityMaintenanceGuard')
     if (-not $script:GuardMutex.WaitOne(0)) { exit 0 }
@@ -48,24 +52,37 @@ $CvStateDir     = Join-Path $env:LOCALAPPDATA 'AntigravityContextMeter'
 $CvModulesPath  = Join-Path $CvStateDir 'modules.json'
 $CvLiveDir      = Join-Path $CvStateDir 'live-runtime'
 $CvFallbackDir  = if ($env:AG_CV_FALLBACK_DIR -and $env:AG_CV_FALLBACK_DIR.Trim()) { $env:AG_CV_FALLBACK_DIR.Trim() } else { $null }
-$CvLatestUrl    = 'https://github.com/elviscjn-cjn/antigravity-context-viewer/releases/latest'
-$CvDownloadBase = 'https://github.com/elviscjn-cjn/antigravity-context-viewer/releases/download'
+$CvRepoUrl      = 'https://github.com/elviscjn-cjn/antigravity-context-viewer'
+$CvLatestUrl    = "$CvRepoUrl/releases/latest"
+$CvDownloadBase = "$CvRepoUrl/releases/download"
 $CurlExe        = Join-Path $env:WINDIR 'System32\curl.exe'
 if (-not (Test-Path -LiteralPath $CurlExe)) { $CurlExe = 'curl.exe' }
+
+$ForgeHubScriptVersion = '1.2.0'
+$ForgeHubRepoUrl       = 'https://github.com/taihaoqaq-bot/antigravity-forge-hub'
+$ForgeHubLatestUrl     = "$ForgeHubRepoUrl/releases/latest"
+$ForgeHubArchiveBase   = "$ForgeHubRepoUrl/archive/refs/tags"
 
 $ToolsRoot             = if ($env:AG_TOOLS_ROOT -and $env:AG_TOOLS_ROOT.Trim()) { $env:AG_TOOLS_ROOT.Trim().TrimEnd('\', '/') } else { 'C:\Tools' }
 $CodeGraphRoot         = Join-Path $ToolsRoot 'codegraph'
 $CodeGraphCurrent      = Join-Path $CodeGraphRoot 'current'
-$CodeGraphLatestUrl    = 'https://github.com/colbymchenry/codegraph/releases/latest'
-$CodeGraphDownloadBase = 'https://github.com/colbymchenry/codegraph/releases/download'
+$CodeGraphRepoUrl      = 'https://github.com/colbymchenry/codegraph'
+$CodeGraphLatestUrl    = "$CodeGraphRepoUrl/releases/latest"
+$CodeGraphDownloadBase = "$CodeGraphRepoUrl/releases/download"
 $UvToolsDir            = Join-Path $ToolsRoot 'uv-tools'
 $UvBinDir              = Join-Path $ToolsRoot 'bin'
 $UvPythonDir           = Join-Path $ToolsRoot 'uv-python'
 $GraphifyExe           = Join-Path $UvToolsDir 'graphifyy\Scripts\graphify.exe'
+$GraphifyRepoUrl       = 'https://github.com/Graphify-Labs/graphify'
+$GraphifyLatestUrl     = "$GraphifyRepoUrl/releases/latest"
+$GraphifyPypiUrl       = 'https://pypi.org/pypi/graphifyy/json'
 $ForgePluginDir        = Join-Path $env:USERPROFILE '.gemini\config\plugins\ag-forge'
 $HostBridgeDir         = Join-Path $env:USERPROFILE '.gemini\config\skills\ag-host-bridge'
 $ToolchainStatusPath   = Join-Path $MaintDir 'toolchain-status.json'
 $ForgeStatusPath       = Join-Path $MaintDir 'forge-status.txt'
+
+$script:UpdateDecisionCache = @{}
+$script:LastContextViewerCheck = $null
 
 $AsarLibPath    = Join-Path $MaintDir 'node_modules\@electron\asar\lib\asar.js'
 $DefaultLocMode = if (Test-Path -LiteralPath $AsarLibPath) { 'community' } else { 'plugin' }
@@ -258,6 +275,177 @@ function Compare-SemVer {
   return 0
 }
 
+function Get-ForgeUpdatePolicy {
+  $policy = @{
+    schemaVersion          = 1
+    mode                   = 'prompt'
+    autoUpdate             = $false
+    defaultChoice          = 'no'
+    nonInteractiveBehavior = 'skip'
+  }
+  $candidates = @(
+    (Join-Path $ForgePluginDir 'scripts\update_policy.json'),
+    (Join-Path (Split-Path -Parent $PSScriptRoot) 'plugins\ag-forge\scripts\update_policy.json')
+  )
+  foreach ($p in $candidates) {
+    if ($p -and (Test-Path -LiteralPath $p)) {
+      try {
+        $raw = Get-Content -LiteralPath $p -Raw -Encoding UTF8 | ConvertFrom-Json
+        if ($raw) {
+          if ($null -ne $raw.schemaVersion) { $policy.schemaVersion = [int]$raw.schemaVersion }
+          if ($raw.mode) { $policy.mode = [string]$raw.mode }
+          if ($null -ne $raw.autoUpdate) { $policy.autoUpdate = [bool]$raw.autoUpdate }
+          if ($raw.defaultChoice) { $policy.defaultChoice = [string]$raw.defaultChoice }
+          if ($raw.nonInteractiveBehavior) { $policy.nonInteractiveBehavior = [string]$raw.nonInteractiveBehavior }
+          $policy.policyPath = $p
+          break
+        }
+      } catch {}
+    }
+  }
+  return $policy
+}
+
+function Test-IsInteractiveConsole {
+  if (-not $VerboseConsole) { return $false }
+  if ($env:AG_ALLOW_PIPED_PROMPT -eq '1') { return $true }
+  try {
+    if (-not [Environment]::UserInteractive) { return $false }
+    if ($Host.Name -eq 'ServerRemoteHost') { return $false }
+    if ([Console]::IsInputRedirected) { return $false }
+    return $true
+  } catch {
+    return $false
+  }
+}
+
+function Parse-UpdateConfirmationInput {
+  param([string]$RawInput)
+  if ($null -eq $RawInput) { return 'no' }
+  $norm = $RawInput.Trim().ToLowerInvariant()
+  if ($norm -eq '' -or $norm -in @('n', 'no', '否')) { return 'no' }
+  if ($norm -in @('y', 'yes', '是')) { return 'yes' }
+  return 'invalid'
+}
+
+function Confirm-GitHubReleaseUpdate {
+  param(
+    [string]$ComponentKey,
+    [string]$ComponentName,
+    [string]$CurrentVersion,
+    [string]$LatestVersion,
+    [string]$ReleaseUrl
+  )
+  $cacheKey = "$ComponentKey::$LatestVersion"
+  if ($script:UpdateDecisionCache.ContainsKey($cacheKey)) {
+    return [bool]$script:UpdateDecisionCache[$cacheKey]
+  }
+
+  $curDisplay = if ($CurrentVersion -and $CurrentVersion -ne '0.0.0') { "v$CurrentVersion" } else { '未知/未记录' }
+
+  if ($CheckUpdatesOnly) {
+    Write-Log "检测到 $ComponentName 有 GitHub 新版本 v$LatestVersion（本地 $curDisplay，仅检查模式不更新）：$ReleaseUrl"
+    return $false
+  }
+
+  if ($AutoApproveUpdates) {
+    Write-Log "检测到 $ComponentName 新版本 v$LatestVersion（本地 $curDisplay），已按 -AutoApproveUpdates 自动确认更新"
+    $script:UpdateDecisionCache[$cacheKey] = $true
+    return $true
+  }
+
+  if (-not (Test-IsInteractiveConsole)) {
+    Write-Log "检测到 $ComponentName 有 GitHub 新版本 v$LatestVersion（本地 $curDisplay），当前为非交互模式已跳过自动更新；请通过桌面 Antigravity汉化维护.bat 手动确认（$ReleaseUrl）" 'WARN'
+    return $false
+  }
+
+  Write-Log "检测到 $ComponentName 有 GitHub 新版本 v$LatestVersion（本地 $curDisplay），等待用户命令行确认..."
+  Write-Host ''
+  Write-Host '========================================================================' -ForegroundColor Cyan
+  Write-Host "  [GitHub 新版本提示] $ComponentName" -ForegroundColor Cyan
+  Write-Host "  当前本地版本: $curDisplay"
+  Write-Host "  GitHub 最新版: v$LatestVersion" -ForegroundColor Green
+  if ($ReleaseUrl) {
+    Write-Host "  发布详情链接: $ReleaseUrl"
+  }
+  Write-Host '========================================================================' -ForegroundColor Cyan
+
+  $approved = $false
+  $decided = $false
+  for ($attempt = 1; $attempt -le 5; $attempt++) {
+    $raw = $null
+    try {
+      if ($env:AG_ALLOW_PIPED_PROMPT -eq '1' -and [Console]::IsInputRedirected) {
+        Write-Host -NoNewline "是否更新 $ComponentName 到最新版本 v$LatestVersion？[y/N]（直接回车默认不更新）: "
+        $raw = [Console]::In.ReadLine()
+      } else {
+        $raw = Read-Host "是否更新 $ComponentName 到最新版本 v$LatestVersion？[y/N]（直接回车默认不更新）"
+      }
+    } catch {
+      $raw = $null
+    }
+    if ($null -eq $raw) {
+      $approved = $false
+      $decided = $true
+      break
+    }
+    $parsed = Parse-UpdateConfirmationInput $raw
+    if ($parsed -eq 'yes') {
+      $approved = $true
+      $decided = $true
+      break
+    } elseif ($parsed -eq 'no') {
+      $approved = $false
+      $decided = $true
+      break
+    } else {
+      Write-Host '输入无效，请输入 y（确认更新）或 n / 直接回车（暂不更新，保留当前版本）。' -ForegroundColor Yellow
+    }
+  }
+
+  if (-not $decided) {
+    $approved = $false
+    Write-Host '连续输入无效，默认保持当前版本（不更新）。' -ForegroundColor Yellow
+  }
+
+  if ($approved) {
+    Write-Log "用户已确认更新 $ComponentName：$curDisplay -> v$LatestVersion"
+  } else {
+    Write-Log "用户选择暂不更新 $ComponentName（保留本地 $curDisplay，GitHub 最新 v$LatestVersion）"
+  }
+  $script:UpdateDecisionCache[$cacheKey] = $approved
+  return $approved
+}
+
+function Update-ToolchainStatusSection {
+  param(
+    [string]$Key,
+    [hashtable]$Value
+  )
+  try {
+    $obj = @{}
+    if (Test-Path -LiteralPath $ToolchainStatusPath) {
+      $raw = Get-Content -LiteralPath $ToolchainStatusPath -Raw -Encoding UTF8 | ConvertFrom-Json
+      if ($raw) {
+        foreach ($prop in $raw.PSObject.Properties) {
+          $obj[$prop.Name] = $prop.Value
+        }
+      }
+    } else {
+      $obj['tier'] = 1
+      $obj['toolsRoot'] = $ToolsRoot
+    }
+    $obj[$Key] = $Value
+    $obj['updatedAt'] = (Get-Date).ToString('o')
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    $json = ($obj | ConvertTo-Json -Depth 8) -replace '\\u003c', '<' -replace '\\u003e', '>'
+    New-Item -ItemType Directory -Force -Path $MaintDir | Out-Null
+    $tmp = "$ToolchainStatusPath.tmp-" + [guid]::NewGuid().ToString('N')
+    [IO.File]::WriteAllText($tmp, $json, $utf8NoBom)
+    Move-Item -LiteralPath $tmp -Destination $ToolchainStatusPath -Force
+  } catch {}
+}
+
 function Get-ContextViewerVersion {
   param([string]$Dir)
   if (-not $Dir) { return $null }
@@ -359,13 +547,85 @@ function Update-ContextViewerFromGitHub {
     $remote = Get-RemoteContextViewerTag
     if (-not $remote) {
       Write-Log "监控插件 GitHub 更新检查失败，将使用本地缓存版本（v$localVer）" 'WARN'
-      return @{ ok = $false; updated = $false; version = $localVer; dir = $localDir }
+      $res = @{
+        ok              = $false
+        installed       = [bool]$localDir
+        updated         = $false
+        skipped         = $false
+        userSkipped     = $false
+        updateAvailable = $false
+        version         = $localVer
+        latestVersion   = $null
+        releaseUrl      = "$CvRepoUrl/releases"
+        dir             = $localDir
+      }
+      $script:LastContextViewerCheck = $res
+      Update-ToolchainStatusSection -Key 'contextViewer' -Value $res
+      return $res
     }
     $remoteTag = [string]$remote.tag
     $remoteVer = [string]$remote.version
+    $releaseUrl = "$CvRepoUrl/releases/tag/$remoteTag"
     if (-not $ForceDownload -and $localDir -and ((Compare-SemVer $remoteVer $localVer) -le 0)) {
       Write-Log "监控插件已是 GitHub 最新发行版（v$localVer）"
-      return @{ ok = $true; updated = $false; version = $localVer; dir = $localDir }
+      $res = @{
+        ok              = $true
+        installed       = $true
+        updated         = $false
+        skipped         = $false
+        userSkipped     = $false
+        updateAvailable = $false
+        version         = $localVer
+        latestVersion   = $remoteVer
+        releaseUrl      = $releaseUrl
+        dir             = $localDir
+      }
+      $script:LastContextViewerCheck = $res
+      Update-ToolchainStatusSection -Key 'contextViewer' -Value $res
+      return $res
+    }
+    if (-not $localDir -and $CheckUpdatesOnly) {
+      Write-Log "监控插件尚未在本地安装，GitHub 最新版为 v$remoteVer（仅检查模式不下载）：$releaseUrl"
+      $res = @{
+        ok              = $true
+        installed       = $false
+        updated         = $false
+        skipped         = $true
+        userSkipped     = $false
+        updateAvailable = $true
+        version         = $null
+        latestVersion   = $remoteVer
+        releaseUrl      = $releaseUrl
+        dir             = $null
+      }
+      $script:LastContextViewerCheck = $res
+      Update-ToolchainStatusSection -Key 'contextViewer' -Value $res
+      return $res
+    }
+    if (-not $ForceDownload -and $localDir) {
+      $confirmed = Confirm-GitHubReleaseUpdate `
+        -ComponentKey 'contextViewer' `
+        -ComponentName 'antigravity-context-viewer (顶端监控插件)' `
+        -CurrentVersion $localVer `
+        -LatestVersion $remoteVer `
+        -ReleaseUrl $releaseUrl
+      if (-not $confirmed) {
+        $res = @{
+          ok              = $true
+          installed       = $true
+          updated         = $false
+          skipped         = $true
+          userSkipped     = (-not $CheckUpdatesOnly)
+          updateAvailable = $true
+          version         = $localVer
+          latestVersion   = $remoteVer
+          releaseUrl      = $releaseUrl
+          dir             = $localDir
+        }
+        $script:LastContextViewerCheck = $res
+        Update-ToolchainStatusSection -Key 'contextViewer' -Value $res
+        return $res
+      }
     }
     $zipName = "antigravity-context-viewer_${remoteVer}_windows_amd64.zip"
     $zipUrl = "$CvDownloadBase/$remoteTag/$zipName"
@@ -373,33 +633,47 @@ function Update-ContextViewerFromGitHub {
     Write-Log "发现监控插件新版本 v$remoteVer（本地 v$localVer），正在从 GitHub 下载..."
     if (-not (Invoke-CurlDownload -Url $zipUrl -OutFile $zipFile -TimeoutSec 60)) {
       Write-Log "下载监控插件 v$remoteVer 失败，沿用本地 v$localVer" 'WARN'
-      return @{ ok = $false; updated = $false; version = $localVer; dir = $localDir }
+      return @{ ok = $false; installed = [bool]$localDir; updated = $false; skipped = $false; userSkipped = $false; updateAvailable = $true; version = $localVer; latestVersion = $remoteVer; releaseUrl = $releaseUrl; dir = $localDir }
     }
     if (-not (Invoke-CurlDownload -Url $sumUrl -OutFile $sumFile -TimeoutSec 20)) {
       Write-Log "下载 checksums.txt 失败，拒绝覆盖本地监控插件" 'WARN'
-      return @{ ok = $false; updated = $false; version = $localVer; dir = $localDir }
+      return @{ ok = $false; installed = [bool]$localDir; updated = $false; skipped = $false; userSkipped = $false; updateAvailable = $true; version = $localVer; latestVersion = $remoteVer; releaseUrl = $releaseUrl; dir = $localDir }
     }
     $actualSha = Get-Sha256 $zipFile
     $sumLines = Get-Content -LiteralPath $sumFile -Encoding UTF8
     $matchedLine = $sumLines | Where-Object { $_ -match [regex]::Escape($zipName) } | Select-Object -First 1
     if (-not ($matchedLine -and $matchedLine.ToLower().StartsWith($actualSha))) {
       Write-Log "监控插件 v$remoteVer SHA-256 校验失败，已中止更新" 'WARN'
-      return @{ ok = $false; updated = $false; version = $localVer; dir = $localDir }
+      return @{ ok = $false; installed = [bool]$localDir; updated = $false; skipped = $false; userSkipped = $false; updateAvailable = $true; version = $localVer; latestVersion = $remoteVer; releaseUrl = $releaseUrl; dir = $localDir }
     }
     Expand-Archive -LiteralPath $zipFile -DestinationPath $extractTmp -Force
     if (-not (Test-Path -LiteralPath (Join-Path $extractTmp 'cli.js'))) {
       Write-Log "监控插件 v$remoteVer 解压结构异常，已中止更新" 'WARN'
-      return @{ ok = $false; updated = $false; version = $localVer; dir = $localDir }
+      return @{ ok = $false; installed = [bool]$localDir; updated = $false; skipped = $false; userSkipped = $false; updateAvailable = $true; version = $localVer; latestVersion = $remoteVer; releaseUrl = $releaseUrl; dir = $localDir }
     }
     if (Test-Path -LiteralPath $CvMaintDir) {
       Remove-Item -LiteralPath $CvMaintDir -Recurse -Force
     }
     Move-Item -LiteralPath $extractTmp -Destination $CvMaintDir -Force
     Write-Log "监控插件已从 GitHub 更新至 v$remoteVer（SHA-256 校验通过）"
-    return @{ ok = $true; updated = $true; version = $remoteVer; dir = $CvMaintDir }
+    $res = @{
+      ok              = $true
+      installed       = $true
+      updated         = $true
+      skipped         = $false
+      userSkipped     = $false
+      updateAvailable = $false
+      version         = $remoteVer
+      latestVersion   = $remoteVer
+      releaseUrl      = $releaseUrl
+      dir             = $CvMaintDir
+    }
+    $script:LastContextViewerCheck = $res
+    Update-ToolchainStatusSection -Key 'contextViewer' -Value $res
+    return $res
   } catch {
     Write-Log ("监控插件更新异常，沿用本地版本：" + $_.Exception.Message) 'WARN'
-    return @{ ok = $false; updated = $false; version = $localVer; dir = $localDir }
+    return @{ ok = $false; installed = [bool]$localDir; updated = $false; skipped = $false; userSkipped = $false; updateAvailable = $false; version = $localVer; latestVersion = $null; releaseUrl = "$CvRepoUrl/releases"; dir = $localDir }
   } finally {
     Remove-Item -LiteralPath $zipFile -Force -ErrorAction SilentlyContinue
     Remove-Item -LiteralPath $sumFile -Force -ErrorAction SilentlyContinue
@@ -524,11 +798,12 @@ function Invoke-InstallContextViewer {
   if (-not (Test-Path -LiteralPath $Exe) -or -not (Test-Path -LiteralPath $Asar)) { return $false }
 
   Sync-LiveRuntimeToMaint
+  $cvCheck = $null
   if ($CheckUpdate) {
-    Update-ContextViewerFromGitHub | Out-Null
+    $cvCheck = Update-ContextViewerFromGitHub
   }
   $cvDir = Get-ContextViewerDir
-  if (-not $cvDir) {
+  if (-not $cvDir -and -not $CheckUpdatesOnly) {
     $dl = Update-ContextViewerFromGitHub -ForceDownload
     $cvDir = $dl.dir
   }
@@ -548,6 +823,11 @@ function Invoke-InstallContextViewer {
   $hasCv = Test-AsarHasContextViewer $Asar
   $needDedup = ($Settings.localizationMode -ne 'plugin') -and (Test-AsarHasDuplicateChinese $Asar)
   $needPluginZh = ($Settings.localizationMode -eq 'plugin') -and (-not (Test-AsarHasPluginChinese $Asar))
+
+  if ($cvCheck -and $cvCheck.skipped -and $hasCv -and -not $needDedup -and -not $needPluginZh) {
+    Write-Log "监控插件保留本地版本 v$targetVer（GitHub 最新版 v$($cvCheck.latestVersion) 待确认），仅同步配置与免TUN优化"
+    return $true
+  }
 
   if (-not $Force -and $hasCv -and -not $needDedup -and -not $needPluginZh) {
     $inst = Get-InstalledContextViewerInfo
@@ -723,6 +1003,19 @@ function Write-StatusFiles {
         }
       } elseif ($cgNodeReady -and $grReady) {
         $fgText = '已安装/待体检'
+      }
+      if ($ts) {
+        $hasPendingUpdates = $false
+        foreach ($compKey in @('forgeHub', 'contextViewer', 'codegraph', 'graphify')) {
+          $compNode = $ts.$compKey
+          if ($compNode -and $compNode.updateAvailable) {
+            $hasPendingUpdates = $true
+            break
+          }
+        }
+        if ($hasPendingUpdates) {
+          $fgText = "$fgText·有新版"
+        }
       }
     } elseif ($cgNodeReady -and $grReady) {
       $fgText = '已安装/待体检'
@@ -1483,6 +1776,149 @@ function Get-InstalledCodeGraphInfo {
   }
 }
 
+function Get-InstalledForgeHubVersion {
+  $manifestPath = Join-Path $ForgePluginDir 'plugin.json'
+  if (Test-Path -LiteralPath $manifestPath) {
+    try {
+      $p = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+      if ($p -and $p.version) {
+        return (([string]$p.version).Trim() -replace '^[vV]', '')
+      }
+    } catch {}
+  }
+  return $ForgeHubScriptVersion
+}
+
+function Sync-ForgeHubRelease {
+  $localVer = Get-InstalledForgeHubVersion
+  $remote = Get-RemoteGitHubLatestTag -LatestUrl $ForgeHubLatestUrl
+  if (-not $remote) {
+    Write-Log "Antigravity Forge Hub GitHub 最新版检查失败（本地 v$localVer）" 'WARN'
+    $res = @{
+      ok              = $true
+      installed       = $true
+      version         = $localVer
+      latestVersion   = $null
+      updateAvailable = $false
+      updated         = $false
+      userSkipped     = $false
+      releaseUrl      = "$ForgeHubRepoUrl/releases"
+      error           = 'remote-check-failed'
+    }
+    Update-ToolchainStatusSection -Key 'forgeHub' -Value $res
+    return $res
+  }
+
+  $remoteTag = [string]$remote.tag
+  $remoteVer = [string]$remote.version
+  $releaseUrl = "$ForgeHubRepoUrl/releases/tag/$remoteTag"
+  $hasNewer = (Compare-SemVer $remoteVer $localVer) -gt 0
+  if (-not $hasNewer) {
+    Write-Log "Antigravity Forge Hub 已是 GitHub 最新版本（v$localVer）"
+    $res = @{
+      ok              = $true
+      installed       = $true
+      version         = $localVer
+      latestVersion   = $remoteVer
+      updateAvailable = $false
+      updated         = $false
+      userSkipped     = $false
+      releaseUrl      = $releaseUrl
+    }
+    Update-ToolchainStatusSection -Key 'forgeHub' -Value $res
+    return $res
+  }
+
+  $confirmed = Confirm-GitHubReleaseUpdate `
+    -ComponentKey 'forgeHub' `
+    -ComponentName 'Antigravity Forge Hub (ag-forge 插件与维护套件)' `
+    -CurrentVersion $localVer `
+    -LatestVersion $remoteVer `
+    -ReleaseUrl $releaseUrl
+  if (-not $confirmed) {
+    $res = @{
+      ok              = $true
+      installed       = $true
+      version         = $localVer
+      latestVersion   = $remoteVer
+      updateAvailable = $true
+      updated         = $false
+      userSkipped     = (-not $CheckUpdatesOnly)
+      releaseUrl      = $releaseUrl
+    }
+    Update-ToolchainStatusSection -Key 'forgeHub' -Value $res
+    return $res
+  }
+
+  $stamp = [guid]::NewGuid().ToString('N').Substring(0, 8)
+  $zipUrl = "$ForgeHubArchiveBase/$remoteTag.zip"
+  $zipFile = Join-Path $env:TEMP "ag-hub-$stamp.zip"
+  $extractTmp = Join-Path $env:TEMP "ag-hub-ext-$stamp"
+  $updated = $false
+  $errMsg = $null
+  try {
+    Write-Log "正在从 GitHub 下载 Antigravity Forge Hub $remoteTag（$zipUrl）..."
+    if (-not (Invoke-CurlDownload -Url $zipUrl -OutFile $zipFile -TimeoutSec 120)) {
+      $errMsg = "下载 Antigravity Forge Hub $remoteTag 失败"
+      Write-Log $errMsg 'WARN'
+    } else {
+      Expand-Archive -LiteralPath $zipFile -DestinationPath $extractTmp -Force
+      $repoStage = $null
+      $candidates = @($extractTmp) + @(Get-ChildItem -LiteralPath $extractTmp -Directory -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName)
+      foreach ($cand in $candidates) {
+        $candInstall = Join-Path $cand 'install.ps1'
+        $candManifest = Join-Path $cand 'plugins\ag-forge\plugin.json'
+        if ((Test-Path -LiteralPath $candInstall) -and (Test-Path -LiteralPath $candManifest)) {
+          $repoStage = $cand
+          break
+        }
+      }
+      if (-not $repoStage) {
+        $errMsg = "Antigravity Forge Hub $remoteTag 解压包缺少 install.ps1 或 plugin.json，已中止自更新"
+        Write-Log $errMsg 'WARN'
+      } else {
+        $manifestObj = Get-Content -LiteralPath (Join-Path $repoStage 'plugins\ag-forge\plugin.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+        if (-not $manifestObj -or $manifestObj.name -ne 'ag-forge') {
+          $errMsg = "Antigravity Forge Hub $remoteTag plugin.json 校验失败，已中止自更新"
+          Write-Log $errMsg 'WARN'
+        } else {
+          $instScript = Join-Path $repoStage 'install.ps1'
+          $psExe = Join-Path $env:WINDIR 'System32\WindowsPowerShell\v1.0\powershell.exe'
+          $pInst = Start-Process -FilePath $psExe -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $instScript, '-SkipToolchainSync') -NoNewWindow -Wait -PassThru
+          if ($pInst.ExitCode -eq 0) {
+            $updated = $true
+            Write-Log "Antigravity Forge Hub 已从 GitHub 更新至 $remoteTag（后续建议重启客户端使新插件完整生效）"
+          } else {
+            $errMsg = "Antigravity Forge Hub $remoteTag 安装脚本退出码 $($pInst.ExitCode)"
+            Write-Log $errMsg 'WARN'
+          }
+        }
+      }
+    }
+  } catch {
+    $errMsg = "Antigravity Forge Hub 自更新异常：" + $_.Exception.Message
+    Write-Log $errMsg 'WARN'
+  } finally {
+    Remove-Item -LiteralPath $zipFile -Force -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $extractTmp -Recurse -Force -ErrorAction SilentlyContinue
+  }
+
+  $finalVer = Get-InstalledForgeHubVersion
+  $res = @{
+    ok              = [bool]($updated -or (-not $errMsg))
+    installed       = $true
+    version         = $finalVer
+    latestVersion   = $remoteVer
+    updateAvailable = (-not $updated)
+    updated         = $updated
+    userSkipped     = $false
+    releaseUrl      = $releaseUrl
+  }
+  if ($errMsg) { $res['error'] = $errMsg }
+  Update-ToolchainStatusSection -Key 'forgeHub' -Value $res
+  return $res
+}
+
 function Sync-CodeGraphToolchain {
   try {
     New-Item -ItemType Directory -Force -Path $ToolsRoot | Out-Null
@@ -1490,16 +1926,48 @@ function Sync-CodeGraphToolchain {
     New-Item -ItemType Directory -Force -Path $UvBinDir | Out-Null
   } catch {
     Write-Log ("创建纯 ASCII 工具目录失败：" + $_.Exception.Message) 'WARN'
-    return @{ ok = $false; installed = $false; version = $null; updated = $false; error = $_.Exception.Message }
+    return @{ ok = $false; installed = $false; version = $null; latestVersion = $null; updateAvailable = $false; userSkipped = $false; releaseUrl = "$CodeGraphRepoUrl/releases"; updated = $false; error = $_.Exception.Message }
   }
 
   $local = Get-InstalledCodeGraphInfo
   $localVer = if ($local.version) { $local.version } else { '0.0.0' }
   $remote = Get-RemoteGitHubLatestTag -LatestUrl $CodeGraphLatestUrl
-  $needInstall = (-not $local.installed) -or ($remote -and ((Compare-SemVer $remote.version $localVer) -gt 0))
-  $updated = $false
+  $latestVer = if ($remote) { $remote.version } else { $null }
+  $releaseUrl = if ($remote) { "$CodeGraphRepoUrl/releases/tag/$($remote.tag)" } else { "$CodeGraphRepoUrl/releases" }
+  $hasRemoteNewer = ($null -ne $remote) -and ((Compare-SemVer $remote.version $localVer) -gt 0)
 
-  if ($needInstall) {
+  $updated = $false
+  $shouldDownload = $false
+  $updateAvailable = $false
+  $userSkipped = $false
+
+  if (-not $local.installed) {
+    if ($CheckUpdatesOnly) {
+      $updateAvailable = ($null -ne $remote)
+      Write-Log "CodeGraph 尚未在本地安装（GitHub 最新版 v$latestVer，仅检查模式不下载）：$releaseUrl"
+    } else {
+      $shouldDownload = $true
+    }
+  } elseif ($hasRemoteNewer) {
+    $updateAvailable = $true
+    $confirmed = Confirm-GitHubReleaseUpdate `
+      -ComponentKey 'codegraph' `
+      -ComponentName 'CodeGraph (代码图谱 MCP 与 CLI)' `
+      -CurrentVersion $localVer `
+      -LatestVersion $remote.version `
+      -ReleaseUrl $releaseUrl
+    if ($confirmed) {
+      $shouldDownload = $true
+    } else {
+      $userSkipped = (-not $CheckUpdatesOnly)
+    }
+  } elseif ($remote) {
+    Write-Log "CodeGraph 已是 GitHub 最新版本（v$localVer）"
+  } else {
+    Write-Log "CodeGraph GitHub 最新版检查失败（本地 installed=$($local.installed) v$localVer）" 'WARN'
+  }
+
+  if ($shouldDownload) {
     $targetTag = if ($remote) { $remote.tag } else { $null }
     if (-not $targetTag) {
       Write-Log "CodeGraph GitHub 最新版检查失败（本地 installed=$($local.installed) v$localVer）" 'WARN'
@@ -1537,6 +2005,8 @@ function Sync-CodeGraphToolchain {
             $srcStage = if (Test-Path -LiteralPath (Join-Path $inner 'node.exe')) { $inner } else { $stageDir }
             Install-CodeGraphFilesSafe -Stage $srcStage -Dest $CodeGraphCurrent
             $updated = $true
+            $updateAvailable = $false
+            $userSkipped = $false
             Write-Log "CodeGraph $targetTag 安装/更新完成（SHA-256 校验通过，rename-aside 安全切换）"
           }
         }
@@ -1548,12 +2018,10 @@ function Sync-CodeGraphToolchain {
         Remove-Item -LiteralPath $stageDir -Recurse -Force -ErrorAction SilentlyContinue
       }
     }
-  } else {
-    Write-Log "CodeGraph 已是 GitHub 最新版本（v$localVer）"
   }
 
   $final = Get-InstalledCodeGraphInfo
-  if ($final.installed) {
+  if ($final.installed -and -not $CheckUpdatesOnly) {
     Add-UserPathEntry $final.binDir | Out-Null
     Add-UserPathEntry $UvBinDir | Out-Null
     if (Test-Path -LiteralPath $final.cliJs) {
@@ -1575,14 +2043,66 @@ function Sync-CodeGraphToolchain {
   }
 
   return @{
-    ok        = [bool]$final.installed
-    installed = [bool]$final.installed
-    version   = $final.version
-    nodeExe   = $final.nodeExe
-    cliJs     = $final.cliJs
-    binDir    = $final.binDir
-    updated   = $updated
+    ok              = [bool]$final.installed
+    installed       = [bool]$final.installed
+    version         = $final.version
+    latestVersion   = $latestVer
+    updateAvailable = $updateAvailable
+    userSkipped     = $userSkipped
+    releaseUrl      = $releaseUrl
+    nodeExe         = $final.nodeExe
+    cliJs           = $final.cliJs
+    binDir          = $final.binDir
+    updated         = $updated
   }
+}
+
+function Get-InstalledGraphifyVersion {
+  if (-not (Test-Path -LiteralPath $GraphifyExe)) { return $null }
+  $sitePkgs = Join-Path $UvToolsDir 'graphifyy\Lib\site-packages'
+  if (Test-Path -LiteralPath $sitePkgs) {
+    $metaFile = Get-ChildItem -LiteralPath $sitePkgs -Filter 'METADATA' -Recurse -Depth 2 -ErrorAction SilentlyContinue |
+      Where-Object { $_.Directory.Name -like 'graphifyy-*.dist-info' } | Select-Object -First 1
+    if ($metaFile) {
+      $metaText = Get-Content -LiteralPath $metaFile.FullName -Encoding UTF8 -ErrorAction SilentlyContinue
+      foreach ($line in $metaText) {
+        if ($line -match '^Version:\s*(.+)$') { return $Matches[1].Trim() }
+      }
+    }
+  }
+  return $null
+}
+
+function Get-RemoteGraphifyRelease {
+  $gh = Get-RemoteGitHubLatestTag -LatestUrl $GraphifyLatestUrl
+  if ($gh) {
+    return @{
+      version    = [string]$gh.version
+      tag        = [string]$gh.tag
+      releaseUrl = "$GraphifyRepoUrl/releases/tag/$($gh.tag)"
+      source     = 'github'
+    }
+  }
+  $stamp = [guid]::NewGuid().ToString('N').Substring(0, 8)
+  $pypiFile = Join-Path $env:TEMP "ag-gr-pypi-$stamp.json"
+  try {
+    if (Invoke-CurlDownload -Url $GraphifyPypiUrl -OutFile $pypiFile -TimeoutSec 15) {
+      $raw = Get-Content -LiteralPath $pypiFile -Raw -Encoding UTF8 | ConvertFrom-Json
+      if ($raw -and $raw.info -and $raw.info.version) {
+        $ver = ([string]$raw.info.version).Trim() -replace '^[vV]', ''
+        return @{
+          version    = $ver
+          tag        = "v$ver"
+          releaseUrl = "$GraphifyRepoUrl/releases"
+          source     = 'pypi'
+        }
+      }
+    }
+  } catch {}
+  finally {
+    Remove-Item -LiteralPath $pypiFile -Force -ErrorAction SilentlyContinue
+  }
+  return $null
 }
 
 function Sync-GraphifyToolchain {
@@ -1590,102 +2110,141 @@ function Sync-GraphifyToolchain {
     New-Item -ItemType Directory -Force -Path $ToolsRoot, $UvToolsDir, $UvBinDir, $UvPythonDir | Out-Null
   } catch {
     Write-Log ("创建 Graphify 纯 ASCII 目录失败：" + $_.Exception.Message) 'WARN'
-    return @{ ok = $false; installed = $false; version = $null; exePath = $GraphifyExe; extras = @('chinese', 'sql', 'pdf'); clustering = 'louvain' }
+    return @{ ok = $false; installed = $false; version = $null; latestVersion = $null; updateAvailable = $false; userSkipped = $false; releaseUrl = "$GraphifyRepoUrl/releases"; updated = $false; exePath = $GraphifyExe; extras = @('chinese', 'sql', 'pdf'); clustering = 'louvain' }
   }
 
-  $uvExe = $null
-  $uvCmd = Get-Command uv -ErrorAction SilentlyContinue
-  if ($uvCmd -and $uvCmd.Source) { $uvExe = $uvCmd.Source }
-  if (-not $uvExe) {
-    foreach ($cand in @(
-      (Join-Path $env:USERPROFILE '.local\bin\uv.exe'),
-      (Join-Path $env:LOCALAPPDATA 'Programs\uv\uv.exe'),
-      (Join-Path $env:USERPROFILE '.cargo\bin\uv.exe')
-    )) {
-      if (Test-Path -LiteralPath $cand) { $uvExe = $cand; break }
-    }
-  }
-  if (-not $uvExe) {
-    Write-Log '未找到 uv.exe，无法安装/更新 Graphify' 'WARN'
-    return @{ ok = $false; installed = (Test-Path -LiteralPath $GraphifyExe); version = $null; exePath = $GraphifyExe; extras = @('chinese', 'sql', 'pdf'); clustering = 'louvain' }
-  }
+  $installedBefore = Test-Path -LiteralPath $GraphifyExe
+  $localVer = Get-InstalledGraphifyVersion
+  $cmpLocal = if ($localVer) { $localVer } else { '0.0.0' }
+  $remote = Get-RemoteGraphifyRelease
+  $latestVer = if ($remote) { $remote.version } else { $null }
+  $releaseUrl = if ($remote) { $remote.releaseUrl } else { "$GraphifyRepoUrl/releases" }
+  $hasRemoteNewer = ($null -ne $remote) -and $remote.version -and ((Compare-SemVer $remote.version $cmpLocal) -gt 0)
 
-  $oldVars = @{
-    UV_TOOL_DIR           = $env:UV_TOOL_DIR
-    UV_TOOL_BIN_DIR       = $env:UV_TOOL_BIN_DIR
-    UV_PYTHON_INSTALL_DIR = $env:UV_PYTHON_INSTALL_DIR
-    UV_SYSTEM_CERTS       = $env:UV_SYSTEM_CERTS
-    PYTHONUTF8            = $env:PYTHONUTF8
-    HTTP_PROXY            = $env:HTTP_PROXY
-    HTTPS_PROXY           = $env:HTTPS_PROXY
-  }
+  $shouldRunUv = $false
+  $updated = $false
+  $updateAvailable = $false
+  $userSkipped = $false
 
-  $stamp = [guid]::NewGuid().ToString('N').Substring(0, 8)
-  $outFile = Join-Path $env:TEMP "ag-gr-inst-$stamp.out"
-  $errFile = Join-Path $env:TEMP "ag-gr-inst-$stamp.err"
-  $installOk = $false
-
-  try {
-    $env:UV_TOOL_DIR           = $UvToolsDir
-    $env:UV_TOOL_BIN_DIR       = $UvBinDir
-    $env:UV_PYTHON_INSTALL_DIR = $UvPythonDir
-    $env:UV_SYSTEM_CERTS       = 'true'
-    $env:PYTHONUTF8            = '1'
-    $px = Get-UnifiedProxyInfo
-    if ($px.enabled -and $px.host -and $px.port) {
-      $pxHttp = "http://$($px.host):$($px.port)"
-      $env:HTTP_PROXY = $pxHttp
-      $env:HTTPS_PROXY = $pxHttp
-    }
-
-    Write-Log "正在通过 uv 同步 Graphify 档位 1（纯 ASCII $UvToolsDir，Python 3.12 + [chinese,sql,pdf]）..."
-    $p = Start-Process -FilePath $uvExe -ArgumentList @('tool', 'install', '--python', '3.12', '--upgrade', 'graphifyy[chinese,sql,pdf]') -NoNewWindow -Wait -PassThru -RedirectStandardOutput $outFile -RedirectStandardError $errFile
-    if ($p.ExitCode -eq 0 -and (Test-Path -LiteralPath $GraphifyExe)) {
-      $installOk = $true
-      Add-UserPathEntry $UvBinDir | Out-Null
+  if (-not $installedBefore) {
+    if ($CheckUpdatesOnly) {
+      $updateAvailable = ($null -ne $remote)
+      Write-Log "Graphify 尚未在本地安装（远程最新版 v$latestVer，仅检查模式不下载）：$releaseUrl"
     } else {
-      $errTail = Get-Content -LiteralPath $errFile -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
-      if (-not $errTail) { $errTail = Get-Content -LiteralPath $outFile -Raw -Encoding UTF8 -ErrorAction SilentlyContinue }
-      $shortErr = if ($errTail) { (($errTail.Trim() -split "`r?`n") | Select-Object -Last 3) -join ' | ' } else { "ExitCode=$($p.ExitCode)" }
-      Write-Log "Graphify 同步失败：$shortErr" 'WARN'
+      $shouldRunUv = $true
     }
-  } catch {
-    Write-Log ("Graphify 同步异常：" + $_.Exception.Message) 'WARN'
-  } finally {
-    foreach ($k in $oldVars.Keys) {
-      if ($null -eq $oldVars[$k]) { Remove-Item "Env:$k" -ErrorAction SilentlyContinue }
-      else { [Environment]::SetEnvironmentVariable($k, $oldVars[$k], 'Process') }
+  } elseif ($hasRemoteNewer) {
+    $updateAvailable = $true
+    $confirmed = Confirm-GitHubReleaseUpdate `
+      -ComponentKey 'graphify' `
+      -ComponentName 'Graphify (跨模态知识图谱 CLI)' `
+      -CurrentVersion $cmpLocal `
+      -LatestVersion $remote.version `
+      -ReleaseUrl $releaseUrl
+    if ($confirmed) {
+      $shouldRunUv = $true
+    } else {
+      $userSkipped = (-not $CheckUpdatesOnly)
     }
-    Remove-Item -LiteralPath $outFile -Force -ErrorAction SilentlyContinue
-    Remove-Item -LiteralPath $errFile -Force -ErrorAction SilentlyContinue
+  } elseif ($remote) {
+    Write-Log "Graphify 已是最新版本（v$cmpLocal）"
+  } else {
+    Write-Log "Graphify 远程版本检查失败，保留本地版本（v$cmpLocal，避免无确认静默升级）" 'WARN'
   }
 
-  $grVer = $null
-  $installed = Test-Path -LiteralPath $GraphifyExe
-  if ($installed) {
-    $sitePkgs = Join-Path $UvToolsDir 'graphifyy\Lib\site-packages'
-    if (Test-Path -LiteralPath $sitePkgs) {
-      $metaFile = Get-ChildItem -LiteralPath $sitePkgs -Filter 'METADATA' -Recurse -Depth 2 -ErrorAction SilentlyContinue |
-        Where-Object { $_.Directory.Name -like 'graphifyy-*.dist-info' } | Select-Object -First 1
-      if ($metaFile) {
-        $metaText = Get-Content -LiteralPath $metaFile.FullName -Encoding UTF8 -ErrorAction SilentlyContinue
-        foreach ($line in $metaText) {
-          if ($line -match '^Version:\s*(.+)$') { $grVer = $Matches[1].Trim(); break }
-        }
+  $installOk = $false
+  if ($shouldRunUv) {
+    $uvExe = $null
+    $uvCmd = Get-Command uv -ErrorAction SilentlyContinue
+    if ($uvCmd -and $uvCmd.Source) { $uvExe = $uvCmd.Source }
+    if (-not $uvExe) {
+      foreach ($cand in @(
+        (Join-Path $env:USERPROFILE '.local\bin\uv.exe'),
+        (Join-Path $env:LOCALAPPDATA 'Programs\uv\uv.exe'),
+        (Join-Path $env:USERPROFILE '.cargo\bin\uv.exe')
+      )) {
+        if (Test-Path -LiteralPath $cand) { $uvExe = $cand; break }
       }
     }
-    if ($installOk) {
-      Write-Log "Graphify 同步就绪（graphifyy v$grVer，聚类=内置 Louvain）"
+    if (-not $uvExe) {
+      Write-Log '未找到 uv.exe，无法安装/更新 Graphify' 'WARN'
+      return @{ ok = $false; installed = $installedBefore; version = $localVer; latestVersion = $latestVer; updateAvailable = $updateAvailable; userSkipped = $userSkipped; releaseUrl = $releaseUrl; updated = $false; exePath = $GraphifyExe; extras = @('chinese', 'sql', 'pdf'); clustering = 'louvain' }
     }
+
+    $oldVars = @{
+      UV_TOOL_DIR           = $env:UV_TOOL_DIR
+      UV_TOOL_BIN_DIR       = $env:UV_TOOL_BIN_DIR
+      UV_PYTHON_INSTALL_DIR = $env:UV_PYTHON_INSTALL_DIR
+      UV_SYSTEM_CERTS       = $env:UV_SYSTEM_CERTS
+      PYTHONUTF8            = $env:PYTHONUTF8
+      HTTP_PROXY            = $env:HTTP_PROXY
+      HTTPS_PROXY           = $env:HTTPS_PROXY
+    }
+
+    $stamp = [guid]::NewGuid().ToString('N').Substring(0, 8)
+    $outFile = Join-Path $env:TEMP "ag-gr-inst-$stamp.out"
+    $errFile = Join-Path $env:TEMP "ag-gr-inst-$stamp.err"
+
+    try {
+      $env:UV_TOOL_DIR           = $UvToolsDir
+      $env:UV_TOOL_BIN_DIR       = $UvBinDir
+      $env:UV_PYTHON_INSTALL_DIR = $UvPythonDir
+      $env:UV_SYSTEM_CERTS       = 'true'
+      $env:PYTHONUTF8            = '1'
+      $px = Get-UnifiedProxyInfo
+      if ($px.enabled -and $px.host -and $px.port) {
+        $pxHttp = "http://$($px.host):$($px.port)"
+        $env:HTTP_PROXY = $pxHttp
+        $env:HTTPS_PROXY = $pxHttp
+      }
+
+      Write-Log "正在通过 uv 同步 Graphify 档位 1（纯 ASCII $UvToolsDir，Python 3.12 + [chinese,sql,pdf]）..."
+      $uvArgs = @('tool', 'install', '--python', '3.12')
+      if ($installedBefore) { $uvArgs += '--upgrade' }
+      $uvArgs += 'graphifyy[chinese,sql,pdf]'
+      $p = Start-Process -FilePath $uvExe -ArgumentList $uvArgs -NoNewWindow -Wait -PassThru -RedirectStandardOutput $outFile -RedirectStandardError $errFile
+      if ($p.ExitCode -eq 0 -and (Test-Path -LiteralPath $GraphifyExe)) {
+        $installOk = $true
+        $updated = $installedBefore
+        $updateAvailable = $false
+        $userSkipped = $false
+        Add-UserPathEntry $UvBinDir | Out-Null
+      } else {
+        $errTail = Get-Content -LiteralPath $errFile -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
+        if (-not $errTail) { $errTail = Get-Content -LiteralPath $outFile -Raw -Encoding UTF8 -ErrorAction SilentlyContinue }
+        $shortErr = if ($errTail) { (($errTail.Trim() -split "`r?`n") | Select-Object -Last 3) -join ' | ' } else { "ExitCode=$($p.ExitCode)" }
+        Write-Log "Graphify 同步失败：$shortErr" 'WARN'
+      }
+    } catch {
+      Write-Log ("Graphify 同步异常：" + $_.Exception.Message) 'WARN'
+    } finally {
+      foreach ($k in $oldVars.Keys) {
+        if ($null -eq $oldVars[$k]) { Remove-Item "Env:$k" -ErrorAction SilentlyContinue }
+        else { [Environment]::SetEnvironmentVariable($k, $oldVars[$k], 'Process') }
+      }
+      Remove-Item -LiteralPath $outFile -Force -ErrorAction SilentlyContinue
+      Remove-Item -LiteralPath $errFile -Force -ErrorAction SilentlyContinue
+    }
+  }
+
+  $installed = Test-Path -LiteralPath $GraphifyExe
+  $grVer = Get-InstalledGraphifyVersion
+  if ($installed -and $installOk) {
+    Write-Log "Graphify 同步就绪（graphifyy v$grVer，聚类=内置 Louvain）"
   }
 
   return @{
-    ok         = [bool]($installOk -or $installed)
-    installed  = [bool]$installed
-    version    = $grVer
-    exePath    = $GraphifyExe
-    extras     = @('chinese', 'sql', 'pdf')
-    clustering = 'louvain'
+    ok              = [bool]($installOk -or $installed)
+    installed       = [bool]$installed
+    version         = $grVer
+    latestVersion   = $latestVer
+    updateAvailable = $updateAvailable
+    userSkipped     = $userSkipped
+    releaseUrl      = $releaseUrl
+    updated         = $updated
+    exePath         = $GraphifyExe
+    extras          = @('chinese', 'sql', 'pdf')
+    clustering      = 'louvain'
   }
 }
 
@@ -1761,44 +2320,168 @@ function Test-ForgePluginStrict {
   }
 }
 
-function Invoke-SyncForge {
-  Write-Log '开始同步 AI 工程套件（CodeGraph + Graphify 档位 1 + ag-forge strict 校验）...'
-  Optimize-UnifiedModulesConfig | Out-Null
-  Restore-ProxyFiles
-  Repair-Shortcuts
-
-  $cg = Sync-CodeGraphToolchain
-  $gr = Sync-GraphifyToolchain
-  $val = Test-ForgePluginStrict
-  $px = Get-UnifiedProxyInfo
-
-  $statusObj = @{
-    tier         = 1
-    toolsRoot    = $ToolsRoot
-    updatedAt    = (Get-Date).ToString('o')
-    codegraph    = $cg
-    graphify     = $gr
-    agForge      = $val
-    agHostBridge = @{
-      dir    = $HostBridgeDir
-      exists = (Test-Path -LiteralPath (Join-Path $HostBridgeDir 'SKILL.md'))
-    }
-    proxy        = @{
-      enabled  = [bool]$px.enabled
-      proxyUrl = $px.proxyUrl
-    }
+function Get-CurrentContextViewerSnapshot {
+  if ($script:LastContextViewerCheck) {
+    return $script:LastContextViewerCheck
   }
+  $cvDir = Get-ContextViewerDir
+  $localVer = if ($cvDir) { Get-ContextViewerVersion $cvDir } else { $null }
+  $prevLatest = $null
+  $prevUrl = "$CvRepoUrl/releases"
+  $prevSkipped = $false
+  if (Test-Path -LiteralPath $ToolchainStatusPath) {
+    try {
+      $ts = Get-Content -LiteralPath $ToolchainStatusPath -Raw -Encoding UTF8 | ConvertFrom-Json
+      if ($ts -and $ts.contextViewer) {
+        if ($ts.contextViewer.latestVersion) { $prevLatest = [string]$ts.contextViewer.latestVersion }
+        if ($ts.contextViewer.releaseUrl) { $prevUrl = [string]$ts.contextViewer.releaseUrl }
+        if ($null -ne $ts.contextViewer.userSkipped) { $prevSkipped = [bool]$ts.contextViewer.userSkipped }
+      }
+    } catch {}
+  }
+  $updAvail = $false
+  if ($prevLatest -and $localVer) {
+    $updAvail = ((Compare-SemVer $prevLatest $localVer) -gt 0)
+  } elseif ($prevLatest -and -not $cvDir) {
+    $updAvail = $true
+  }
+  return @{
+    ok              = [bool]$cvDir
+    installed       = [bool]$cvDir
+    updated         = $false
+    skipped         = $updAvail
+    userSkipped     = ($updAvail -and $prevSkipped)
+    updateAvailable = $updAvail
+    version         = $localVer
+    latestVersion   = $prevLatest
+    releaseUrl      = $prevUrl
+    dir             = $cvDir
+  }
+}
+
+function Save-ToolchainStatusObject {
+  param([hashtable]$StatusObj)
   try {
     $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-    $json = ($statusObj | ConvertTo-Json -Depth 8) -replace '\\u003c', '<' -replace '\\u003e', '>'
+    $json = ($StatusObj | ConvertTo-Json -Depth 8) -replace '\\u003c', '<' -replace '\\u003e', '>'
+    New-Item -ItemType Directory -Force -Path $MaintDir | Out-Null
     $tmp = "$ToolchainStatusPath.tmp-" + [guid]::NewGuid().ToString('N')
     [IO.File]::WriteAllText($tmp, $json, $utf8NoBom)
     Move-Item -LiteralPath $tmp -Destination $ToolchainStatusPath -Force
   } catch {
     Write-Log ("写入 toolchain-status.json 失败：" + $_.Exception.Message) 'WARN'
   }
+}
+
+function Invoke-SyncForge {
+  Write-Log '开始检查并同步 AI 工程套件（Forge Hub + CodeGraph + Graphify 档位 1 + ag-forge strict 校验）...'
+  Optimize-UnifiedModulesConfig | Out-Null
+  Restore-ProxyFiles
+  Repair-Shortcuts
+
+  $hub = if (-not $SkipSelfUpdate) {
+    Sync-ForgeHubRelease
+  } else {
+    $hubVer = Get-InstalledForgeHubVersion
+    @{
+      ok              = $true
+      installed       = $true
+      version         = $hubVer
+      latestVersion   = $null
+      updateAvailable = $false
+      updated         = $false
+      userSkipped     = $false
+      skippedSelfCheck = $true
+      releaseUrl      = "$ForgeHubRepoUrl/releases"
+    }
+  }
+  $cg = Sync-CodeGraphToolchain
+  $gr = Sync-GraphifyToolchain
+  $cvInfo = Get-CurrentContextViewerSnapshot
+  $val = Test-ForgePluginStrict
+  $px = Get-UnifiedProxyInfo
+  $policy = Get-ForgeUpdatePolicy
+
+  $statusObj = @{
+    tier          = 1
+    toolsRoot     = $ToolsRoot
+    updatedAt     = (Get-Date).ToString('o')
+    forgeHub      = $hub
+    contextViewer = $cvInfo
+    codegraph     = $cg
+    graphify      = $gr
+    agForge       = $val
+    updatePolicy  = $policy
+    agHostBridge  = @{
+      dir    = $HostBridgeDir
+      exists = (Test-Path -LiteralPath (Join-Path $HostBridgeDir 'SKILL.md'))
+    }
+    proxy         = @{
+      enabled  = [bool]$px.enabled
+      proxyUrl = $px.proxyUrl
+    }
+  }
+  Save-ToolchainStatusObject -StatusObj $statusObj
   Write-StatusFiles
-  Write-Log ("AI 工程套件同步完成：CodeGraph=$($cg.installed)(v$($cg.version)) | Graphify=$($gr.installed)(v$($gr.version)) | ag-forge校验=$($val.strictValid)")
+  Write-Log ("AI 工程套件检查/同步完成：ForgeHub=v$($hub.version) | CodeGraph=$($cg.installed)(v$($cg.version)) | Graphify=$($gr.installed)(v$($gr.version)) | ag-forge校验=$($val.strictValid)")
+  $pendingNames = @()
+  foreach ($pair in @(@('ForgeHub', $hub), @('context-viewer', $cvInfo), @('CodeGraph', $cg), @('Graphify', $gr))) {
+    if ($pair[1] -and $pair[1].updateAvailable) {
+      $pendingNames += "$($pair[0])(v$($pair[1].version) -> v$($pair[1].latestVersion))"
+    }
+  }
+  if ($pendingNames.Count -gt 0) {
+    Write-Log ("以下组件存在 GitHub 新版本尚未应用：" + ($pendingNames -join ', '))
+  }
+}
+
+function Invoke-CheckUpdatesOnly {
+  Write-Log '正在只读检查 GitHub 新版本状态（Forge Hub + context-viewer + CodeGraph + Graphify）...'
+  $hub = Sync-ForgeHubRelease
+  $cv = Update-ContextViewerFromGitHub
+  $cg = Sync-CodeGraphToolchain
+  $gr = Sync-GraphifyToolchain
+  $val = Test-ForgePluginStrict
+  $px = Get-UnifiedProxyInfo
+  $policy = Get-ForgeUpdatePolicy
+
+  $statusObj = @{
+    tier          = 1
+    toolsRoot     = $ToolsRoot
+    updatedAt     = (Get-Date).ToString('o')
+    forgeHub      = $hub
+    contextViewer = $cv
+    codegraph     = $cg
+    graphify      = $gr
+    agForge       = $val
+    updatePolicy  = $policy
+    agHostBridge  = @{
+      dir    = $HostBridgeDir
+      exists = (Test-Path -LiteralPath (Join-Path $HostBridgeDir 'SKILL.md'))
+    }
+    proxy         = @{
+      enabled  = [bool]$px.enabled
+      proxyUrl = $px.proxyUrl
+    }
+  }
+  Save-ToolchainStatusObject -StatusObj $statusObj
+  Write-StatusFiles
+
+  Write-Host ''
+  Write-Host '=== GitHub 组件版本检查摘要（只读，未修改任何本地文件）==='
+  foreach ($row in @(
+    @('Antigravity Forge Hub', $hub),
+    @('antigravity-context-viewer', $cv),
+    @('CodeGraph', $cg),
+    @('Graphify', $gr)
+  )) {
+    $name = $row[0]
+    $info = $row[1]
+    $cur = if ($info.version) { "v$($info.version)" } else { '未安装' }
+    $lat = if ($info.latestVersion) { "v$($info.latestVersion)" } else { '查询失败' }
+    $flag = if ($info.updateAvailable) { '[有新版本 - 需交互确认]' } elseif ($info.latestVersion) { '[已是最新]' } else { '[未知]' }
+    Write-Host ("  - {0}: 本地={1} | 远程={2} {3}" -f $name, $cur, $lat, $flag)
+  }
 }
 
 function Invoke-WithOpLock {
@@ -1852,7 +2535,7 @@ if ($WriteStatusFiles) {
   Write-StatusFiles
   exit 0
 }
-Write-Log ("守护启动（Once=$Once ApplyOnly=$ApplyOnly Restore=$Restore UpdatePlugin=$UpdatePlugin PluginOnly=$PluginOnly SyncProxy=$SyncProxy SyncForge=$SyncForge Mode=$($Settings.localizationMode)）")
+Write-Log ("守护启动（Once=$Once ApplyOnly=$ApplyOnly Restore=$Restore UpdatePlugin=$UpdatePlugin PluginOnly=$PluginOnly SyncProxy=$SyncProxy SyncForge=$SyncForge SyncHub=$SyncHub CheckUpdatesOnly=$CheckUpdatesOnly SkipSelfUpdate=$SkipSelfUpdate AutoApproveUpdates=$AutoApproveUpdates Mode=$($Settings.localizationMode)）")
 
 if ($AutoRestartStatus) {
   if ($Settings.autoRestartAfterLocalize) { Write-Host '已开启' } else { Write-Host '已关闭' }
@@ -1881,6 +2564,19 @@ if ($ToggleLocalizationMode) {
     Write-Host '已切换为【纯插件内置汉化】：完全由 antigravity-context-viewer 独立管理汉化、监控与免TUN（可在插件内直接切中/英文）。'
   }
   Write-Host '提示：选择菜单 1 即可立即按新模式重新应用优化。'
+  exit 0
+}
+
+if ($CheckUpdatesOnly) {
+  Invoke-WithOpLock -WaitMs 60000 -Action { Invoke-CheckUpdatesOnly } | Out-Null
+  exit 0
+}
+
+if ($SyncHub) {
+  Invoke-WithOpLock -WaitMs 60000 -Action {
+    Sync-ForgeHubRelease | Out-Null
+    Write-StatusFiles
+  } | Out-Null
   exit 0
 }
 

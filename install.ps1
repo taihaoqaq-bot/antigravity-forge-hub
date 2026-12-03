@@ -109,8 +109,8 @@ if (-not $NoStartupGuard) {
 
 $maintScript = Join-Path $MaintDir 'maintain.ps1'
 if (-not $SkipToolchainSync) {
-  Write-Host '[信息] 正在运行 maintain.ps1 -SyncForge -VerboseConsole（部署 CodeGraph + Graphify 并校验 ag-forge）...'
-  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $maintScript -SyncForge -VerboseConsole
+  Write-Host '[信息] 正在运行 maintain.ps1 -SyncForge -SkipSelfUpdate -VerboseConsole（部署 CodeGraph + Graphify 并校验 ag-forge）...'
+  & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $maintScript -SyncForge -SkipSelfUpdate -VerboseConsole
 } else {
   & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $maintScript -WriteStatusFiles
   Write-Host '[信息] 已跳过工具链联网同步（-SkipToolchainSync）；后续可在桌面 .bat 选择 [9] 完成同步。'
