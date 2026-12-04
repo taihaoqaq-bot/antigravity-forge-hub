@@ -2,7 +2,7 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
-## [v2.0.0] - 2026-12-04
+## [v2.0.0] - 2026-12-05
 
 ### 统一一体式原生工作台（AG Forge × Agy Powertools 深度融合）
 - **单插件一体融合**：将 MIT 开源项目 [**Agy Powertools**](https://github.com/WhiteBr1ck/agy-powertools) 的原生界面注入引擎、13 语本地化、本地用量看板、对话累计 Token（`SessionTokensIcon`）、5 小时/周限额同心双环、小米澎湃 OS 4 输入框状态荧光（`ComposerStatusAura`）、免 TUN 独立代理与原生会话分支能力完整并入 `plugins/ag-forge/`，实现“只装一个 `ag-forge` 插件即可全能开箱即用”。
@@ -10,6 +10,8 @@
   - 全新设计 256×256 透明背景双主题高对比矢量图标 `plugins/ag-forge/assets/logo.svg`（曜石靛青六边形锻造框架 + 澎湃翡翠青锻砧星芒节点），同步升级 `plugin.json` 至 `2.0.0`；
   - 左侧栏原生工作台升级为 **`AG Forge`**（路由 `/ag-forge` 并兼容 `/powertools`），顶部概览新增紧凑的 **AG Forge 引擎状态条**，并新增原生 **`图谱与工作区`** 专属页签，统一管理 `CodeGraph` / `Graphify` / `post-compact-rehydrate` 状态、工作区索引操作与研发工作流偏好；
   - 原 `forge-panel` Sidecar 升级为 **AG Forge 快捷中枢**，支持与旧版 `agy-powertools` 的自动礼让防冲突检测及一键平滑迁移指引。
+- **长条形多级特效模型强度条（`ComposerEffortBar`）**：参考 Claude Code / Codex 交互，在输入框旁提供 4 档（`Minimal/Low`、`Medium`、`High`、`XHigh/Max`）渐进长度与分层荧光特效选择器，支持 React Context/Fiber 直切与原生下拉兜底，兼容 `--disable-gpu` 与明暗主题，可在设置中随时开关。
+- **会话统计双弹层精细拆分**：点击 Token 速率图标（`agy-speed-stats-trigger`）集中展示「速率与耗时」（轮次 / 步数、平均速度、峰值速度、最近速度、近期吞吐趋势图、模型用时、工具用时、首 Token 延迟）；点击本对话累计 Token 按钮（`agy-session-tokens-trigger`）集中展示「对话 Token 用量」（累计 Token、API 参考费用、缓存命中、默认展开的更多统计与子智能体汇总）。
 - **平滑迁移与更新保护**：
   - 新增 `plugins/ag-forge/lib/forge-toolchain.mjs`，首次启动自动从 `plugin_data/agy-powertools/settings.json` 与历史 `sidecar_data` 迁移代理、澎湃荧光、双环额度、语言与工作流设置，且强制默认关闭 `autoCheckUpdates` 与 `autoInstallUpdates`，避免误拉上游覆盖；
   - 当检测到本机仍启用 `agy-powertools` 时主动让出 CDP 注入与代理启动循环；用户关闭或卸载旧版后 3 秒内自动无缝接管。
