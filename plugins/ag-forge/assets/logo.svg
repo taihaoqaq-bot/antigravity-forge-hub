@@ -1,45 +1,70 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="AG Forge Logo">
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0B1220" />
-      <stop offset="100%" stop-color="#172554" />
+    <linearGradient id="obsidianCore" x1="18%" y1="10%" x2="82%" y2="90%">
+      <stop offset="0%" stop-color="#0B1120" />
+      <stop offset="55%" stop-color="#111836" />
+      <stop offset="100%" stop-color="#090D1A" />
     </linearGradient>
-    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+    <linearGradient id="indigoCyanFrame" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#38BDF8" />
-      <stop offset="55%" stop-color="#6366F1" />
-      <stop offset="100%" stop-color="#A855F7" />
+      <stop offset="50%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#06B6D4" />
     </linearGradient>
-    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.35" />
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
+    <linearGradient id="hyperAnvil" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22F59E" />
+      <stop offset="52%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#06B6D4" />
+    </linearGradient>
+    <radialGradient id="hyperGlow" cx="50%" cy="46%" r="50%">
+      <stop offset="0%" stop-color="#22F59E" stop-opacity="0.30" />
+      <stop offset="60%" stop-color="#06B6D4" stop-opacity="0.12" />
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="sparkGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ECFDF5" />
+      <stop offset="48%" stop-color="#22F59E" />
+      <stop offset="100%" stop-color="#06B6D4" />
     </radialGradient>
   </defs>
 
-  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#bg)" stroke="#334155" stroke-width="4" />
-  <circle cx="128" cy="128" r="88" fill="url(#glow)" />
+  <!-- Outer obsidian rim for light-theme contrast, keeping >=10% transparent margin -->
+  <polygon points="128,36 207.7,82 207.7,174 128,220 48.3,174 48.3,82" fill="url(#obsidianCore)" stroke="#090E1C" stroke-width="11" stroke-linejoin="round" />
 
-  <!-- Outer knowledge graph hexagon -->
-  <polygon points="128,46 199,87 199,169 128,210 57,169 57,87" fill="none" stroke="url(#accent)" stroke-width="7" stroke-linejoin="round" opacity="0.92" />
+  <!-- Crisp indigo-cyan geometric hexagon frame for dark-theme contrast -->
+  <polygon points="128,36 207.7,82 207.7,174 128,220 48.3,174 48.3,82" fill="none" stroke="url(#indigoCyanFrame)" stroke-width="6" stroke-linejoin="round" />
 
-  <!-- Graph edges -->
-  <g stroke="#7DD3FC" stroke-width="5" stroke-linecap="round" opacity="0.82">
-    <line x1="128" y1="46" x2="128" y2="128" />
-    <line x1="199" y1="169" x2="128" y2="128" />
-    <line x1="57" y1="169" x2="128" y2="128" />
-    <line x1="78" y1="98" x2="178" y2="98" opacity="0.55" />
+  <!-- Inner structural graph cage and radial edges -->
+  <polygon points="128,54 192.1,91 192.1,165 128,202 63.9,165 63.9,91" fill="none" stroke="#38BDF8" stroke-opacity="0.24" stroke-width="1.5" stroke-linejoin="round" />
+  <circle cx="128" cy="126" r="64" fill="url(#hyperGlow)" />
+  <g stroke="#38BDF8" stroke-opacity="0.34" stroke-width="2" stroke-linecap="round">
+    <line x1="128" y1="42" x2="128" y2="74" />
+    <line x1="201" y1="170" x2="150" y2="142" />
+    <line x1="55" y1="170" x2="106" y2="142" />
   </g>
 
-  <!-- Perimeter graph nodes -->
-  <g fill="#0F172A" stroke="#38BDF8" stroke-width="5">
-    <circle cx="128" cy="46" r="11" />
-    <circle cx="199" cy="87" r="9" />
-    <circle cx="199" cy="169" r="11" />
-    <circle cx="128" cy="210" r="9" />
-    <circle cx="57" cy="169" r="11" />
-    <circle cx="57" cy="87" r="9" />
+  <!-- Hexagon vertex graph nodes -->
+  <g fill="#0B1120" stroke-width="3">
+    <circle cx="128" cy="36" r="6.5" stroke="#38BDF8" />
+    <circle cx="207.7" cy="174" r="6.5" stroke="#06B6D4" />
+    <circle cx="48.3" cy="174" r="6.5" stroke="#818CF8" />
+  </g>
+  <g fill="#E0F2FE">
+    <circle cx="128" cy="36" r="2.2" />
+    <circle cx="207.7" cy="174" r="2.2" />
+    <circle cx="48.3" cy="174" r="2.2" />
   </g>
 
-  <!-- Central Forge core spark -->
-  <circle cx="128" cy="128" r="24" fill="#0F172A" stroke="url(#accent)" stroke-width="6" />
-  <path d="M128 112 L132.5 123.5 L144 128 L132.5 132.5 L128 144 L123.5 132.5 L112 128 L123.5 123.5 Z" fill="#E0F2FE" />
+  <!-- Central HyperOS emerald-cyan anvil -->
+  <path d="M76 130 L98 124 L178 124 L178 134 L147 142 L144 159 L158 171 L158 178 L98 178 L98 171 L112 159 L109 142 L94 139 Z" fill="url(#hyperAnvil)" stroke="#A7F3D0" stroke-width="1.5" stroke-linejoin="round" />
+  <line x1="99" y1="126.5" x2="176" y2="126.5" stroke="#ECFDF5" stroke-opacity="0.72" stroke-width="2" stroke-linecap="round" />
+  <line x1="102" y1="175" x2="154" y2="175" stroke="#064E3B" stroke-opacity="0.55" stroke-width="2" stroke-linecap="round" />
+
+  <!-- HyperOS emerald-cyan spark node above the anvil -->
+  <circle cx="128" cy="94" r="19" fill="none" stroke="#22F59E" stroke-opacity="0.38" stroke-width="1.5" />
+  <path d="M128 70 L134 88 L152 94 L134 100 L128 118 L122 100 L104 94 L122 88 Z" fill="url(#sparkGrad)" stroke="#ECFDF5" stroke-width="1" stroke-linejoin="round" />
+  <circle cx="128" cy="94" r="3.5" fill="#FFFFFF" />
+
+  <!-- Twin micro forge sparks -->
+  <polygon points="94,95 98,99 94,103 90,99" fill="#34D399" opacity="0.9" />
+  <polygon points="162,95 166,99 162,103 158,99" fill="#38BDF8" opacity="0.9" />
 </svg>

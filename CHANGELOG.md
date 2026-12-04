@@ -2,6 +2,25 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
+## [v2.0.0] - 2026-12-04
+
+### 统一一体式原生工作台（AG Forge × Agy Powertools 深度融合）
+- **单插件一体融合**：将 MIT 开源项目 [**Agy Powertools**](https://github.com/WhiteBr1ck/agy-powertools) 的原生界面注入引擎、13 语本地化、本地用量看板、对话累计 Token（`SessionTokensIcon`）、5 小时/周限额同心双环、小米澎湃 OS 4 输入框状态荧光（`ComposerStatusAura`）、免 TUN 独立代理与原生会话分支能力完整并入 `plugins/ag-forge/`，实现“只装一个 `ag-forge` 插件即可全能开箱即用”。
+- **品牌焕新与原生工作台重构**：
+  - 全新设计 256×256 透明背景双主题高对比矢量图标 `plugins/ag-forge/assets/logo.svg`（曜石靛青六边形锻造框架 + 澎湃翡翠青锻砧星芒节点），同步升级 `plugin.json` 至 `2.0.0`；
+  - 左侧栏原生工作台升级为 **`AG Forge`**（路由 `/ag-forge` 并兼容 `/powertools`），顶部概览新增紧凑的 **AG Forge 引擎状态条**，并新增原生 **`图谱与工作区`** 专属页签，统一管理 `CodeGraph` / `Graphify` / `post-compact-rehydrate` 状态、工作区索引操作与研发工作流偏好；
+  - 原 `forge-panel` Sidecar 升级为 **AG Forge 快捷中枢**，支持与旧版 `agy-powertools` 的自动礼让防冲突检测及一键平滑迁移指引。
+- **平滑迁移与更新保护**：
+  - 新增 `plugins/ag-forge/lib/forge-toolchain.mjs`，首次启动自动从 `plugin_data/agy-powertools/settings.json` 与历史 `sidecar_data` 迁移代理、澎湃荧光、双环额度、语言与工作流设置，且强制默认关闭 `autoCheckUpdates` 与 `autoInstallUpdates`，避免误拉上游覆盖；
+  - 当检测到本机仍启用 `agy-powertools` 时主动让出 CDP 注入与代理启动循环；用户关闭或卸载旧版后 3 秒内自动无缝接管。
+- **规则、技能与安装器整合**：
+  - 合并精简 `plugins/ag-forge/rules/AGENTS.md`（纯 Markdown、无 YAML frontmatter、严格 `<= 1,024` UTF-8 字节），融合图谱勘察/预算/门禁与简洁遥测格式（禁用中点分隔符）/原生 `Fork conversation` 规范；
+  - 插件内打包 `branch-session` 与 `ag-host-bridge` 技能（总计 `skills 3 · agents 0 · rules 1 · hooks 2 · mcpServers 1 · sidecars 1`），`install.ps1` 自动跳过并清理冗余独立 `ag-host-bridge` 副本，保留 UTF-8 BOM 与现有 CLI 参数兼容性；
+  - 新增仓库级 `marketplace.json` 清单以及 `plugins/ag-forge/package.json`、`plugins/ag-forge/THIRD_PARTY_NOTICES.md`（完整保留 `Agy Powertools` 与 vendored 前端库 MIT 归属声明）；
+  - 新增 `scripts/build_release_zip.py`：一键将 `plugins/ag-forge/` 打包为根目录直含 `plugin.json` 的 `dist/ag-forge-v2.0.0.zip`（自动排除 `__pycache__` / `*.pyc` 并规范 POSIX `/` 路径）且原子回填真实 SHA-256 至 `marketplace.json`；推送并发布 `v2.0.0` GitHub Release（上传 `dist/ag-forge-v2.0.0.zip`）后即可触发在线市场校验与安装。
+
+---
+
 ## [v1.3.0] - 2026-12-04
 
 ### Antigravity 原生插件规范补全与 Sidecar 控制台面板

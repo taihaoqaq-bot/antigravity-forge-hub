@@ -3,10 +3,12 @@
   [string]$ProxyUrl = '',
   [switch]$NoDesktopShortcut,
   [switch]$NoStartupGuard,
-  [switch]$SkipToolchainSync
+  [switch]$SkipToolchainSync,
+  [switch]$StandaloneHostBridge
 )
 
 $ErrorActionPreference = 'Stop'
+$utf8Bom   = New-Object System.Text.UTF8Encoding($true)
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 $cp936     = [Text.Encoding]::GetEncoding(936)
 
@@ -89,10 +91,26 @@ foreach ($tplRel in @('mcp_config.json', 'sidecars\forge-panel\sidecar.json')) {
     [IO.File]::WriteAllText($tplPath, $tplRendered, $utf8NoBom)
   }
 }
-Write-Host "[成功] 已安装研发插件至 $PluginDst"
+Write-Host "[成功] 已安装研发工作台插件至 $PluginDst"
 
-Sync-DirectorySafe -Src (Join-Path $RepoRoot 'skills\ag-host-bridge') -Dst $SkillDst
-Write-Host "[成功] 已安装只读宿主诊断技能至 $SkillDst"
+$BundledHostBridge   = Join-Path $PluginDst 'skills\ag-host-bridge\SKILL.md'
+$StandaloneBridgeSrc = Join-Path $RepoRoot 'skills\ag-host-bridge'
+if ((Test-Path -LiteralPath $BundledHostBridge) -and (-not $StandaloneHostBridge)) {
+  if (Test-Path -LiteralPath $SkillDst) {
+    Remove-Item -LiteralPath $SkillDst -Recurse -Force -ErrorAction SilentlyContinue
+    Write-Host "[信息] ag-host-bridge 已内置打包进 ag-forge 插件，已移除冗余独立副本：$SkillDst"
+  } else {
+    Write-Host "[信息] 只读宿主诊断技能 ag-host-bridge 已内置于 ag-forge 插件，跳过独立副本安装。"
+  }
+} elseif (Test-Path -LiteralPath $StandaloneBridgeSrc) {
+  Sync-DirectorySafe -Src $StandaloneBridgeSrc -Dst $SkillDst
+  Write-Host "[成功] 已安装只读宿主诊断技能至 $SkillDst"
+}
+
+$LegacyPowertoolsDir = Join-Path $ConfigRoot 'plugins\agy-powertools'
+if (Test-Path -LiteralPath $LegacyPowertoolsDir) {
+  Write-Host '[提示] 检测到旧版 Agy Powertools 插件目录。AG Forge v2.0.0 已融合其完整能力，建议在 Antigravity「自定义 -> 插件 -> Agy Powertools」关闭或卸载旧版插件；AG Forge 将在 3 秒内自动无缝接管并保留现有代理与界面设置。'
+}
 
 if (-not $NoStartupGuard) {
   try {

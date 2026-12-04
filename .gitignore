@@ -26,6 +26,7 @@ app.asar*
 # Workspace graph caches & Python artifacts
 .codegraph/
 graphify-out/
+dist/
 __pycache__/
 *.pyc
 *.pyo

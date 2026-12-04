@@ -1,0 +1,17 @@
+{
+  "name": "ag-forge",
+  "version": "2.0.0",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/taihaoqaq-bot/antigravity-forge-hub.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "react-day-picker": "10.0.2"
+  }
+}
