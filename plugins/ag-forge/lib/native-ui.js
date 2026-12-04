@@ -5370,8 +5370,15 @@
 
     let sparklineIdSeq = 0;
 
-    function SessionStatsDetails({ data }) {
+    function SessionStatsDetails({ data, mode = 'all' }) {
       useRevision();
+      const showSpeedPart = mode !== 'tokens';
+      const showTokenPart = mode !== 'speed';
+      const panelTitle = mode === 'speed'
+        ? uiText('速率与耗时', 'Speed & timing')
+        : mode === 'tokens'
+          ? uiText('对话 Token 用量', 'Session token usage')
+          : t('会话统计');
       const [hoveredReqIdx, setHoveredReqIdx] = typeof R.useState === 'function' ? R.useState(null) : [null, () => {}];
       const [modelsExpanded, setModelsExpanded] = typeof R.useState === 'function' ? R.useState(false) : [false, () => {}];
       const fallbackSparkIdRef = typeof R.useRef === 'function' ? R.useRef(null) : null;
@@ -5602,11 +5609,11 @@
         if (typeof s.costUsd === 'number' && Number.isFinite(s.costUsd)) { subCost += s.costUsd; subPriced++; }
       }
       const subCachePct = subIn + subCache > 0 ? Number((subCache / (subIn + subCache) * 100).toFixed(1)) : null;
-      return h('div', { className: 'flex flex-col pb-0.5', 'data-testid': 'agy-session-stats' },
-        h('div', { className: 'px-2 pt-1.5 pb-1 text-compact font-medium text-muted-foreground' }, t('会话统计')),
-        row('轮次 / 步数', `${stats.turnCount} / ${stats.stepCount}`, 'turns'),
-        row('累计 Token', tokens(stats.totalTokens), 'tokens'),
-        liveData.costUsd != null && h('div', {
+      return h('div', { className: 'flex flex-col pb-0.5', 'data-testid': 'agy-session-stats', 'data-stats-mode': mode },
+        h('div', { className: 'px-2 pt-1.5 pb-1 text-compact font-medium text-muted-foreground' }, panelTitle),
+        showSpeedPart && row('轮次 / 步数', `${stats.turnCount} / ${stats.stepCount}`, 'turns'),
+        showTokenPart && row('累计 Token', tokens(stats.totalTokens), 'tokens'),
+        showTokenPart && liveData.costUsd != null && h('div', {
           key: 'cost',
           className: 'flex items-center justify-between gap-3 px-2 py-1 text-compact tabular-nums',
           'data-testid': 'agy-stats-cost-row',
@@ -5614,10 +5621,10 @@
         },
           h('span', { className: 'text-muted-foreground' }, t('API 参考费用')),
           h('span', { className: 'text-foreground whitespace-nowrap' }, moneyText(liveData.costUsd))),
-        row('平均速度', stats.tps == null ? tokens(null) : `${stats.tps} tok/s`, 'speed'),
-        h('div',{'data-pt-tip':t('峰值为单次请求的最高平均速度。')},row('峰值速度', stats.peakTps == null ? tokens(null) : `${stats.peakTps} tok/s`, 'peak')),
-        row('最近速度', stats.latestTps == null ? tokens(null) : `${stats.latestTps} tok/s`, 'latest'),
-        speedSeries.length >= 2 && h('div', { className: 'agy-spark-card', 'data-testid': 'agy-throughput-sparkline' },
+        showSpeedPart && row('平均速度', stats.tps == null ? tokens(null) : `${stats.tps} tok/s`, 'speed'),
+        showSpeedPart && h('div',{'data-pt-tip':t('峰值为单次请求的最高平均速度。')},row('峰值速度', stats.peakTps == null ? tokens(null) : `${stats.peakTps} tok/s`, 'peak')),
+        showSpeedPart && row('最近速度', stats.latestTps == null ? tokens(null) : `${stats.latestTps} tok/s`, 'latest'),
+        showSpeedPart && speedSeries.length >= 2 && h('div', { className: 'agy-spark-card', 'data-testid': 'agy-throughput-sparkline' },
           h('div', { className: 'agy-spark-head' },
             hoveredPt
               ? h('span', { className: 'agy-spark-val', 'data-testid': 'agy-spark-readout' }, `#${hoveredPt.idx} ${hoveredPt.v} tok/s`)
@@ -5704,7 +5711,7 @@
                 className: 'agy-spark-tag',
                 'data-testid': 'agy-spark-detail-mode'
               }, sparkDetailModeLabel)))),
-        h('div', {
+        showTokenPart && h('div', {
           key: 'cache',
           className: 'flex items-center justify-between gap-3 px-2 py-1 text-compact tabular-nums',
           'data-testid': 'agy-stats-cache-row',
@@ -5712,7 +5719,7 @@
         },
           h('span', { className: 'text-muted-foreground' }, t('缓存命中')),
           h('span', { className: 'text-foreground whitespace-nowrap' }, stats.cacheHitPercent == null ? tokens(null) : `${stats.cacheHitPercent}%`)),
-        h(k0,{trigger:uiText('更多统计','More statistics'),defaultExpanded:false},
+        showTokenPart && h(k0,{trigger:uiText('更多统计','More statistics'),defaultExpanded:mode === 'tokens'},
           row('输入',tokens(stats.inputTokens),'input'),row('缓存读取',tokens(stats.cacheReadTokens),'cache-tokens'),row('输出',tokens(stats.outputTokens),'output'),
           h('div', {
             key: 'thinking',
@@ -5765,9 +5772,10 @@
                   h('span', { className: 'text-muted-foreground truncate min-w-0' }, m.shortName),
                   h('span', { className: 'text-foreground whitespace-nowrap shrink-0' }, m.costUsd != null ? moneyText(m.costUsd) : tokens(m.totalTokens)));
               })))),
-        separator('time-separator'),
-        row('模型用时', duration(stats.modelTimeMs), 'model'), row('工具用时', duration(stats.toolTimeMs), 'tools'),
-        h('div', {
+        showSpeedPart && separator('time-separator'),
+        showSpeedPart && row('模型用时', duration(stats.modelTimeMs), 'model'),
+        showSpeedPart && row('工具用时', duration(stats.toolTimeMs), 'tools'),
+        showSpeedPart && h('div', {
           key: 'ttft',
           className: 'flex items-center justify-between gap-3 px-2 py-1 text-compact tabular-nums',
           'data-testid': 'agy-stats-ttft-row',
@@ -5775,7 +5783,7 @@
         },
           h('span', { className: 'text-muted-foreground' }, t('首 Token 延迟')),
           h('span', { className: 'text-foreground whitespace-nowrap' }, formatLatency(stats.avgTtftMs))),
-        subItems.length > 0 && h(R.Fragment, null,
+        showTokenPart && subItems.length > 0 && h(R.Fragment, null,
           separator('subagent-stats-separator'),
           h('div', { className: 'px-2 pt-1 pb-0.5' }, h(SubagentSectionHeader, { label: uiText('子智能体汇总', 'Subagents'), count: subItems.length, testId: 'agy-subagent-stats-summary' })),
           row(uiText('子智能体 Token', 'Subagent tokens'), tokens(subTokens), 'sub-total-tokens'),
@@ -6216,13 +6224,13 @@
         showSpeed && h(HC, { placement: 'top-end', disableMobileSheet: false },
           h(IC, { asChild: true }, h(Uy, {
             variant: 'ghost', size: showSpeedLabel ? 'sm' : 'icon', type: 'button',
-            'aria-label': t('会话统计'), 'data-testid': 'agy-speed-stats-trigger',
+            'aria-label': uiText('速率与耗时', 'Speed & timing'), 'data-testid': 'agy-speed-stats-trigger',
             'data-indicator-tone': mutedIndicators ? 'muted' : 'semantic',
             'data-indicator-compact': compactIndicators ? 'true' : undefined,
             className: `${showSpeedLabel ? 'gap-1 ' : ''}text-muted-foreground${mutedIndicators ? ' hover:text-foreground' : ''}`,
             style: { color: speedColor }
           }, h(SpeedIcon, { tps: liveSpeed }), showSpeedLabel ? h('span', { className: 'text-sm tabular-nums agy-composer-label' }, `${liveSpeed} tok/s`) : null)),
-          h(JC, { className: '!w-72 max-h-[80vh] overflow-y-auto pt-popover-card', 'data-testid': 'agy-stats-popup', 'aria-label': t('会话统计'), role: 'dialog' }, h(SessionStatsDetails, { data }))),
+          h(JC, { className: '!w-72 max-h-[80vh] overflow-y-auto pt-popover-card', 'data-testid': 'agy-stats-popup', 'aria-label': uiText('速率与耗时', 'Speed & timing'), role: 'dialog' }, h(SessionStatsDetails, { data, mode: 'speed' }))),
         showQuota && (() => {
           const quotaToneColor = pct => mutedIndicators ? undefined : (pct < 20 ? 'var(--error)' : pct < 50 ? 'var(--warning)' : 'var(--success)');
           const showItemLabel = !compactIndicators;
@@ -6280,7 +6288,7 @@
             'data-session-tokens': String(sessionTotalTokens),
             className: `${showTokenLabel ? 'gap-1 ' : ''}text-muted-foreground${mutedIndicators ? ' hover:text-foreground' : ''}`
           }, h(SessionTokensIcon), showTokenLabel ? h('span', { className: 'text-sm tabular-nums agy-composer-label', 'data-testid': 'agy-session-tokens-label' }, `${sessionTokensText} tok`) : null)),
-          h(JC, { className: '!w-72 max-h-[80vh] overflow-y-auto pt-popover-card', 'data-testid': 'agy-session-tokens-popover', 'aria-label': uiText('本对话累计 Token', 'Session tokens'), role: 'dialog' }, h(SessionStatsDetails, { data }))));
+          h(JC, { className: '!w-72 max-h-[80vh] overflow-y-auto pt-popover-card', 'data-testid': 'agy-session-tokens-popover', 'aria-label': uiText('对话 Token 用量', 'Session token usage'), role: 'dialog' }, h(SessionStatsDetails, { data, mode: 'tokens' }))));
     }
 
     function ToolDetails({ turn }) {
