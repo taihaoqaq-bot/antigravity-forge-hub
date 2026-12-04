@@ -2,6 +2,15 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
+## [v1.3.0] - 2026-12-04
+
+### Antigravity 原生插件规范补全与 Sidecar 控制台面板
+- **完整原生插件包装**：为 `plugins/ag-forge/` 新增 256x256 矢量图标 `assets/logo.svg`、插件详情页说明 `plugins/ag-forge/README.md`，并在 `plugin.json` 补全官方 Schema 字段（`$schema`、`logo`、`author`、`license`、`keywords`），`agy plugin validate --strict` 零错误零警告零提示通过（`agents 0 · sidecars 1`）。
+- **新增原生 Sidecar 控制台面板（`sidecars/forge-panel/`）**：零外部 npm 依赖、基于纯 ASCII Node 内置模块实现；支持在 Antigravity 辅助分栏实时查看 `CodeGraph` / `Graphify` 工具链状态、执行当前工作区 `codegraph init --local-only` / `codegraph sync` / `graphify update` 与 `agy plugin validate --strict`、持久化调节偏好开关（联动 `hook_session_probe.py` 开关、`/compact` 阈值、工作流模式）以及检查与 `Agy Powertools` 的双原生插件共存状态。
+- **安装器适配**：`install.ps1` 同步支持将自定义 `-ToolsRoot` 渲染写入 `sidecars/forge-panel/sidecar.json`。
+
+---
+
 ## [v1.2.0] - 2026-12-03
 
 ### 插件结构重构与 GitHub 新版本命令行交互确认机制

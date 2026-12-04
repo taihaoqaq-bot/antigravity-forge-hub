@@ -80,12 +80,14 @@ $SkillDst   = Join-Path $ConfigRoot 'skills\ag-host-bridge'
 
 Sync-DirectorySafe -Src (Join-Path $RepoRoot 'plugins\ag-forge') -Dst $PluginDst
 
-$mcpPath = Join-Path $PluginDst 'mcp_config.json'
-if (Test-Path -LiteralPath $mcpPath) {
-  $toolsSlash = ($ResolvedTools -replace '\\', '/').TrimEnd('/')
-  $mcpText = [IO.File]::ReadAllText($mcpPath, [Text.Encoding]::UTF8)
-  $mcpRendered = $mcpText.Replace('C:/Tools', $toolsSlash)
-  [IO.File]::WriteAllText($mcpPath, $mcpRendered, $utf8NoBom)
+$toolsSlash = ($ResolvedTools -replace '\\', '/').TrimEnd('/')
+foreach ($tplRel in @('mcp_config.json', 'sidecars\forge-panel\sidecar.json')) {
+  $tplPath = Join-Path $PluginDst $tplRel
+  if (Test-Path -LiteralPath $tplPath) {
+    $tplText = [IO.File]::ReadAllText($tplPath, [Text.Encoding]::UTF8)
+    $tplRendered = $tplText.Replace('C:/Tools', $toolsSlash)
+    [IO.File]::WriteAllText($tplPath, $tplRendered, $utf8NoBom)
+  }
 }
 Write-Host "[成功] 已安装研发插件至 $PluginDst"
 

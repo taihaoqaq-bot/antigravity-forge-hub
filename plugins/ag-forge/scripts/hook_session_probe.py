@@ -32,6 +32,16 @@ def main() -> int:
     except Exception:
         payload = {}
 
+    sidecar_base = Path.home() / ".gemini" / "antigravity" / "sidecar_data"
+    for settings_path in (
+        sidecar_base / "ag-forge" / "forge-panel" / "data" / "settings.json",
+        sidecar_base / "forge-panel" / "data" / "settings.json",
+    ):
+        panel_cfg = load_json_silent(settings_path)
+        if panel_cfg and panel_cfg.get("sessionProbeEnabled") is False:
+            print("{}")
+            return 0
+
     notices: list[str] = []
     local_app = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local"))
     maint_dir = local_app / "Antigravity-maintenance"
