@@ -37,7 +37,7 @@ const DEFAULT_SETTINGS = Object.freeze({
   sessionProbeEnabled: true,
   compactThreshold: 65,
   workflowMode: 'balanced',
-  strictSingleAgent1x: true
+  strictSingleAgent1x: false
 });
 const VALID_WORKFLOW_MODES = new Set(['balanced', 'strict', 'light']);
 const VALID_COMPACT_THRESHOLDS = new Set([60, 65, 70]);
@@ -177,44 +177,6 @@ function resolveWorkspaceDir(rawInput) {
   return { input, path: '', valid: false };
 }
 
-function inspectCustomPluginAgents() {
-  const pluginsDir = join(CONFIG_DIR, 'plugins');
-  const otherPluginsWithAgents = [];
-  let totalCustomAgentsCount = 0;
-  let agForgeAgentsCount = 0;
-
-  const selfAgentsDir = join(PLUGIN_ROOT, 'agents');
-  if (existsSync(selfAgentsDir)) {
-    try {
-      for (const f of readdirSync(selfAgentsDir, { withFileTypes: true })) {
-        if (f.isFile() && f.name.toLowerCase().endsWith('.md')) agForgeAgentsCount += 1;
-      }
-    } catch {}
-  }
-
-  if (existsSync(pluginsDir)) {
-    try {
-      for (const entry of readdirSync(pluginsDir, { withFileTypes: true })) {
-        if (!entry.isDirectory()) continue;
-        const agentsDir = join(pluginsDir, entry.name, 'agents');
-        if (!existsSync(agentsDir)) continue;
-        let cnt = 0;
-        for (const f of readdirSync(agentsDir, { withFileTypes: true })) {
-          if (f.isFile() && f.name.toLowerCase().endsWith('.md')) cnt += 1;
-        }
-        if (cnt > 0) {
-          totalCustomAgentsCount += cnt;
-          if (entry.name !== 'ag-forge') {
-            otherPluginsWithAgents.push(`${entry.name}(${cnt})`);
-          }
-        }
-      }
-    } catch {}
-  }
-
-  return { agForgeAgentsCount, totalCustomAgentsCount, otherPluginsWithAgents };
-}
-
 function getStatus(workspaceRaw) {
   const manifest = readJsonSafe(join(PLUGIN_ROOT, 'plugin.json'), {});
   const cgPkg = readJsonSafe(CG_PKG_JSON, {});
@@ -241,8 +203,6 @@ function getStatus(workspaceRaw) {
 
   const hooksCfg = readJsonSafe(join(CONFIG_DIR, 'hooks.json'), {});
   const rehydrateHookEnabled = Boolean(hooksCfg?.['post-compact-rehydrate']?.enabled);
-  const quotaGuardRuleExists = existsSync(join(CONFIG_DIR, 'rules', 'quota-1x-guard.md'));
-  const agentAudit = inspectCustomPluginAgents();
 
   const ptDir = join(CONFIG_DIR, 'plugins', 'agy-powertools');
   const ptInstall = readJsonSafe(join(ptDir, '.agy-install.json'), null);
@@ -277,10 +237,6 @@ function getStatus(workspaceRaw) {
       graphifyStale
     },
     coexistence: {
-      agForgeAgentsCount: agentAudit.agForgeAgentsCount,
-      customAgentsCount: agentAudit.totalCustomAgentsCount,
-      otherPluginsWithAgents: agentAudit.otherPluginsWithAgents,
-      quotaGuardRuleExists,
       rehydrateHookEnabled,
       powertools: {
         installed: existsSync(join(ptDir, 'plugin.json')),
@@ -557,7 +513,6 @@ function renderHtml() {
       </svg>
       <span class="brand-title">AG Forge</span>
       <span id="badge-ver" class="pill">v1.3.0</span>
-      <span id="badge-1x" class="pill ok">1x 防倍率</span>
     </div>
     <button id="btn-refresh" class="btn" type="button">刷新</button>
   </div>
@@ -604,20 +559,13 @@ function renderHtml() {
 
   <section id="tab-settings" class="panel">
     <div class="card">
-      <div class="card-title"><span>工作流与 1x 防倍率偏好</span></div>
+      <div class="card-title"><span>工作流偏好</span></div>
       <div class="row">
         <div class="row-label">
           <span>启用 SessionStart 启动探针</span>
           <span class="row-desc">异常时在会话首轮精简提示，健康时零注入</span>
         </div>
         <input id="set-probe" class="switch" type="checkbox" />
-      </div>
-      <div class="row">
-        <div class="row-label">
-          <span>强制 1x 单代理自检护栏</span>
-          <span class="row-desc">五轴对抗审查在主 Agent 完成，避免触发 4x 倍率</span>
-        </div>
-        <input id="set-1x" class="switch" type="checkbox" />
       </div>
       <div class="row">
         <div class="row-label">
@@ -648,14 +596,6 @@ function renderHtml() {
   <section id="tab-health" class="panel">
     <div class="card">
       <div class="card-title"><span>双原生插件共存体检</span></div>
-      <div class="row">
-        <div class="row-label"><span>AG Forge 自定义代理</span><span id="chk-agents-desc" class="row-desc">保持 0 个可守住 1x 标准额度</span></div>
-        <span id="chk-agents" class="pill">-</span>
-      </div>
-      <div class="row">
-        <div class="row-label"><span>全局 1x 防倍率规则</span><span class="row-desc">rules/quota-1x-guard.md</span></div>
-        <span id="chk-rule" class="pill">-</span>
-      </div>
       <div class="row">
         <div class="row-label"><span>压缩自动复水钩子</span><span class="row-desc">hooks.json (post-compact-rehydrate)</span></div>
         <span id="chk-rehydrate" class="pill">-</span>
@@ -721,18 +661,10 @@ function renderHtml() {
 
     const s = d.settings || {};
     document.getElementById('set-probe').checked = Boolean(s.sessionProbeEnabled);
-    document.getElementById('set-1x').checked = Boolean(s.strictSingleAgent1x);
     document.getElementById('set-compact').value = String(s.compactThreshold || 65);
     document.getElementById('set-mode').value = s.workflowMode || 'balanced';
 
     const cx = d.coexistence || {};
-    const agAgents = cx.agForgeAgentsCount ?? 0;
-    const otherAgents = Array.isArray(cx.otherPluginsWithAgents) ? cx.otherPluginsWithAgents : [];
-    setPill(document.getElementById('chk-agents'), agAgents === 0 ? '0 个 (1x)' : (agAgents + ' 个'), agAgents === 0 ? 'ok' : 'warn');
-    document.getElementById('chk-agents-desc').textContent = otherAgents.length
-      ? ('其他已启用插件含自定义代理: ' + otherAgents.join(', ') + '（不触发调用则仍为 1x）')
-      : '全部已装插件均无自定义代理，严格 1x 安全';
-    setPill(document.getElementById('chk-rule'), cx.quotaGuardRuleExists ? '已生效' : '未启用', cx.quotaGuardRuleExists ? 'ok' : 'warn');
     setPill(document.getElementById('chk-rehydrate'), cx.rehydrateHookEnabled ? '已保留' : '未检测到', cx.rehydrateHookEnabled ? 'ok' : 'warn');
 
     const pt = cx.powertools || {};
@@ -762,7 +694,6 @@ function renderHtml() {
   }
 
   document.getElementById('set-probe').addEventListener('change', e => savePatch({ sessionProbeEnabled: e.target.checked }));
-  document.getElementById('set-1x').addEventListener('change', e => savePatch({ strictSingleAgent1x: e.target.checked }));
   document.getElementById('set-compact').addEventListener('change', e => savePatch({ compactThreshold: Number(e.target.value) }));
   document.getElementById('set-mode').addEventListener('change', e => savePatch({ workflowMode: e.target.value }));
   document.getElementById('btn-refresh').addEventListener('click', () => { void refresh(); });
