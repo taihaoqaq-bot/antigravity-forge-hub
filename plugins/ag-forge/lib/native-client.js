@@ -2310,34 +2310,26 @@
       }
     };
 
-    if (target.isOrchPlanner && fiberCtx?.orchPick && typeof fiberCtx.orchPick.select === 'function') {
-      const currentPlanner = resolveOrchestratorActivePlanner(fiberCtx);
-      if (targetLabel && String(currentPlanner?.label || '').trim().toLowerCase() === targetNorm) {
-        return { ok: true, method: 'already-selected' };
+    const applyFiberContextSwitch = (fCtx, { keepOpen = false } = {}) => {
+      if (!fCtx) return null;
+      if (target.isOrchPlanner && fCtx.orchPick && typeof fCtx.orchPick.select === 'function') {
+        const optVal = target.option?.value ?? target.config?.value;
+        if (optVal !== undefined) {
+          try {
+            const defVal = fCtx.orchDefault?.value;
+            fCtx.orchPick.select(defVal != null && defVal === optVal ? 0 : optVal);
+            if (keepOpen || fCtx._fromDynamic) { try { fCtx.setIsOpen?.(Boolean(keepOpen)); } catch {} }
+            return { ok: true, method: 'fiber:orchPick' };
+          } catch {}
+        }
       }
-      const optVal = target.option?.value ?? target.config?.value;
-      if (optVal !== undefined) {
+      if (!target.isOrchPlanner && typeof fCtx.setModelConfigByLabelForConversation === 'function' && targetLabel) {
         try {
-          const defVal = fiberCtx.orchDefault?.value;
-          fiberCtx.orchPick.select(defVal != null && defVal === optVal ? 0 : optVal);
-          try { fiberCtx.setIsOpen?.(true); } catch {}
-          return { ok: true, method: 'fiber:orchPick' };
-        } catch {}
-      }
-    }
-
-    if (!target.isOrchPlanner && targetLabel && readActiveLabel().replace(/\s+/g, ' ').toLowerCase() === targetNorm) {
-      return { ok: true, method: 'already-selected' };
-    }
-
-    if (!target.isOrchPlanner && fiberCtx) {
-      if (typeof fiberCtx.setModelConfigByLabelForConversation === 'function' && targetLabel) {
-        try {
-          fiberCtx.setModelConfigByLabelForConversation(targetLabel, fiberCtx.conversationId, true);
+          fCtx.setModelConfigByLabelForConversation(targetLabel, fCtx.conversationId, Boolean(keepOpen));
           return { ok: true, method: 'fiber:setModelConfigByLabelForConversation' };
         } catch {}
       }
-      if (typeof fiberCtx.setSelectedModel === 'function') {
+      if (!target.isOrchPlanner && typeof fCtx.setSelectedModel === 'function') {
         const optionArg = target.option || target.config || (targetLabel ? { label: targetLabel, modelId: target.modelId } : null);
         if (optionArg) {
           const editors = typeof document?.querySelectorAll === 'function'
@@ -2356,14 +2348,14 @@
             try { item.ed.focus = () => {}; } catch {}
           }
           try {
-            fiberCtx.setSelectedModel(optionArg);
+            fCtx.setSelectedModel(optionArg);
             for (const { ed } of savedFocus) {
               if (document?.activeElement === ed) {
                 try { ed.blur?.(); } catch {}
                 if (prevActive && prevActive !== ed) { try { prevActive.focus?.(); } catch {} }
               }
             }
-            try { fiberCtx.setIsOpen?.(true); } catch {}
+            if (keepOpen || fCtx._fromDynamic) { try { fCtx.setIsOpen?.(Boolean(keepOpen)); } catch {} }
             return { ok: true, method: 'fiber:setSelectedModel' };
           } catch {} finally {
             for (const item of savedFocus) {
@@ -2377,13 +2369,27 @@
           }
         }
       }
-      if (typeof fiberCtx.setCurrentModelConfigByLabel === 'function' && targetLabel) {
+      if (!target.isOrchPlanner && typeof fCtx.setCurrentModelConfigByLabel === 'function' && targetLabel) {
         try {
-          fiberCtx.setCurrentModelConfigByLabel(targetLabel);
+          fCtx.setCurrentModelConfigByLabel(targetLabel);
+          if (fCtx._fromDynamic && !keepOpen) { try { fCtx.setIsOpen?.(false); } catch {} }
           return { ok: true, method: 'fiber:setCurrentModelConfigByLabel' };
         } catch {}
       }
+      return null;
+    };
+
+    if (target.isOrchPlanner && fiberCtx?.orchPick && typeof fiberCtx.orchPick.select === 'function') {
+      const currentPlanner = resolveOrchestratorActivePlanner(fiberCtx);
+      if (targetLabel && String(currentPlanner?.label || '').trim().toLowerCase() === targetNorm) {
+        return { ok: true, method: 'already-selected' };
+      }
+    } else if (!target.isOrchPlanner && targetLabel && readActiveLabel().replace(/\s+/g, ' ').toLowerCase() === targetNorm) {
+      return { ok: true, method: 'already-selected' };
     }
+
+    const fiberDirectRes = applyFiberContextSwitch(fiberCtx, { keepOpen: Boolean(panelEl) });
+    if (fiberDirectRes) return fiberDirectRes;
 
     const setterNames = ['setSelectedModel', 'selectModel', 'onSelectModel', 'onModelChange', 'updateSelectedModel', 'setModel', 'onValueChange'];
     const tryCallSetter = (holder, fnName) => {
@@ -2478,20 +2484,18 @@
       }
       return null;
     };
-    const openPanel = (panelEl && panelEl.isConnected !== false ? panelEl : null)
-      || document.querySelector?.('[data-testid="model-selector-panel"], [data-testid="model-selector-list"]');
     const waitFrame = () => new Promise(r => requestAnimationFrame(r));
-    if (openPanel) {
-      const stageHidden = openPanel.getAttribute?.('data-agy-effort-stage') === 'slider';
-      const hit = findMatchingMenuItem(openPanel, false) || (stageHidden ? findMatchingMenuItem(openPanel, true) : null);
+    const tryPickInPanel = async (panelContainer, allowHidden = false) => {
+      if (!panelContainer) return null;
+      const hit = findMatchingMenuItem(panelContainer, false) || (allowHidden ? findMatchingMenuItem(panelContainer, true) : null);
       if (hit) {
         hit.click();
         return { ok: true, method: 'open-panel' };
       }
       const targetParsed = parseModelEffortLabel(targetLabel);
       const targetFamilyNorm = targetParsed?.normFamily || '';
-      if (targetFamilyNorm && typeof openPanel.querySelectorAll === 'function') {
-        const groups = [...openPanel.querySelectorAll('[data-testid="model-selector-effort-group"]')];
+      if (targetFamilyNorm && typeof panelContainer.querySelectorAll === 'function') {
+        const groups = [...panelContainer.querySelectorAll('[data-testid="model-selector-effort-group"]')];
         const findGroupRow = () => {
           for (const g of groups) {
             const row = g.closest?.('[role="menuitem"], [role="option"], [data-radix-collection-item], button') || g;
@@ -2554,6 +2558,14 @@
           }
         }
       }
+      return null;
+    };
+    const openPanel = (panelEl && panelEl.isConnected !== false ? panelEl : null)
+      || document.querySelector?.('[data-testid="model-selector-panel"], [data-testid="model-selector-list"]');
+    if (openPanel) {
+      const stageHidden = openPanel.getAttribute?.('data-agy-effort-stage') === 'slider';
+      const panelHit = await tryPickInPanel(openPanel, stageHidden);
+      if (panelHit) return panelHit;
       return { ok: false, reason: 'open-panel-item-not-found' };
     }
     const existingHit = findMatchingMenuItem(document, false);
@@ -2566,7 +2578,19 @@
     for (let attempt = 0; attempt < 8; attempt++) {
       await waitFrame();
       const dynamicPanel = document.querySelector?.('[data-testid="model-selector-panel"], [data-testid="model-selector-list"]');
-      const hit = findMatchingMenuItem(dynamicPanel || document, false);
+      if (dynamicPanel) {
+        const dynFiber = readModelSelectorFiberContext(dynamicPanel, triggerEl);
+        if (dynFiber) {
+          dynFiber._fromDynamic = true;
+          const dynRes = applyFiberContextSwitch(dynFiber, { keepOpen: false });
+          if (dynRes) return dynRes;
+        }
+        const pickRes = await tryPickInPanel(dynamicPanel, false);
+        if (pickRes) {
+          return { ok: true, method: pickRes.method === 'open-panel' ? 'menu' : pickRes.method };
+        }
+      }
+      const hit = findMatchingMenuItem(document, false);
       if (hit) {
         hit.click();
         return { ok: true, method: 'menu' };

@@ -615,28 +615,16 @@
       .agy-status-aura-svg[data-aura-state="completed"][data-just-completed="true"] .agy-status-aura-sweep{opacity:.94;animation:agy-aura-sweep 1.85s linear infinite}
       .agy-status-aura-svg[data-aura-state="completed"][data-just-completed="true"] .agy-status-aura-flourish{animation:agy-aura-flourish 3.5s cubic-bezier(.22,1,.36,1) forwards}
       .agy-status-aura-svg[data-page-hidden="true"] .agy-status-aura-ambient,.agy-status-aura-svg[data-page-hidden="true"] .agy-status-aura-bloom,.agy-status-aura-svg[data-page-hidden="true"] .agy-status-aura-core,.agy-status-aura-svg[data-page-hidden="true"] .agy-status-aura-sweep,.agy-status-aura-svg[data-page-hidden="true"] .agy-status-aura-flourish{animation-play-state:paused!important}
-      .agy-model-effort-mount{display:block;width:100%;flex:0 0 auto;position:sticky;top:0;z-index:12;background:var(--popover,var(--background));border-bottom:1px solid color-mix(in srgb,var(--border) 82%,transparent);border-top-left-radius:inherit;border-top-right-radius:inherit;padding:8px 10px;box-sizing:border-box}
-      :is([role="menu"],[role="dialog"]):has([data-agy-effort-stage="slider"]){min-width:280px!important;max-width:340px!important;overflow:visible!important}
-      [data-agy-effort-stage="slider"]{min-width:268px!important;width:100%!important;padding:0!important;overflow:visible!important}
-      [data-agy-effort-stage="slider"] > :not([data-agy-powertools-root="model-effort-panel"]){display:none!important}
-      [data-agy-effort-stage="slider"] > .agy-model-effort-mount{border-bottom:0;padding:10px 12px 11px;border-radius:inherit}
-      html:has([data-agy-effort-stage="slider"]) [role="menu"]:has([data-testid="model-selector-effort-option"]):not(:has([data-testid="model-selector-panel"])){display:none!important}
-      .agy-effort-panel{display:flex;flex-direction:column;gap:8px;width:100%;user-select:none}
-      .agy-effort-panel[data-stage="models"]{gap:6px}
-      .agy-effort-model-switch{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:5px 8px;border:1px solid color-mix(in srgb,var(--border) 75%,transparent);border-radius:10px;background:color-mix(in srgb,var(--secondary) 52%,transparent);color:var(--foreground);cursor:pointer;text-align:left;transition:background-color 160ms ease,border-color 160ms ease}
-      .agy-effort-model-switch:hover,.agy-effort-model-switch:focus-visible{background:color-mix(in srgb,var(--secondary) 92%,transparent);border-color:color-mix(in srgb,var(--foreground) 24%,transparent);outline:none}
-      .agy-effort-model-main{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto}
-      .agy-effort-orch-tag{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:9999px;font-size:10px;line-height:1;font-weight:600;color:var(--foreground);border:1px solid color-mix(in srgb,var(--primary,#6366f1) 42%,var(--border));background:color-mix(in srgb,var(--primary,#6366f1) 14%,transparent);white-space:nowrap;flex-shrink:0}
-      .agy-effort-model-name{font-size:12px;font-weight:600;line-height:1.25;color:var(--foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto}
-      .agy-effort-model-action{font-size:11px;line-height:1.2;color:var(--muted-foreground);white-space:nowrap;flex-shrink:0}
-      .agy-effort-back-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
-      .agy-effort-back-btn{display:inline-flex;align-items:center;gap:4px;border:0;padding:4px 7px;margin-left:-4px;border-radius:8px;background:transparent;font-size:11.5px;font-weight:600;color:var(--foreground);cursor:pointer;transition:background-color 150ms ease}
-      .agy-effort-back-btn:hover,.agy-effort-back-btn:focus-visible{background:color-mix(in srgb,var(--foreground) 8%,transparent);outline:none}
+      .agy-speed-effort-card{margin:4px 2px 2px;padding:9px 10px 8px;border-radius:10px;border:1px solid color-mix(in srgb,var(--border) 82%,transparent);background:color-mix(in srgb,var(--secondary) 36%,transparent);display:flex;flex-direction:column;gap:7px;user-select:none}
+      .agy-effort-panel{display:flex;flex-direction:column;gap:7px;width:100%;user-select:none}
       .agy-effort-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
       .agy-effort-title-wrap{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto}
       .agy-effort-title{font-size:11.5px;font-weight:600;line-height:1.2;color:var(--foreground);white-space:nowrap}
+      .agy-effort-orch-tag{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:9999px;font-size:10px;line-height:1;font-weight:600;color:var(--foreground);border:1px solid color-mix(in srgb,var(--primary,#6366f1) 42%,var(--border));background:color-mix(in srgb,var(--primary,#6366f1) 14%,transparent);white-space:nowrap;flex-shrink:0}
       .agy-effort-family{font-size:11px;line-height:1.2;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
       .agy-effort-badge{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:9999px;border:1px solid color-mix(in srgb,var(--border) 90%,transparent);background:color-mix(in srgb,var(--secondary) 78%,transparent);font-size:11px;line-height:1;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted-foreground);white-space:nowrap;flex-shrink:0;transition:border-color 240ms ease,box-shadow 260ms ease,color 240ms ease}
+      .agy-effort-collapse-btn{border:0;background:transparent;color:var(--muted-foreground);font-size:10.5px;line-height:1;padding:2px 5px;border-radius:5px;cursor:pointer;flex-shrink:0}
+      .agy-effort-collapse-btn:hover{color:var(--foreground);background:color-mix(in srgb,var(--foreground) 8%,transparent)}
       .agy-effort-slider{position:relative;display:flex;align-items:center;width:100%;padding:2px 0}
       .agy-effort-track{position:relative;width:100%;height:22px;border-radius:9999px;border:1px solid color-mix(in srgb,var(--border) 85%,transparent);background:color-mix(in srgb,var(--foreground) 9%,transparent);overflow:hidden;cursor:grab;touch-action:none;outline:none;box-shadow:inset 0 1px 2px rgba(0,0,0,.14);transition:border-color 240ms ease,box-shadow 260ms ease}
       .dark .agy-effort-track{background:color-mix(in srgb,var(--foreground) 13%,transparent);box-shadow:inset 0 1px 3px rgba(0,0,0,.42)}
@@ -5420,7 +5408,7 @@
 
     let sparklineIdSeq = 0;
 
-    function SessionStatsDetails({ data, mode = 'all' }) {
+    function SessionStatsDetails({ data, mode = 'all', modelEl = null, modelLabel = '', muted = false }) {
       useRevision();
       const showSpeedPart = mode !== 'tokens';
       const showTokenPart = mode !== 'speed';
@@ -5761,6 +5749,7 @@
                 className: 'agy-spark-tag',
                 'data-testid': 'agy-spark-detail-mode'
               }, sparkDetailModeLabel)))),
+        showSpeedPart && options.composerEffortBar && typeof SpeedEffortSlider === 'function' && h(SpeedEffortSlider, { key: 'speed-effort', modelEl, modelLabel, muted }),
         showTokenPart && h('div', {
           key: 'cache',
           className: 'flex items-center justify-between gap-3 px-2 py-1 text-compact tabular-nums',
@@ -6179,15 +6168,15 @@
     const SLIDER_TRACK_PAD = 14;
     const OPTIMISTIC_EFFORT_TTL_MS = 1500;
 
-    function ModelMenuEffortSlider({ effortInfo, families = [], modelEl, panelEl, muted = false }) {
+    function SpeedEffortSlider({ modelEl = null, modelLabel = '', muted = false }) {
       const [hoverIdx, setHoverIdx] = R.useState(null);
       const [dragState, setDragState] = R.useState(null);
       const [busy, setBusy] = R.useState(false);
       const [justSwitched, setJustSwitched] = R.useState(false);
       const [peakBurst, setPeakBurst] = R.useState(0);
       const [optimistic, setOptimistic] = R.useState(null);
-      const [selectedFamilyKey, setSelectedFamilyKey] = R.useState(() => effortInfo?.family?.toLowerCase?.() || '');
-      const [stage, setStage] = R.useState(() => (effortInfo ? 'slider' : 'models'));
+      const [selectedFamilyKey, setSelectedFamilyKey] = R.useState('');
+      const [expandedFromSingle, setExpandedFromSingle] = R.useState(false);
       const [pageHidden, setPageHidden] = R.useState(() => Boolean(typeof document !== 'undefined' && document.hidden));
       const trackRef = R.useRef(null);
       const dragRef = R.useRef(null);
@@ -6195,14 +6184,14 @@
       const wheelAccRef = R.useRef(0);
       const wheelResetTimerRef = R.useRef(null);
 
+      const effortInfo = adapter.modelEffortOptions?.(modelEl, modelLabel) || null;
+      const families = adapter.allModelEffortFamilies?.(modelEl) || [];
       const effortFamilyNorm = effortInfo?.family?.toLowerCase?.() || '';
-      R.useEffect(() => {
-        setStage(effortInfo ? 'slider' : 'models');
-      }, [panelEl]);
 
       R.useEffect(() => {
         if (effortFamilyNorm) {
           setSelectedFamilyKey(effortFamilyNorm);
+          setExpandedFromSingle(false);
         }
         setOptimistic(prev => {
           if (!prev) return null;
@@ -6218,23 +6207,6 @@
         document.addEventListener('visibilitychange', syncHidden);
         return () => document.removeEventListener('visibilitychange', syncHidden);
       }, []);
-
-      R.useEffect(() => {
-        if (!panelEl || typeof panelEl.addEventListener !== 'function' || !families.length) return;
-        const onHoverItem = event => {
-          const rawTarget = event?.target;
-          if (!rawTarget || rawTarget.closest?.('[data-agy-powertools-root]')) return;
-          const item = rawTarget.closest?.('[role="menuitem"],[role="option"],[data-radix-collection-item],button');
-          if (!item || !panelEl.contains(item)) return;
-          const firstLine = String(item.textContent || '').split(/\r?\n/)[0].trim();
-          const parsed = adapter.parseModelEffortLabel?.(firstLine);
-          if (parsed && families.some(f => f.normFamily === parsed.normFamily)) {
-            setSelectedFamilyKey(parsed.normFamily);
-          }
-        };
-        panelEl.addEventListener('mouseover', onHoverItem, true);
-        return () => panelEl.removeEventListener('mouseover', onHoverItem, true);
-      }, [panelEl, families]);
 
       R.useEffect(() => () => {
         if (burstTimerRef.current) { clearTimeout(burstTimerRef.current); burstTimerRef.current = null; }
@@ -6254,16 +6226,6 @@
       })();
 
       const hasTiers = Boolean(activeFamily && Array.isArray(activeFamily.tiers) && activeFamily.tiers.length >= 2);
-      const effectiveStage = (stage === 'slider' && hasTiers) ? 'slider' : 'models';
-
-      R.useEffect(() => {
-        if (!panelEl || typeof panelEl.setAttribute !== 'function') return undefined;
-        panelEl.setAttribute('data-agy-effort-stage', effectiveStage);
-        return () => {
-          panelEl.removeAttribute?.('data-agy-effort-stage');
-        };
-      }, [panelEl, effectiveStage]);
-
       if (!hasTiers) return null;
 
       const tiers = activeFamily.tiers;
@@ -6289,8 +6251,7 @@
       const fillExpr = r => `calc(${SLIDER_TRACK_PAD * 2}px + (100% - ${SLIDER_TRACK_PAD * 2}px) * ${r.toFixed(4)})`;
 
       const visualLevel = resolveEffortVisualLevel(dragState ? dragState.idx : activeIdx, total);
-      const activeVisualLevel = resolveEffortVisualLevel(activeIdx, total);
-      const stopMenuClose = e => { e?.stopPropagation?.(); };
+      const stopPopoverLeak = e => { e?.stopPropagation?.(); };
 
       const formatBadgeText = tier => {
         const zh = EFFORT_ZH_DESC[tier.key] || tier.shortLabel;
@@ -6310,7 +6271,7 @@
         setOptimistic({ key: tier.key, at: Date.now() });
         setBusy(true);
         try {
-          const res = await adapter.selectModelEffort?.(tier, modelEl, panelEl);
+          const res = await adapter.selectModelEffort?.(tier, modelEl);
           if (res?.ok) {
             if (burstTimerRef.current) clearTimeout(burstTimerRef.current);
             setJustSwitched(true);
@@ -6328,53 +6289,27 @@
         }
       };
 
-      if (effectiveStage === 'models') {
-        if (effortInfo) {
-          return h('div', {
-            className: 'agy-effort-panel',
-            'data-testid': 'agy-model-menu-effort-slider',
-            'data-stage': 'models',
-            'data-effort-level': String(activeVisualLevel),
-            'data-muted': muted ? 'true' : undefined,
-            onPointerDown: stopMenuClose,
-            onMouseDown: stopMenuClose,
-            onClick: stopMenuClose
-          },
-            h('div', { className: 'agy-effort-back-row' },
-              h('button', {
-                type: 'button',
-                className: 'agy-effort-back-btn',
-                'data-testid': 'agy-effort-back-to-slider',
-                onClick: e => {
-                  e?.stopPropagation?.();
-                  setStage('slider');
-                }
-              }, `‹ ${uiText('返回性能档位', 'Back to effort slider')}`),
-              h('span', { className: 'agy-effort-badge', 'data-testid': 'agy-effort-active-label' }, formatBadgeText(activeTier))));
-        }
+      if (!effortInfo && !expandedFromSingle && families.length > 0) {
         return h('div', {
-          className: 'agy-effort-panel',
-          'data-testid': 'agy-model-menu-effort-slider',
-          'data-stage': 'models',
+          className: 'agy-speed-effort-card agy-effort-panel',
+          'data-testid': 'agy-speed-effort-slider',
           'data-compact-chooser': 'true',
-          onPointerDown: stopMenuClose,
-          onMouseDown: stopMenuClose,
-          onClick: stopMenuClose
+          onPointerDown: stopPopoverLeak,
+          onMouseDown: stopPopoverLeak
         },
           h('div', { className: 'agy-effort-head' },
-            h('span', { className: 'agy-effort-title' }, uiText('性能档位', 'Reasoning effort')),
-            h('span', { className: 'agy-effort-family' }, uiText('点选多档模型系列展开拉伸条', 'Pick a multi-tier family'))),
+            h('span', { className: 'agy-effort-title' }, uiText('推理强度', 'Reasoning effort')),
+            h('span', { className: 'agy-effort-family' }, uiText('当前模型为固定档', 'Fixed-tier model'))),
           h('div', { className: 'agy-effort-family-bar' },
             ...families.slice(0, 3).map(fam => h('button', {
               key: fam.normFamily,
               type: 'button',
               className: 'agy-effort-family-chip',
               'data-testid': `agy-effort-family-${fam.normFamily}`,
-              'aria-pressed': selectedFamilyKey === fam.normFamily,
               onClick: e => {
                 e?.stopPropagation?.();
                 setSelectedFamilyKey(fam.normFamily);
-                setStage('slider');
+                setExpandedFromSingle(true);
               }
             }, fam.family))));
       }
@@ -6471,37 +6406,31 @@
       };
 
       return h('div', {
-        className: 'agy-effort-panel',
-        'data-testid': 'agy-model-menu-effort-slider',
-        'data-stage': 'slider',
+        className: 'agy-speed-effort-card agy-effort-panel',
+        'data-testid': 'agy-speed-effort-slider',
         'data-effort-tier': displayTier.key,
         'data-effort-level': String(visualLevel),
         'data-dragging': dragState ? 'true' : undefined,
         'data-muted': muted ? 'true' : undefined,
         'data-just-switched': justSwitched ? 'true' : undefined,
         'data-page-hidden': pageHidden ? 'true' : undefined,
-        onPointerDown: stopMenuClose,
-        onMouseDown: stopMenuClose,
-        onClick: stopMenuClose,
+        onPointerDown: stopPopoverLeak,
+        onMouseDown: stopPopoverLeak,
         onWheel: handleSliderWheel
       },
-        h('button', {
-          type: 'button',
-          className: 'agy-effort-model-switch',
-          'data-testid': 'agy-effort-switch-models',
-          onClick: e => {
-            e?.stopPropagation?.();
-            setStage('models');
-          }
-        },
-          h('span', { className: 'agy-effort-model-main' },
-            effortInfo?.isOrchestrator && h('span', { className: 'agy-effort-orch-tag', 'data-testid': 'agy-effort-orch-tag' }, uiText('混合模式', 'Orchestrator')),
-            h('span', { className: 'agy-effort-model-name', title: activeFamily.family }, activeFamily.family || uiText('当前模型', 'Model'))),
-          h('span', { className: 'agy-effort-model-action' }, `${uiText('切换模型', 'Switch model')} ›`)),
         h('div', { className: 'agy-effort-head' },
           h('div', { className: 'agy-effort-title-wrap' },
-            h('span', { className: 'agy-effort-title' }, uiText('性能档位', 'Reasoning effort'))),
-          h('span', { className: 'agy-effort-badge', 'data-testid': 'agy-effort-active-label' }, formatBadgeText(displayTier))),
+            h('span', { className: 'agy-effort-title' }, uiText('推理强度', 'Reasoning effort')),
+            effortInfo?.isOrchestrator && h('span', { className: 'agy-effort-orch-tag', 'data-testid': 'agy-effort-orch-tag' }, uiText('混合模式', 'Orchestrator')),
+            activeFamily.family && h('span', { className: 'agy-effort-family', title: activeFamily.family }, activeFamily.family)),
+          h('span', { className: 'agy-effort-badge', 'data-testid': 'agy-effort-active-label' }, formatBadgeText(displayTier)),
+          !effortInfo && families.length > 0 && h('button', {
+            type: 'button',
+            className: 'agy-effort-collapse-btn',
+            'data-testid': 'agy-effort-collapse-btn',
+            'aria-label': uiText('收起', 'Collapse'),
+            onClick: e => { e?.stopPropagation?.(); setExpandedFromSingle(false); }
+          }, uiText('收起', 'Hide'))),
         h('div', { className: 'agy-effort-slider' },
           h('div', {
             ref: trackRef,
@@ -6509,7 +6438,7 @@
             'data-testid': 'agy-effort-slider-track',
             role: 'slider',
             tabIndex: 0,
-            'aria-label': uiText('模型性能档位', 'Model reasoning effort'),
+            'aria-label': uiText('推理强度', 'Reasoning effort'),
             'aria-valuemin': 0,
             'aria-valuemax': total - 1,
             'aria-valuenow': displayIdx,
@@ -6568,10 +6497,21 @@
               void handlePick(tier);
             }
           }, tier.shortLabel))),
-        h('div', { className: 'agy-effort-hint', 'data-testid': 'agy-effort-hint' }, formatHintText(displayTier)));
+        h('div', { className: 'agy-effort-hint', 'data-testid': 'agy-effort-hint' }, formatHintText(displayTier)),
+        families.length > 1 && !effortInfo && h('div', { className: 'agy-effort-family-bar' },
+          ...families.slice(0, 4).map(fam => h('button', {
+            key: fam.normFamily,
+            type: 'button',
+            className: 'agy-effort-family-chip',
+            'aria-pressed': activeFamily.normFamily === fam.normFamily,
+            onClick: e => {
+              e?.stopPropagation?.();
+              setSelectedFamilyKey(fam.normFamily);
+            }
+          }, fam.family))));
     }
 
-    function NativeEntry({ data, modelLabel = '', quotaInfo = null, quotaItems = null }) {
+    function NativeEntry({ data, modelLabel = '', modelEl = null, quotaInfo = null, quotaItems = null }) {
       // Use the exact same providers, components, portals and motion as Antigravity.
       let toast = null;
       try { toast = typeof um === 'function' ? um() : null; } catch {}
@@ -6626,7 +6566,7 @@
             className: `${showSpeedLabel ? 'gap-1 ' : ''}text-muted-foreground${mutedIndicators ? ' hover:text-foreground' : ''}`,
             style: { color: speedColor }
           }, h(SpeedIcon, { tps: liveSpeed }), showSpeedLabel ? h('span', { className: 'text-sm tabular-nums agy-composer-label' }, `${liveSpeed} tok/s`) : null)),
-          h(JC, { className: '!w-72 max-h-[80vh] overflow-y-auto pt-popover-card', 'data-testid': 'agy-stats-popup', 'aria-label': uiText('速率与耗时', 'Speed & timing'), role: 'dialog' }, h(SessionStatsDetails, { data, mode: 'speed' }))),
+          h(JC, { className: '!w-[300px] max-h-[80vh] overflow-y-auto pt-popover-card', 'data-testid': 'agy-stats-popup', 'aria-label': uiText('速率与耗时', 'Speed & timing'), role: 'dialog' }, h(SessionStatsDetails, { data, mode: 'speed', modelEl, modelLabel, muted: mutedIndicators }))),
         showQuota && (() => {
           const quotaToneColor = pct => mutedIndicators ? undefined : (pct < 20 ? 'var(--error)' : pct < 50 ? 'var(--warning)' : 'var(--success)');
           const showItemLabel = !compactIndicators;
@@ -7585,10 +7525,10 @@
       let created = false;
       if (!entry || !entry.mount.isConnected) {
         if (entry) { entry.root.unmount(); entry.mount.remove(); }
-        const mount = document.createElement(kind === 'ext-aux-pane' || kind === 'model-effort-panel' ? 'div' : 'span');
+        const mount = document.createElement(kind === 'ext-aux-pane' ? 'div' : 'span');
         mount.dataset.agyPowertoolsRoot = kind;
         if (kind === 'ext-aux-pane') mount.setAttribute?.('data-testid', 'agy-ext-aux-pane');
-        mount.className = kind === 'model-effort-panel' ? 'agy-model-effort-mount' : kind === 'outline' ? 'contents' : kind === 'ext-aux-pane' ? 'pt-ext-aux-root' : kind === 'ext-aux-tab' ? 'pt-ext-aux-tab-root' : kind === 'quota-halo' ? 'agy-quota-halo-root' : kind === 'completion' ? 'block' : kind === 'subagent-badge' ? 'inline-flex items-center shrink-0 ml-auto' : kind === 'subagent-expand' ? 'inline-flex items-center shrink-0' : ['progress','overview-quota','overview-external-workers','native-search'].includes(kind) ? 'block w-full shrink-0' : ['management','account-switcher','sidebar-running-group'].includes(kind) ? 'block w-full' : 'inline-flex items-center shrink-0';
+        mount.className = kind === 'outline' ? 'contents' : kind === 'ext-aux-pane' ? 'pt-ext-aux-root' : kind === 'ext-aux-tab' ? 'pt-ext-aux-tab-root' : kind === 'quota-halo' ? 'agy-quota-halo-root' : kind === 'completion' ? 'block' : kind === 'subagent-badge' ? 'inline-flex items-center shrink-0 ml-auto' : kind === 'subagent-expand' ? 'inline-flex items-center shrink-0' : ['progress','overview-quota','overview-external-workers','native-search'].includes(kind) ? 'block w-full shrink-0' : ['management','account-switcher','sidebar-running-group'].includes(kind) ? 'block w-full' : 'inline-flex items-center shrink-0';
         parent.insertBefore(mount, before || null);
         entry = { root: ReactDOM.createRoot(mount), mount, parent, source, kind, sig: undefined };
         roots.set(key, entry);
@@ -7869,13 +7809,12 @@
           Promise.resolve().then(() => { if (!disposed) emit(); });
         }
       }
-      for (const [key, entry] of roots) if (!entry.mount.isConnected || !entry.source.isConnected || (entry.kind === 'completion' && !options.timing) || (entry.kind === 'response-actions' && !options.responseBranch) || (entry.kind === 'turn-meta' && !options.turnMeta) || (entry.kind === 'message-edit' && !options.messageEdit) || (entry.kind === 'progress' && !options.progress) || (entry.kind === 'overview-quota' && !options.overviewQuota) || (entry.kind === 'overview-external-workers' && !options.externalSubagents) || ((entry.kind === 'ext-aux-pane' || entry.kind === 'ext-aux-tab') && (!options.externalSubagents || !activeAuxSubagentId || isManagementPagePath())) || (entry.kind === 'quota-halo' && !options.composerQuotaHalo && !options.composerWorkingBeam && !options.composerStatusAura) || (entry.kind === 'model-effort-panel' && !options.composerEffortBar) || (entry.kind === 'subagent-badge' && !options.subagentTelemetry) || (entry.kind === 'subagent-expand' && (!options.subagentTelemetry || !entry.source.querySelector?.('[data-testid="subagent-node-detail"] [data-testid="subagent-expand"]'))) || (entry.kind === 'subagent-composer' && (!options.subagentTelemetry || entry.source.querySelector?.('[data-testid="model-selector-trigger"]') || (entry.subId && adapter.composerCascadeId?.(entry.source) !== entry.subId))) || (entry.kind === 'outline' && !options.keepTurnOutline) || (entry.kind === 'account-switcher' && !switcherActive) || (entry.kind === 'native-search' && !options.sessionSearch) || (entry.kind === 'titlebar-quick' && !quickPanelActive) || (entry.kind === 'sidebar-running-group' && !options.sidebarRunningGroup)) {
+      for (const [key, entry] of roots) if (!entry.mount.isConnected || !entry.source.isConnected || (entry.kind === 'completion' && !options.timing) || (entry.kind === 'response-actions' && !options.responseBranch) || (entry.kind === 'turn-meta' && !options.turnMeta) || (entry.kind === 'message-edit' && !options.messageEdit) || (entry.kind === 'progress' && !options.progress) || (entry.kind === 'overview-quota' && !options.overviewQuota) || (entry.kind === 'overview-external-workers' && !options.externalSubagents) || ((entry.kind === 'ext-aux-pane' || entry.kind === 'ext-aux-tab') && (!options.externalSubagents || !activeAuxSubagentId || isManagementPagePath())) || (entry.kind === 'quota-halo' && !options.composerQuotaHalo && !options.composerWorkingBeam && !options.composerStatusAura) || (entry.kind === 'subagent-badge' && !options.subagentTelemetry) || (entry.kind === 'subagent-expand' && (!options.subagentTelemetry || !entry.source.querySelector?.('[data-testid="subagent-node-detail"] [data-testid="subagent-expand"]'))) || (entry.kind === 'subagent-composer' && (!options.subagentTelemetry || entry.source.querySelector?.('[data-testid="model-selector-trigger"]') || (entry.subId && adapter.composerCascadeId?.(entry.source) !== entry.subId))) || (entry.kind === 'outline' && !options.keepTurnOutline) || (entry.kind === 'account-switcher' && !switcherActive) || (entry.kind === 'native-search' && !options.sessionSearch) || (entry.kind === 'titlebar-quick' && !quickPanelActive) || (entry.kind === 'sidebar-running-group' && !options.sidebarRunningGroup)) {
         if (entry.kind === 'subagent-expand') {
           entry.source?.removeAttribute?.('data-agy-subagent-expand-proxied');
           proxiedSubagentNodes.delete(entry.source);
         }
         if (entry.kind === 'ext-aux-pane' || entry.kind === 'ext-aux-tab') clearAuxPaneHostLayout();
-        if (entry.kind === 'model-effort-panel') entry.source?.removeAttribute?.('data-agy-effort-stage');
         entry.root.unmount(); entry.mount.remove(); roots.delete(key);
       }
       if (!options.timing) restoreLabels();
@@ -8047,15 +7986,16 @@
         unmountAuxSubagentPane();
       }
       const data = state?.conversationId === currentId() ? state : null;
-      const composerRingSig = (d, quotaItems) => {
+      const composerRingSig = (d, quotaItems, modelLabel = '') => {
         const tone = options.composerIndicatorTone === 'muted' ? 'muted' : 'semantic';
         const compact = options.composerIndicatorCompact ? 1 : 0;
+        const effortSig = options.composerEffortBar ? `1:${modelLabel}` : '0';
         const quotaWin = options.composerQuotaWindow || 'auto';
         const qList = Array.isArray(quotaItems) ? quotaItems : (quotaItems ? [quotaItems] : []);
         const quotaSig = options.composerQuota && qList.length
           ? `${quotaWin}:${qList.map(q => `${Math.round(q.fraction * 100)}:${q.window}:${q.groupName || ''}`).join(',')}`
           : quotaWin;
-        if (!d?.conversationId) return `none|${options.contextRing ? 1 : 0}|${options.speedStats ? 1 : 0}|${options.composerQuota ? 1 : 0}|${tone}|${compact}|${quotaSig}|${options.language || ''}|${options.tokenUnit || 'compact'}|${activeCurrencyCode()}|${activeFxRateFor()}`;
+        if (!d?.conversationId) return `none|${effortSig}|${options.contextRing ? 1 : 0}|${options.speedStats ? 1 : 0}|${options.composerQuota ? 1 : 0}|${tone}|${compact}|${quotaSig}|${options.language || ''}|${options.tokenUnit || 'compact'}|${activeCurrencyCode()}|${activeFxRateFor()}`;
         const cw = d.contextWindow || {}, tel = d.telemetry || {};
         let subTokTotal = 0;
         if (options.subagentTelemetry && d.conversationId === currentId()) {
@@ -8063,6 +8003,7 @@
         }
         return [
           d.conversationId,
+          effortSig,
           options.contextRing ? 1 : 0,
           options.speedStats ? 1 : 0,
           options.composerQuota ? 1 : 0,
@@ -8083,32 +8024,6 @@
         ].join('|');
       };
       const triggers = [...document.querySelectorAll('[data-testid="model-selector-trigger"]')];
-      const findOpenModelSelectorPanels = () => {
-        const explicit = [...document.querySelectorAll('[data-testid="model-selector-panel"],[data-testid="model-selector-list"]')].filter(p => p.isConnected !== false);
-        if (explicit.length) return explicit;
-        const knownLabels = new Set(
-          (adapter.store?.()?.getState?.()?.userStatus?.cascadeModelConfigData?.clientModelConfigs || [])
-            .map(c => String(c?.label || '').trim().toLowerCase())
-            .filter(Boolean)
-        );
-        if (!knownLabels.size) return [];
-        const matched = [];
-        for (const candidate of document.querySelectorAll('[role="listbox"],[role="menu"],[data-slot="popover-content"]')) {
-          if (candidate.closest?.('[data-agy-powertools-root],[data-agy-management-page]')) continue;
-          if (candidate.matches?.('[data-testid^="agy-"]') || candidate.querySelector?.('[data-testid^="agy-"]')) continue;
-          const rect = candidate.getBoundingClientRect?.();
-          if (!rect || rect.width <= 0 || rect.height <= 0) continue;
-          let hits = 0;
-          for (const item of candidate.querySelectorAll('[role="menuitem"],[role="option"],[data-radix-collection-item],button')) {
-            const firstLine = String(item.textContent || '').split(/\r?\n/)[0].replace(/\s+/g, ' ').trim().toLowerCase();
-            if (firstLine && knownLabels.has(firstLine)) hits++;
-            if (hits >= 2) break;
-          }
-          if (hits >= 2) matched.push(candidate);
-        }
-        return matched;
-      };
-      const openModelPanels = options.composerEffortBar ? findOpenModelSelectorPanels() : [];
       const mutedTone = options.composerIndicatorTone === 'muted';
       for (const model of triggers) {
         const card = model.closest('.surface-composer-card');
@@ -8123,7 +8038,7 @@
           modelFlexAnchors.set(model, anchor);
         }
         const label = (model.textContent || '').trim();
-        const triggerEffort = (options.composerEffortBar && !mutedTone) ? adapter.modelEffortOptions?.(model, label, openModelPanels[0] || null) : null;
+        const triggerEffort = (options.composerEffortBar && !mutedTone) ? adapter.modelEffortOptions?.(model, label) : null;
         if (triggerEffort && Array.isArray(triggerEffort.tiers) && triggerEffort.tiers.length >= 2) {
           const tLevel = resolveEffortVisualLevel(triggerEffort.currentIndex || 0, triggerEffort.tiers.length);
           model.setAttribute?.('data-agy-effort-level', String(tLevel));
@@ -8131,7 +8046,7 @@
           model.removeAttribute?.('data-agy-effort-level');
         }
         const composerQuotaItems = options.composerQuota ? resolveComposerQuotaItems(label, options.composerQuotaWindow) : [];
-        renderRoot(model, anchor.parentElement, anchor.nextSibling, model, h(NativeEntry, { data: composerData, modelLabel: label, quotaInfo: composerQuotaItems[0] || null, quotaItems: composerQuotaItems, placement: 'composer' }), 'ring', composerRingSig(composerData, composerQuotaItems));
+        renderRoot(model, anchor.parentElement, anchor.nextSibling, model, h(NativeEntry, { data: composerData, modelLabel: label, modelEl: model, quotaInfo: composerQuotaItems[0] || null, quotaItems: composerQuotaItems, placement: 'composer' }), 'ring', composerRingSig(composerData, composerQuotaItems, label));
         if (options.composerQuotaHalo || options.composerWorkingBeam || options.composerStatusAura) {
           let haloKey = haloKeys.get(card);
           if (!haloKey) { haloKey = Symbol('halo'); haloKeys.set(card, haloKey); }
@@ -8141,37 +8056,6 @@
           const haloBeamActive = Boolean(haloExec?.conversationId === cid && isComposerBeamExecActive(haloExec));
           const haloSig = `${cid}|${label}|${running ? 1 : 0}|${hasCompletedTurn ? 1 : 0}|${haloBeamActive ? 1 : 0}|${options.composerQuotaHalo ? 1 : 0}|${options.composerQuotaHaloWindow || 'auto'}|${options.composerQuotaHaloTone || 'semantic'}|${options.composerWorkingBeam ? 1 : 0}|${options.composerWorkingBeamPalette || ''}|${options.composerWorkingBeamSpeed || 100}|${options.composerStatusAura ? 1 : 0}|${beamPreview ? 1 : 0}`;
           renderRoot(haloKey, card, card.firstChild, card, h(ComposerHalo, { frame: card, modelLabel: label, conversationId: cid, running, hasCompletedTurn }), 'quota-halo', haloSig);
-        }
-      }
-      if (options.composerEffortBar) {
-        const activeTrigger = triggers.find(el => el.getAttribute?.('aria-expanded') === 'true' || el.getAttribute?.('data-state') === 'open' || el.hasAttribute?.('data-popup-open'))
-          || triggers.at(-1)
-          || null;
-        const activeTriggerLabel = activeTrigger ? (activeTrigger.textContent || '').trim() : '';
-        for (const panel of openModelPanels) {
-          const panelEffortInfo = adapter.modelEffortOptions?.(activeTrigger, activeTriggerLabel, panel) || null;
-          const panelFamilies = adapter.allModelEffortFamilies?.(activeTrigger, panel) || [];
-          if (panelEffortInfo || panelFamilies.length > 0) {
-            const firstChild = panel.firstElementChild?.matches?.('[data-agy-powertools-root="model-effort-panel"]')
-              ? panel.firstElementChild
-              : panel.firstChild;
-            const famSig = panelFamilies.map(f => `${f.normFamily}:${f.tiers.length}`).join(',');
-            const panelSig = `${panelEffortInfo?.isOrchestrator ? 1 : 0}|${panelEffortInfo?.currentTier || ''}|${panelEffortInfo?.currentLabel || activeTriggerLabel}|${famSig}|${mutedTone ? 'muted' : 'semantic'}|${options.language || ''}`;
-            renderRoot(panel, panel, firstChild || null, panel, h(ModelMenuEffortSlider, {
-              effortInfo: panelEffortInfo,
-              families: panelFamilies,
-              modelEl: activeTrigger,
-              panelEl: panel,
-              muted: mutedTone
-            }), 'model-effort-panel', panelSig);
-          } else {
-            const stalePanel = roots.get(panel);
-            if (stalePanel?.kind === 'model-effort-panel') {
-              stalePanel.root.unmount();
-              stalePanel.mount.remove();
-              roots.delete(panel);
-            }
-          }
         }
       }
       if (options.subagentTelemetry) {
@@ -9969,12 +9853,6 @@
       document.addEventListener('scroll', onScrollActive, passiveOpts);
       document.addEventListener('compositionstart', () => { imeComposing = true; }, passiveOpts);
       document.addEventListener('compositionend', () => { imeComposing = false; flushDeferredMount(); }, passiveOpts);
-      document.addEventListener('click', e => {
-        if (e?.target?.closest?.('[data-testid="model-selector-trigger"]')) {
-          if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => scheduleMount(0));
-          setTimeout(() => scheduleMount(0), 40);
-        }
-      }, passiveOpts);
     }
     const OBSERVER_IGNORE_SELECTOR = '[data-agy-modal-root],[data-agy-powertools-root],[data-agy-beta-root],[data-agy-editor-slot],[contenteditable],[data-markdown-root],[data-testid="planner-response-text"],[data-testid="agy-edit-banner"],[data-testid="agy-context-popup"],[data-testid="agy-stats-popup"],[data-testid="agy-composer-quota-popover"],[data-testid="agy-subagent-popover"],[data-testid="agy-external-permission-popover"],[data-testid="agy-ext-subagent-switcher-popover"],[data-testid="agy-ext-subagent-ctx-popover"],[data-testid="agy-ext-subagent-speed-popover"],[data-testid="agy-file-context-menu"],[data-testid="agy-media-context-menu"],[data-testid="agy-conv-context-menu"],[data-testid="agy-conv-context-submenu"],[data-testid="agy-conv-rename-dialog"],[data-testid="agy-conv-delete-dialog"],[data-testid="agy-account-popover"],[data-testid="agy-account-switch-dialog"],[data-testid="agy-add-account-dialog"],[data-testid="agy-multi-account-risk-dialog"],[data-testid="agy-autoswitch-banner"],[data-testid="agy-proxy-prompt-banner"],[data-testid="agy-update-prompt-banner"],[data-testid="agy-sidebar-drop-overlay"],.react-tooltip,.pt-tip-pop';
     const observer = new MutationObserver(records => {
