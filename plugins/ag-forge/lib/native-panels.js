@@ -1574,7 +1574,7 @@
           p<100&&h('span',{className:'pt-dot-progress-edge','aria-hidden':true})),
         h('span',{className:'pt-dot-progress-dots','aria-hidden':true},...dots));
     };
-    const QUICK_TABS=['overview','forge','requests','errors','pricing','settings'];
+    const QUICK_TABS=['overview','forge','requests','errors','settings'];
     const SETTINGS_CATS=['general','beams','features','accounts','plugins','system','beta'];
     const savedUiKeys=new Map();
     const readSavedUiKey=(key,validList,fallback)=>{
@@ -4680,7 +4680,8 @@
             h('td',{className:'numeric','data-testid':'agy-model-avg-ttft','data-pt-tip':ttftTip(model)},Number.isFinite(model.avgTtftMs)&&model.avgTtftMs>0?`${(model.avgTtftMs/1000).toFixed(1)}s`:'-'),
             h('td',{className:'numeric'},model.avgTps==null?'-':`${model.avgTps.toFixed(1)} tok/s`),
             h('td',{className:'numeric'},model.peakTps==null?'-':`${model.peakTps.toFixed(1)} tok/s`));
-        })))):h('div',{className:'p-6 text-center pt-muted'},text('此时间范围内暂无请求','No requests in this time range'))));
+        })))):h('div',{className:'p-6 text-center pt-muted'},text('此时间范围内暂无请求','No requests in this time range'))),
+        h(Pricing,{dashboard,embedded:true}));
     }
     function EventTable({dashboard,errors=false,initialFilter=null}) {
       const data=env.state();
@@ -5380,7 +5381,7 @@
         h(SwitchConfirmModal,{target:switchTarget,active:activeAcct,runningTurn:!!env.isTurnRunning?.(),busy,error,isRemoteSsh,sshHost,onConfirm:()=>{void doSwitch();},onCancel:()=>{setSwitchTarget(null);setError('');}}),
         h(AddAccountModal,{open:addOpen,runningTurn:!!env.isTurnRunning?.(),busy,error,isRemoteSsh,sshHost,onSubmit:alias=>{void doAdd(alias);},onClose:()=>{setAddOpen(false);setError('');}}));
     }
-    function Pricing({dashboard}){
+    function Pricing({dashboard,embedded=false}={}){
       const [busy,setBusy]=R.useState(false),[error,setError]=R.useState('');
       const catalog=env.capabilities()?.models||[],models=new Map();
       for(const config of catalog){const {id,effort}=D.modelIdentity(config.modelId||config.label);if(!models.has(id))models.set(id,new Set());if(effort)models.get(id).add(effort);}
@@ -5393,9 +5394,13 @@
       const all=[...new Set([...rates.map(r=>r.model),...models.keys()])];
       const refresh=async()=>{setBusy(true);setError('');try{await env.request('pricing.refresh');await Promise.all([env.refreshState?.(),env.loadDashboard(true,{refreshQuota:false})]);}catch(e){setError(e.message);}finally{setBusy(false);}};
       const switchMode=next=>{if(next===pricingMode)return;void env.change?.({pricingMode:next});};
-      return h('div',{className:'pt-stack'},
+      return h(embedded?'section':'div',{className:'pt-stack','data-embedded':embedded?'true':undefined,'data-testid':embedded?'agy-overview-pricing':'agy-pricing-section'},
         h('div',{className:'pt-row pt-muted'},
-          h('span',{'data-testid':'agy-price-unit-label'},text(`每百万 Token 单价 (${cur})`,`Price per 1M tokens (${cur})`)),
+          embedded
+            ?h('div',{style:{display:'flex',alignItems:'baseline',gap:8,flexWrap:'wrap'}},
+              h('h2',{className:'pt-section-title'},text('模型价格参考','Model pricing')),
+              h('span',{'data-testid':'agy-price-unit-label'},text(`每百万 Token 单价 (${cur})`,`Price per 1M tokens (${cur})`)))
+            :h('span',{'data-testid':'agy-price-unit-label'},text(`每百万 Token 单价 (${cur})`,`Price per 1M tokens (${cur})`)),
           h('div',{className:'pt-price-controls'},
             h('div',{className:'pt-price-mode',role:'group','aria-label':text('费用估算口径','Cost estimation basis'),'data-testid':'agy-pricing-mode'},
               h('button',{type:'button',className:'pt-price-mode-btn','aria-pressed':pricingMode==='standard','data-testid':'agy-pricing-mode-standard',onClick:()=>switchMode('standard')},text('正式标准价','Standard')),
@@ -9245,7 +9250,6 @@
         ['forge',text('图谱与工作区','Forge & Graph')],
         ['requests','请求事件'],
         ['errors','错误事件'],
-        ['pricing','价格'],
         ['settings','设置']
       ];
       const pageTabIds=pageTabs.map(([id])=>id);
@@ -9266,7 +9270,7 @@
         finally{if(force)setBusy(false);}
       };
       R.useEffect(()=>{
-        const needsDashboard=tab==='overview'||tab==='requests'||tab==='errors'||tab==='pricing';
+        const needsDashboard=tab==='overview'||tab==='requests'||tab==='errors';
         if(!enabled||!needsDashboard||viewMode==='subagents')return;
         let timer;
         const stop=()=>{
@@ -9304,7 +9308,6 @@
               :tab==='forge'?h(ForgeWorkspaceTab)
               :tab==='requests'?h(EventTable,{key:drillFilter?.tab==='requests'&&drillFilter?.seq?`requests:${drillFilter.seq}`:'requests',dashboard,initialFilter:drillFilter?.tab==='requests'?drillFilter:null})
               :tab==='errors'?h(EventTable,{key:drillFilter?.tab==='errors'&&drillFilter?.seq?`errors:${drillFilter.seq}`:'errors',dashboard,errors:true,initialFilter:drillFilter?.tab==='errors'?drillFilter:null})
-              :tab==='pricing'?h(Pricing,{dashboard})
               :h(Settings))));
     }
     function QuickPopover(){
@@ -9608,7 +9611,6 @@
         ['forge',text('图谱与工作区','Forge & Graph')],
         ['requests',text('请求事件','Requests')],
         ['errors',text('错误事件','Errors')],
-        ['pricing',text('价格','Pricing')],
         ['settings',text('设置','Settings')]
       ];
       const renderContent=()=>{
@@ -9617,7 +9619,6 @@
           :tab==='forge'?h(ForgeWorkspaceTab)
           :tab==='requests'?h(EventTable,{key:drillFilter?.tab==='requests'&&drillFilter?.seq?`qp-requests:${drillFilter.seq}`:'qp-requests',dashboard,initialFilter:drillFilter?.tab==='requests'?drillFilter:null})
           :tab==='errors'?h(EventTable,{key:drillFilter?.tab==='errors'&&drillFilter?.seq?`qp-errors:${drillFilter.seq}`:'qp-errors',dashboard,errors:true,initialFilter:drillFilter?.tab==='errors'?drillFilter:null})
-          :tab==='pricing'?h(Pricing,{dashboard})
           :h(Settings);
         return h('div',{ref:setResponsivePane,className:'pt-qp'},
           h('div',{className:'pt-qp-head'},

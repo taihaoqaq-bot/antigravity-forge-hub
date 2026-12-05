@@ -1993,38 +1993,50 @@
   }
   const EFFORT_TIER_RANKS = {
     minimal: { rank: 0, key: 'minimal', shortLabel: 'Min' },
+    min: { rank: 0, key: 'minimal', shortLabel: 'Min' },
     low: { rank: 1, key: 'low', shortLabel: 'Low' },
     medium: { rank: 2, key: 'medium', shortLabel: 'Med' },
+    med: { rank: 2, key: 'medium', shortLabel: 'Med' },
     high: { rank: 3, key: 'high', shortLabel: 'High' },
     xhigh: { rank: 4, key: 'xhigh', shortLabel: 'XHigh' },
+    extra: { rank: 4, key: 'xhigh', shortLabel: 'XHigh' },
     'extra high': { rank: 4, key: 'xhigh', shortLabel: 'XHigh' },
     max: { rank: 5, key: 'max', shortLabel: 'Max' }
   };
   const EFFORT_PARENS_RE = /\s*\((minimal|low|medium|high|xhigh|extra\s+high|max)\)\s*$/i;
   const EFFORT_TRAILING_RE = /(?:\s+-\s+|\s+)(minimal|low|medium|high|xhigh|extra\s+high|max)\s*$/i;
+  const isMapLike = v => Boolean(v && typeof v.size === 'number' && typeof v.forEach === 'function');
+  const normFamilyKey = name => String(name || '').replace(/\s+/g, ' ').trim().toLowerCase();
+  function normalizeEffortToken(raw) {
+    const token = String(raw || '').toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+    return EFFORT_TIER_RANKS[token] || null;
+  }
   function parseModelEffortLabel(label) {
     const raw = String(label || '').trim();
     if (!raw) return null;
     const m = raw.match(EFFORT_PARENS_RE) || raw.match(EFFORT_TRAILING_RE);
     if (!m) return null;
-    const token = m[1].toLowerCase().replace(/\s+/g, ' ');
-    const meta = EFFORT_TIER_RANKS[token];
+    const meta = normalizeEffortToken(m[1]);
     if (!meta) return null;
     const family = raw.slice(0, m.index).replace(/[\s-]+$/, '').trim();
     if (!family) return null;
-    return { family, normFamily: family.toLowerCase(), key: meta.key, shortLabel: meta.shortLabel, rank: meta.rank, label: raw };
+    return { family, normFamily: normFamilyKey(family), key: meta.key, shortLabel: meta.shortLabel, rank: meta.rank, label: raw };
   }
   function extractConfigModelId(cfg) {
     return cfg?.modelId || cfg?.modelOrAlias?.model || cfg?.modelOrAlias?.alias || '';
   }
-  function buildEffortTierEntry(cfg, parsed) {
+  function buildEffortTierEntry(cfg, meta, labelOverride = '', extra = {}) {
+    const label = String(labelOverride || cfg?.label || '').trim();
     return {
-      key: parsed.key,
-      shortLabel: parsed.shortLabel,
-      label: parsed.label,
+      key: meta.key,
+      shortLabel: meta.shortLabel,
+      label,
       modelId: extractConfigModelId(cfg),
-      rank: parsed.rank,
-      config: cfg
+      value: cfg?.value,
+      rank: meta.rank,
+      config: cfg,
+      option: cfg,
+      ...extra
     };
   }
   function finalizeEffortTiers(byKey) {
@@ -2032,6 +2044,141 @@
     if (sorted.length < 2) return null;
     const total = sorted.length;
     return sorted.map((item, index) => ({ ...item, index, total }));
+  }
+  function buildEffortBuckets(rawIndex, optionsList = [], extra = {}) {
+    const familiesMap = new Map();
+    const ensureBucket = familyName => {
+      const clean = String(familyName || '').replace(/\s+/g, ' ').trim();
+      const norm = normFamilyKey(clean);
+      if (!norm) return null;
+      let bucket = familiesMap.get(norm);
+      if (!bucket) {
+        bucket = { family: clean, normFamily: norm, byKey: new Map() };
+        familiesMap.set(norm, bucket);
+      }
+      return bucket;
+    };
+    if (isMapLike(rawIndex) && rawIndex.size > 0) {
+      rawIndex.forEach((inner, rawKey) => {
+        if (!isMapLike(inner) || !inner.size) return;
+        let detectedFamily = '';
+        inner.forEach(opt => {
+          if (detectedFamily || typeof opt?.label !== 'string') return;
+          const parsed = parseModelEffortLabel(opt.label);
+          if (parsed?.family) detectedFamily = parsed.family;
+        });
+        const bucket = ensureBucket(detectedFamily || String(rawKey || ''));
+        if (!bucket) return;
+        inner.forEach((opt, ek) => {
+          const parsedOpt = parseModelEffortLabel(opt?.label || '');
+          const meta = normalizeEffortToken(ek) || (parsedOpt ? EFFORT_TIER_RANKS[parsedOpt.key] : null);
+          if (!meta || !opt || bucket.byKey.has(meta.key)) return;
+          const lbl = opt.label || `${bucket.family} (${meta.shortLabel})`;
+          bucket.byKey.set(meta.key, buildEffortTierEntry(opt, meta, lbl, extra));
+        });
+      });
+    }
+    if (Array.isArray(optionsList)) {
+      for (const cfg of optionsList) {
+        const parsed = parseModelEffortLabel(cfg?.label || '');
+        if (!parsed) continue;
+        const bucket = ensureBucket(parsed.family);
+        if (!bucket || bucket.byKey.has(parsed.key)) continue;
+        bucket.byKey.set(parsed.key, buildEffortTierEntry(cfg, parsed, parsed.label, extra));
+      }
+    }
+    return familiesMap;
+  }
+  function lookupEffortBucket(familiesMap, familyName) {
+    if (!familiesMap || !familiesMap.size) return null;
+    const norm = normFamilyKey(familyName);
+    if (!norm) return null;
+    if (familiesMap.has(norm)) return familiesMap.get(norm);
+    for (const [k, bucket] of familiesMap.entries()) {
+      if (k === norm || bucket.normFamily === norm) return bucket;
+    }
+    return null;
+  }
+  function readModelSelectorFiberContext(panelEl = null, modelEl = null) {
+    const docTrigger = typeof document?.querySelector === 'function' ? document.querySelector('[data-testid="model-selector-trigger"]') : null;
+    const seeds = [];
+    for (const cand of [panelEl, (modelEl && modelEl.isConnected !== false ? modelEl : null), docTrigger, pageSource()]) {
+      if (cand && !seeds.includes(cand)) seeds.push(cand);
+    }
+    for (const seed of seeds) {
+      let cur = fiber(seed);
+      if (!cur) continue;
+      let selectorCtx = null;
+      let innerProps = null;
+      let outerProps = null;
+      let convId;
+      let hasConv = false;
+      let globalModelCtx = null;
+      const seen = new Set();
+      for (let step = 0; cur && step < 450; step++, cur = cur.return) {
+        if (seen.has(cur)) break;
+        seen.add(cur);
+        const props = cur.memoizedProps;
+        if (!props || typeof props !== 'object') continue;
+        const val = props.value;
+        if (!selectorCtx && val && typeof val === 'object' && isMapLike(val.effortIndex) && Array.isArray(val.modelOptions)) {
+          selectorCtx = val;
+        }
+        if (typeof props.setIsOpen === 'function' && typeof props.setSelectedModel === 'function' && Array.isArray(props.modelOptions)) {
+          if (!innerProps) innerProps = props;
+          outerProps = props;
+        }
+        if (!hasConv && 'conversationId' in props && 'placement' in props) {
+          hasConv = true;
+          convId = props.conversationId;
+        }
+        if (!globalModelCtx && val && typeof val === 'object' && (typeof val.setModelConfigByLabelForConversation === 'function' || typeof val.setCurrentModelConfigByLabel === 'function')) {
+          globalModelCtx = val;
+        }
+        if (selectorCtx && outerProps && hasConv && globalModelCtx) break;
+      }
+      if (!selectorCtx && !innerProps && !outerProps && !globalModelCtx) continue;
+      const modelOptions = outerProps?.modelOptions || innerProps?.modelOptions || selectorCtx?.modelOptions || globalModelCtx?.visibleModelConfigs || [];
+      const selectedModel = outerProps?.selectedModel || innerProps?.selectedModel || selectorCtx?.selectedModel
+        || (globalModelCtx && (hasConv && typeof globalModelCtx.getModelConfigForConversation === 'function'
+          ? globalModelCtx.getModelConfigForConversation(convId)
+          : globalModelCtx.currentModelConfig))
+        || null;
+      const orchPlanners = Array.isArray(selectorCtx?.orchestratorPlanners) ? selectorCtx.orchestratorPlanners : [];
+      const effortIndexRaw = selectorCtx?.effortIndex || null;
+      const orchIndexRaw = selectorCtx?.orchestratorPlannerIndex || null;
+      const orchPick = selectorCtx?.orchestratorPick && typeof selectorCtx.orchestratorPick === 'object' ? selectorCtx.orchestratorPick : null;
+      const setModelConfigByLabelForConversation = typeof globalModelCtx?.setModelConfigByLabelForConversation === 'function'
+        ? globalModelCtx.setModelConfigByLabelForConversation
+        : null;
+      const setCurrentModelConfigByLabel = typeof globalModelCtx?.setCurrentModelConfigByLabel === 'function'
+        ? globalModelCtx.setCurrentModelConfigByLabel
+        : null;
+      const setSelectedModel = typeof outerProps?.setSelectedModel === 'function' ? outerProps.setSelectedModel
+        : typeof innerProps?.setSelectedModel === 'function' ? innerProps.setSelectedModel
+          : typeof selectorCtx?.setSelectedModel === 'function' ? selectorCtx.setSelectedModel : null;
+      const setIsOpen = typeof outerProps?.setIsOpen === 'function' ? outerProps.setIsOpen
+        : typeof innerProps?.setIsOpen === 'function' ? innerProps.setIsOpen
+          : typeof selectorCtx?.setIsOpen === 'function' ? selectorCtx.setIsOpen : null;
+      const hasEffortData = Boolean((effortIndexRaw && effortIndexRaw.size > 0) || (orchIndexRaw && orchIndexRaw.size > 0) || modelOptions.length > 0);
+      if (!hasEffortData) continue;
+      return {
+        effortIndexRaw,
+        orchIndexRaw,
+        modelOptions,
+        visibleModelConfigs: Array.isArray(globalModelCtx?.visibleModelConfigs) ? globalModelCtx.visibleModelConfigs : [],
+        selectedModel,
+        orchPlanners,
+        orchDefault: selectorCtx?.orchestratorDefaultPlanner || null,
+        orchPick,
+        conversationId: convId,
+        setModelConfigByLabelForConversation,
+        setCurrentModelConfigByLabel,
+        setSelectedModel,
+        setIsOpen
+      };
+    }
+    return null;
   }
   function readModelSelectionContext(modelEl) {
     const s = store()?.getState?.();
@@ -2042,28 +2189,80 @@
     const ctxSelected = list.find(p => p.value?.cascadeContext?.state?.selectedModel)?.value?.cascadeContext?.state?.selectedModel || null;
     return { rawConfigs, ctxSelected };
   }
-  function modelEffortOptions(modelEl, fallbackLabel = '') {
+  function resolveOrchestratorActivePlanner(fiberCtx) {
+    const planners = fiberCtx?.orchPlanners || [];
+    if (!planners.length) return null;
+    const findPlanner = ref => {
+      if (ref == null) return null;
+      if (typeof ref === 'object' && typeof ref.label === 'string') return ref;
+      return planners.find(p => p && (p.value === ref || p.modelId === ref || p.label === ref)) || null;
+    };
+    return findPlanner(fiberCtx?.orchPick?.model) || findPlanner(fiberCtx?.orchDefault) || planners[0] || null;
+  }
+  function modelEffortOptions(modelEl, fallbackLabel = '', panelEl = null) {
     try {
+      const fiberCtx = readModelSelectorFiberContext(panelEl, modelEl);
       const { rawConfigs, ctxSelected } = readModelSelectionContext(modelEl);
-      const currentLabel = String(ctxSelected?.label || fallbackLabel || modelEl?.textContent || '').trim();
-      const activeParsed = parseModelEffortLabel(currentLabel);
+      const selectedObj = fiberCtx?.selectedModel || ctxSelected || null;
+      const rawSelectedLabel = String(selectedObj?.label || fallbackLabel || modelEl?.textContent || '').trim();
+      const rawSelectedId = String(extractConfigModelId(selectedObj) || '');
+      const isOrchestrator = /orchestrator/i.test(rawSelectedLabel) || /orchestrator/i.test(rawSelectedId);
+
+      if (isOrchestrator && fiberCtx?.orchPlanners?.length) {
+        const activePlanner = resolveOrchestratorActivePlanner(fiberCtx);
+        const plannerLabel = String(activePlanner?.label || '').trim();
+        const activeParsed = parseModelEffortLabel(plannerLabel);
+        if (!activeParsed) return null;
+        const canOrchPick = Boolean(fiberCtx.orchPick && typeof fiberCtx.orchPick.select === 'function');
+        const indexRaw = fiberCtx.orchIndexRaw?.size ? fiberCtx.orchIndexRaw : fiberCtx.effortIndexRaw;
+        const buckets = buildEffortBuckets(indexRaw, fiberCtx.orchPlanners, { isOrchPlanner: canOrchPick });
+        const bucket = lookupEffortBucket(buckets, activeParsed.family);
+        if (!bucket) return null;
+        if (!bucket.byKey.has(activeParsed.key) && plannerLabel) {
+          bucket.byKey.set(activeParsed.key, buildEffortTierEntry(activePlanner, activeParsed, plannerLabel, { isOrchPlanner: canOrchPick }));
+        }
+        const tiers = finalizeEffortTiers(bucket.byKey);
+        if (!tiers) return null;
+        const currentIndex = Math.max(0, tiers.findIndex(t => t.key === activeParsed.key));
+        return {
+          family: bucket.family,
+          plannerName: bucket.family,
+          isOrchestrator: true,
+          isOrchPlanner: canOrchPick,
+          currentTier: activeParsed.key,
+          currentLabel: plannerLabel,
+          currentIndex,
+          tiers
+        };
+      }
+
+      if (isOrchestrator && (!fiberCtx || !fiberCtx.orchPlanners?.length)) {
+        return null;
+      }
+
+      const activeParsed = parseModelEffortLabel(rawSelectedLabel);
       if (!activeParsed) return null;
-      const byKey = new Map();
-      for (const cfg of rawConfigs) {
-        const parsed = parseModelEffortLabel(cfg?.label || '');
-        if (!parsed || parsed.normFamily !== activeParsed.normFamily) continue;
-        if (!byKey.has(parsed.key)) byKey.set(parsed.key, buildEffortTierEntry(cfg, parsed));
+      const optionsList = fiberCtx?.modelOptions?.length
+        ? fiberCtx.modelOptions
+        : (fiberCtx?.visibleModelConfigs?.length ? fiberCtx.visibleModelConfigs : rawConfigs);
+      const buckets = buildEffortBuckets(fiberCtx?.effortIndexRaw || null, optionsList);
+      const bucket = lookupEffortBucket(buckets, activeParsed.family) || {
+        family: activeParsed.family,
+        normFamily: activeParsed.normFamily,
+        byKey: new Map()
+      };
+      if (!bucket.byKey.has(activeParsed.key) && rawSelectedLabel) {
+        bucket.byKey.set(activeParsed.key, buildEffortTierEntry(selectedObj || { label: rawSelectedLabel }, activeParsed, rawSelectedLabel));
       }
-      if (!byKey.has(activeParsed.key) && currentLabel) {
-        byKey.set(activeParsed.key, buildEffortTierEntry(ctxSelected || { label: activeParsed.label }, activeParsed));
-      }
-      const tiers = finalizeEffortTiers(byKey);
+      const tiers = finalizeEffortTiers(bucket.byKey);
       if (!tiers) return null;
       const currentIndex = Math.max(0, tiers.findIndex(t => t.key === activeParsed.key));
       return {
-        family: activeParsed.family,
+        family: bucket.family,
+        isOrchestrator: false,
+        isOrchPlanner: false,
         currentTier: activeParsed.key,
-        currentLabel,
+        currentLabel: rawSelectedLabel,
         currentIndex,
         tiers
       };
@@ -2071,24 +2270,16 @@
       return null;
     }
   }
-  function allModelEffortFamilies(modelEl) {
+  function allModelEffortFamilies(modelEl, panelEl = null) {
     try {
+      const fiberCtx = readModelSelectorFiberContext(panelEl, modelEl);
       const { rawConfigs } = readModelSelectionContext(modelEl);
-      const familiesMap = new Map();
-      for (const cfg of rawConfigs) {
-        const parsed = parseModelEffortLabel(cfg?.label || '');
-        if (!parsed) continue;
-        let bucket = familiesMap.get(parsed.normFamily);
-        if (!bucket) {
-          bucket = { family: parsed.family, normFamily: parsed.normFamily, byKey: new Map() };
-          familiesMap.set(parsed.normFamily, bucket);
-        }
-        if (!bucket.byKey.has(parsed.key)) {
-          bucket.byKey.set(parsed.key, buildEffortTierEntry(cfg, parsed));
-        }
-      }
+      const optionsList = fiberCtx?.modelOptions?.length
+        ? fiberCtx.modelOptions
+        : (fiberCtx?.visibleModelConfigs?.length ? fiberCtx.visibleModelConfigs : rawConfigs);
+      const buckets = buildEffortBuckets(fiberCtx?.effortIndexRaw || null, optionsList);
       const result = [];
-      for (const bucket of familiesMap.values()) {
+      for (const bucket of buckets.values()) {
         const tiers = finalizeEffortTiers(bucket.byKey);
         if (!tiers) continue;
         result.push({ family: bucket.family, normFamily: bucket.normFamily, tiers });
@@ -2106,8 +2297,11 @@
     const targetLabel = String(target.label || '').trim();
     const targetNorm = targetLabel.replace(/\s+/g, ' ').toLowerCase();
     const targetModelIdNorm = String(target.modelId || '').trim().toLowerCase();
+    const fiberCtx = readModelSelectorFiberContext(panelEl, triggerEl);
+
     const readActiveLabel = () => {
       try {
+        if (fiberCtx?.selectedModel?.label) return String(fiberCtx.selectedModel.label).trim();
         const list = triggerEl ? providers(triggerEl) : providers(pageSource());
         const lbl = list.find(p => p.value?.cascadeContext?.state?.selectedModel)?.value?.cascadeContext?.state?.selectedModel?.label;
         return String(lbl || triggerEl?.textContent || '').trim();
@@ -2115,9 +2309,82 @@
         return String(triggerEl?.textContent || '').trim();
       }
     };
-    if (targetLabel && readActiveLabel().replace(/\s+/g, ' ').toLowerCase() === targetNorm) {
+
+    if (target.isOrchPlanner && fiberCtx?.orchPick && typeof fiberCtx.orchPick.select === 'function') {
+      const currentPlanner = resolveOrchestratorActivePlanner(fiberCtx);
+      if (targetLabel && String(currentPlanner?.label || '').trim().toLowerCase() === targetNorm) {
+        return { ok: true, method: 'already-selected' };
+      }
+      const optVal = target.option?.value ?? target.config?.value;
+      if (optVal !== undefined) {
+        try {
+          const defVal = fiberCtx.orchDefault?.value;
+          fiberCtx.orchPick.select(defVal != null && defVal === optVal ? 0 : optVal);
+          try { fiberCtx.setIsOpen?.(true); } catch {}
+          return { ok: true, method: 'fiber:orchPick' };
+        } catch {}
+      }
+    }
+
+    if (!target.isOrchPlanner && targetLabel && readActiveLabel().replace(/\s+/g, ' ').toLowerCase() === targetNorm) {
       return { ok: true, method: 'already-selected' };
     }
+
+    if (!target.isOrchPlanner && fiberCtx) {
+      if (typeof fiberCtx.setModelConfigByLabelForConversation === 'function' && targetLabel) {
+        try {
+          fiberCtx.setModelConfigByLabelForConversation(targetLabel, fiberCtx.conversationId, true);
+          return { ok: true, method: 'fiber:setModelConfigByLabelForConversation' };
+        } catch {}
+      }
+      if (typeof fiberCtx.setSelectedModel === 'function') {
+        const optionArg = target.option || target.config || (targetLabel ? { label: targetLabel, modelId: target.modelId } : null);
+        if (optionArg) {
+          const editors = typeof document?.querySelectorAll === 'function'
+            ? [...document.querySelectorAll('[contenteditable="true"]')]
+            : [];
+          const prevActive = document?.activeElement || null;
+          const stopFocus = ev => { ev?.stopImmediatePropagation?.(); ev?.stopPropagation?.(); };
+          const savedFocus = editors.map(ed => ({
+            ed,
+            hasOwn: Object.prototype.hasOwnProperty.call(ed, 'focus'),
+            fn: ed.focus
+          }));
+          for (const item of savedFocus) {
+            item.ed.addEventListener?.('focus', stopFocus, true);
+            item.ed.addEventListener?.('focusin', stopFocus, true);
+            try { item.ed.focus = () => {}; } catch {}
+          }
+          try {
+            fiberCtx.setSelectedModel(optionArg);
+            for (const { ed } of savedFocus) {
+              if (document?.activeElement === ed) {
+                try { ed.blur?.(); } catch {}
+                if (prevActive && prevActive !== ed) { try { prevActive.focus?.(); } catch {} }
+              }
+            }
+            try { fiberCtx.setIsOpen?.(true); } catch {}
+            return { ok: true, method: 'fiber:setSelectedModel' };
+          } catch {} finally {
+            for (const item of savedFocus) {
+              item.ed.removeEventListener?.('focus', stopFocus, true);
+              item.ed.removeEventListener?.('focusin', stopFocus, true);
+              try {
+                if (item.hasOwn) item.ed.focus = item.fn;
+                else delete item.ed.focus;
+              } catch {}
+            }
+          }
+        }
+      }
+      if (typeof fiberCtx.setCurrentModelConfigByLabel === 'function' && targetLabel) {
+        try {
+          fiberCtx.setCurrentModelConfigByLabel(targetLabel);
+          return { ok: true, method: 'fiber:setCurrentModelConfigByLabel' };
+        } catch {}
+      }
+    }
+
     const setterNames = ['setSelectedModel', 'selectModel', 'onSelectModel', 'onModelChange', 'updateSelectedModel', 'setModel', 'onValueChange'];
     const tryCallSetter = (holder, fnName) => {
       const fn = holder?.[fnName];

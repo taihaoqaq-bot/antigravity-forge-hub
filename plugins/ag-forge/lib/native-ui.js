@@ -616,13 +616,17 @@
       .agy-status-aura-svg[data-aura-state="completed"][data-just-completed="true"] .agy-status-aura-flourish{animation:agy-aura-flourish 3.5s cubic-bezier(.22,1,.36,1) forwards}
       .agy-status-aura-svg[data-page-hidden="true"] .agy-status-aura-ambient,.agy-status-aura-svg[data-page-hidden="true"] .agy-status-aura-bloom,.agy-status-aura-svg[data-page-hidden="true"] .agy-status-aura-core,.agy-status-aura-svg[data-page-hidden="true"] .agy-status-aura-sweep,.agy-status-aura-svg[data-page-hidden="true"] .agy-status-aura-flourish{animation-play-state:paused!important}
       .agy-model-effort-mount{display:block;width:100%;flex:0 0 auto;position:sticky;top:0;z-index:12;background:var(--popover,var(--background));border-bottom:1px solid color-mix(in srgb,var(--border) 82%,transparent);border-top-left-radius:inherit;border-top-right-radius:inherit;padding:8px 10px;box-sizing:border-box}
-      [data-agy-effort-stage="slider"]{min-width:276px!important}
+      :is([role="menu"],[role="dialog"]):has([data-agy-effort-stage="slider"]){min-width:280px!important;max-width:340px!important;overflow:visible!important}
+      [data-agy-effort-stage="slider"]{min-width:268px!important;width:100%!important;padding:0!important;overflow:visible!important}
       [data-agy-effort-stage="slider"] > :not([data-agy-powertools-root="model-effort-panel"]){display:none!important}
       [data-agy-effort-stage="slider"] > .agy-model-effort-mount{border-bottom:0;padding:10px 12px 11px;border-radius:inherit}
+      html:has([data-agy-effort-stage="slider"]) [role="menu"]:has([data-testid="model-selector-effort-option"]):not(:has([data-testid="model-selector-panel"])){display:none!important}
       .agy-effort-panel{display:flex;flex-direction:column;gap:8px;width:100%;user-select:none}
       .agy-effort-panel[data-stage="models"]{gap:6px}
       .agy-effort-model-switch{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;padding:5px 8px;border:1px solid color-mix(in srgb,var(--border) 75%,transparent);border-radius:10px;background:color-mix(in srgb,var(--secondary) 52%,transparent);color:var(--foreground);cursor:pointer;text-align:left;transition:background-color 160ms ease,border-color 160ms ease}
       .agy-effort-model-switch:hover,.agy-effort-model-switch:focus-visible{background:color-mix(in srgb,var(--secondary) 92%,transparent);border-color:color-mix(in srgb,var(--foreground) 24%,transparent);outline:none}
+      .agy-effort-model-main{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 auto}
+      .agy-effort-orch-tag{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:9999px;font-size:10px;line-height:1;font-weight:600;color:var(--foreground);border:1px solid color-mix(in srgb,var(--primary,#6366f1) 42%,var(--border));background:color-mix(in srgb,var(--primary,#6366f1) 14%,transparent);white-space:nowrap;flex-shrink:0}
       .agy-effort-model-name{font-size:12px;font-weight:600;line-height:1.25;color:var(--foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto}
       .agy-effort-model-action{font-size:11px;line-height:1.2;color:var(--muted-foreground);white-space:nowrap;flex-shrink:0}
       .agy-effort-back-row{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
@@ -647,17 +651,17 @@
       .agy-effort-sparkles::before,.agy-effort-sparkles::after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 6px #fff,0 0 11px #ffd166;opacity:0}
       .agy-effort-sparkles::before{top:4px;left:32%}
       .agy-effort-sparkles::after{bottom:4px;right:18%}
-      .agy-effort-ticks{position:relative;z-index:2;display:flex;align-items:stretch;width:100%;height:100%;pointer-events:none}
-      .agy-effort-tick{flex:1 1 0;position:relative}
-      .agy-effort-tick+.agy-effort-tick::before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:1px;background:color-mix(in srgb,var(--background) 38%,transparent)}
+      .agy-effort-dots{position:relative;z-index:2;width:100%;height:100%;pointer-events:none}
+      .agy-effort-dot{position:absolute;top:50%;width:5px;height:5px;border-radius:9999px;transform:translate(-50%,-50%);background:color-mix(in srgb,var(--foreground) 28%,transparent);transition:background-color 180ms ease,transform 180ms ease}
+      .agy-effort-dot[data-reached="true"]{background:rgba(255,255,255,.68)}
       .agy-effort-thumb{position:absolute;top:50%;z-index:3;width:16px;height:16px;border-radius:9999px;background:#fff;border:2px solid rgba(255,255,255,.96);box-shadow:0 1px 4px rgba(0,0,0,.35),0 0 9px rgba(56,189,248,.48);transform:translate(-50%,-50%) scale(1);pointer-events:none;transition:left 300ms cubic-bezier(.22,1,.36,1),transform 160ms ease,box-shadow 260ms ease}
       .agy-effort-panel[data-dragging="true"] .agy-effort-thumb{transition:left 42ms linear,transform 120ms ease,box-shadow 160ms ease;transform:translate(-50%,-50%) scale(1.14)}
       .agy-effort-track:hover .agy-effort-thumb{transform:translate(-50%,-50%) scale(1.08)}
       .agy-effort-burst-sparks{position:absolute;top:50%;width:0;height:0;pointer-events:none;z-index:5}
       .agy-effort-burst-dot{position:absolute;left:-2.5px;top:-2.5px;width:5px;height:5px;border-radius:9999px;background:radial-gradient(circle,#fff 0%,#ffd166 55%,#ff4d6d 100%);box-shadow:0 0 8px rgba(255,140,180,.9);opacity:0;animation:agy-effort-dot-burst 640ms cubic-bezier(.16,1,.3,1) forwards}
       @keyframes agy-effort-dot-burst{0%{opacity:1;transform:translate3d(0,0,0) scale(1.1)}100%{opacity:0;transform:translate3d(var(--dx,0px),var(--dy,0px),0) scale(.2)}}
-      .agy-effort-scale{display:flex;align-items:center;justify-content:space-between;gap:2px;width:100%}
-      .agy-effort-scale-btn{flex:1 1 0;min-width:0;border:0;margin:0;padding:2px 3px;border-radius:6px;background:transparent;font-size:10.5px;line-height:1.2;font-weight:500;font-variant-numeric:tabular-nums;color:var(--muted-foreground);cursor:pointer;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color 180ms ease,background-color 180ms ease}
+      .agy-effort-scale{position:relative;width:100%;height:20px}
+      .agy-effort-scale-btn{position:absolute;top:0;transform:translateX(-50%);border:0;margin:0;padding:2px 5px;border-radius:6px;background:transparent;font-size:10.5px;line-height:1.2;font-weight:500;font-variant-numeric:tabular-nums;color:var(--muted-foreground);cursor:pointer;text-align:center;white-space:nowrap;transition:color 180ms ease,background-color 180ms ease}
       .agy-effort-scale-btn:hover{color:var(--foreground);background:color-mix(in srgb,var(--foreground) 7%,transparent)}
       .agy-effort-scale-btn[data-active="true"]{color:var(--foreground);font-weight:700}
       .agy-effort-hint{font-size:11px;line-height:1.35;color:var(--muted-foreground);text-align:center;padding:1px 2px}
@@ -6172,13 +6176,16 @@
       return 2;
     }
 
+    const SLIDER_TRACK_PAD = 14;
+    const OPTIMISTIC_EFFORT_TTL_MS = 1500;
+
     function ModelMenuEffortSlider({ effortInfo, families = [], modelEl, panelEl, muted = false }) {
       const [hoverIdx, setHoverIdx] = R.useState(null);
       const [dragState, setDragState] = R.useState(null);
       const [busy, setBusy] = R.useState(false);
       const [justSwitched, setJustSwitched] = R.useState(false);
       const [peakBurst, setPeakBurst] = R.useState(0);
-      const [optimisticKey, setOptimisticKey] = R.useState('');
+      const [optimistic, setOptimistic] = R.useState(null);
       const [selectedFamilyKey, setSelectedFamilyKey] = R.useState(() => effortInfo?.family?.toLowerCase?.() || '');
       const [stage, setStage] = R.useState(() => (effortInfo ? 'slider' : 'models'));
       const [pageHidden, setPageHidden] = R.useState(() => Boolean(typeof document !== 'undefined' && document.hidden));
@@ -6197,7 +6204,11 @@
         if (effortFamilyNorm) {
           setSelectedFamilyKey(effortFamilyNorm);
         }
-        setOptimisticKey('');
+        setOptimistic(prev => {
+          if (!prev) return null;
+          if (effortInfo?.currentTier === prev.key) return null;
+          return (Date.now() - prev.at < OPTIMISTIC_EFFORT_TTL_MS) ? prev : null;
+        });
       }, [effortFamilyNorm, effortInfo?.currentTier]);
 
       R.useEffect(() => {
@@ -6231,6 +6242,9 @@
       }, []);
 
       const activeFamily = (() => {
+        if (effortInfo?.isOrchestrator && Array.isArray(effortInfo.tiers) && effortInfo.tiers.length >= 2) {
+          return effortInfo;
+        }
         if (selectedFamilyKey) {
           const matched = families.find(f => f.normFamily === selectedFamilyKey);
           if (matched) return matched;
@@ -6254,19 +6268,26 @@
 
       const tiers = activeFamily.tiers;
       const total = tiers.length;
-      const isCurrentFamily = Boolean(effortInfo && activeFamily.normFamily ? activeFamily.normFamily === effortFamilyNorm : Boolean(effortInfo));
+      const isCurrentFamily = Boolean(
+        effortInfo && (effortInfo.isOrchestrator || !activeFamily.normFamily || activeFamily.normFamily === effortFamilyNorm)
+      );
       const baseIdx = isCurrentFamily
         ? Math.max(0, Math.min(total - 1, Number.isInteger(effortInfo?.currentIndex) ? effortInfo.currentIndex : 0))
         : 0;
-      const optimisticIdx = optimisticKey ? tiers.findIndex(t => t.key === optimisticKey) : -1;
+      const activeOptimisticKey = optimistic && (Date.now() - optimistic.at < OPTIMISTIC_EFFORT_TTL_MS) ? optimistic.key : '';
+      const optimisticIdx = activeOptimisticKey ? tiers.findIndex(t => t.key === activeOptimisticKey) : -1;
       const activeIdx = optimisticIdx >= 0 ? optimisticIdx : baseIdx;
       const displayIdx = dragState ? dragState.idx : (hoverIdx != null ? hoverIdx : activeIdx);
       const activeTier = tiers[activeIdx];
       const displayTier = tiers[displayIdx];
-      const minPct = 100 / (total * 2);
-      const activePct = Number((((activeIdx + 1) / total) * 100).toFixed(2));
-      const visualFillPct = dragState ? Number(Math.max(minPct, Math.min(100, dragState.pct)).toFixed(2)) : activePct;
-      const previewPct = dragState ? visualFillPct : Number((((displayIdx + 1) / total) * 100).toFixed(2));
+
+      const ratioForIdx = i => (total > 1 ? i / (total - 1) : 1);
+      const activeRatio = ratioForIdx(activeIdx);
+      const visualRatio = dragState ? Math.max(0, Math.min(1, dragState.ratio)) : activeRatio;
+      const previewRatio = dragState ? visualRatio : ratioForIdx(displayIdx);
+      const posExpr = r => `calc(${SLIDER_TRACK_PAD}px + (100% - ${SLIDER_TRACK_PAD * 2}px) * ${r.toFixed(4)})`;
+      const fillExpr = r => `calc(${SLIDER_TRACK_PAD * 2}px + (100% - ${SLIDER_TRACK_PAD * 2}px) * ${r.toFixed(4)})`;
+
       const visualLevel = resolveEffortVisualLevel(dragState ? dragState.idx : activeIdx, total);
       const activeVisualLevel = resolveEffortVisualLevel(activeIdx, total);
       const stopMenuClose = e => { e?.stopPropagation?.(); };
@@ -6286,7 +6307,7 @@
 
       const handlePick = async tier => {
         if (busy || !tier) return;
-        setOptimisticKey(tier.key);
+        setOptimistic({ key: tier.key, at: Date.now() });
         setBusy(true);
         try {
           const res = await adapter.selectModelEffort?.(tier, modelEl, panelEl);
@@ -6300,7 +6321,7 @@
             }, 680);
             scheduleMount(30);
           } else {
-            setOptimisticKey('');
+            setOptimistic(null);
           }
         } finally {
           setBusy(false);
@@ -6360,10 +6381,11 @@
 
       const calcFromClientX = clientX => {
         const rect = trackRef.current?.getBoundingClientRect?.();
-        if (!rect || rect.width <= 0) return { ratio: (activeIdx + 1) / total, idx: activeIdx, pct: activePct };
-        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-        const idx = Math.min(total - 1, Math.max(0, Math.floor(ratio * total)));
-        return { ratio, idx, pct: ratio * 100 };
+        if (!rect || rect.width <= 0) return { ratio: activeRatio, idx: activeIdx };
+        const usable = Math.max(1, rect.width - SLIDER_TRACK_PAD * 2);
+        const ratio = Math.max(0, Math.min(1, (clientX - (rect.left + SLIDER_TRACK_PAD)) / usable));
+        const idx = total > 1 ? Math.round(ratio * (total - 1)) : 0;
+        return { ratio, idx };
       };
 
       const handleTrackPointerDown = e => {
@@ -6373,9 +6395,9 @@
         try { trackRef.current?.focus?.(); } catch {}
         try { if (e?.pointerId != null) trackRef.current?.setPointerCapture?.(e.pointerId); } catch {}
         const init = calcFromClientX(e?.clientX ?? 0);
-        const snap = { idx: init.idx, pct: init.pct, pointerId: e?.pointerId };
+        const snap = { idx: init.idx, ratio: init.ratio, pointerId: e?.pointerId };
         dragRef.current = snap;
-        setDragState({ idx: init.idx, pct: init.pct });
+        setDragState({ idx: init.idx, ratio: init.ratio });
       };
 
       const handleTrackPointerMove = e => {
@@ -6384,8 +6406,8 @@
         const next = calcFromClientX(e?.clientX ?? 0);
         if (dragRef.current) {
           e?.stopPropagation?.();
-          dragRef.current = { ...dragRef.current, idx: next.idx, pct: next.pct };
-          setDragState({ idx: next.idx, pct: next.pct });
+          dragRef.current = { ...dragRef.current, idx: next.idx, ratio: next.ratio };
+          setDragState({ idx: next.idx, ratio: next.ratio });
         } else {
           setHoverIdx(next.idx);
         }
@@ -6472,7 +6494,9 @@
             setStage('models');
           }
         },
-          h('span', { className: 'agy-effort-model-name', title: activeFamily.family }, activeFamily.family || uiText('当前模型', 'Model')),
+          h('span', { className: 'agy-effort-model-main' },
+            effortInfo?.isOrchestrator && h('span', { className: 'agy-effort-orch-tag', 'data-testid': 'agy-effort-orch-tag' }, uiText('混合模式', 'Orchestrator')),
+            h('span', { className: 'agy-effort-model-name', title: activeFamily.family }, activeFamily.family || uiText('当前模型', 'Model'))),
           h('span', { className: 'agy-effort-model-action' }, `${uiText('切换模型', 'Switch model')} ›`)),
         h('div', { className: 'agy-effort-head' },
           h('div', { className: 'agy-effort-title-wrap' },
@@ -6497,22 +6521,27 @@
             onMouseLeave: () => { if (!dragRef.current) setHoverIdx(null); },
             onKeyDown: handleTrackKeyDown
           },
-            h('div', { className: 'agy-effort-preview', style: { width: `${previewPct}%` }, 'aria-hidden': true }),
-            h('div', { className: 'agy-effort-fill', style: { width: `${visualFillPct}%` }, 'aria-hidden': true },
+            h('div', { className: 'agy-effort-preview', style: { width: fillExpr(previewRatio) }, 'aria-hidden': true }),
+            h('div', { className: 'agy-effort-fill', style: { width: fillExpr(visualRatio) }, 'aria-hidden': true },
               h('span', { className: 'agy-effort-sheen' }),
               h('span', { className: 'agy-effort-sparkles' })),
-            h('div', { className: 'agy-effort-ticks', 'aria-hidden': true },
-              ...tiers.map((tier, idx) => h('div', { key: tier.key || idx, className: 'agy-effort-tick' }))),
+            h('div', { className: 'agy-effort-dots', 'aria-hidden': true },
+              ...tiers.map((tier, idx) => h('span', {
+                key: tier.key || idx,
+                className: 'agy-effort-dot',
+                'data-reached': idx <= displayIdx ? 'true' : undefined,
+                style: { left: posExpr(ratioForIdx(idx)) }
+              }))),
             h('div', {
               className: 'agy-effort-thumb',
-              style: { left: `clamp(8px, ${visualFillPct}%, calc(100% - 8px))` },
+              style: { left: posExpr(visualRatio) },
               'aria-hidden': true
             })),
           peakBurst > 0 && h('span', {
             key: `burst-${peakBurst}`,
             className: 'agy-effort-burst-sparks',
             'data-testid': 'agy-effort-burst-sparks',
-            style: { left: `clamp(10px, ${visualFillPct}%, calc(100% - 10px))` },
+            style: { left: posExpr(visualRatio) },
             'aria-hidden': true
           },
             ...EFFORT_BURST_VECTORS.map(([dx, dy], idx) => h('span', {
@@ -6526,6 +6555,7 @@
             type: 'button',
             disabled: busy,
             className: 'agy-effort-scale-btn',
+            style: { left: posExpr(ratioForIdx(idx)) },
             'data-testid': `agy-effort-seg-${tier.key}`,
             'data-active': idx === displayIdx ? 'true' : undefined,
             'aria-label': tier.label,
@@ -8053,6 +8083,32 @@
         ].join('|');
       };
       const triggers = [...document.querySelectorAll('[data-testid="model-selector-trigger"]')];
+      const findOpenModelSelectorPanels = () => {
+        const explicit = [...document.querySelectorAll('[data-testid="model-selector-panel"],[data-testid="model-selector-list"]')].filter(p => p.isConnected !== false);
+        if (explicit.length) return explicit;
+        const knownLabels = new Set(
+          (adapter.store?.()?.getState?.()?.userStatus?.cascadeModelConfigData?.clientModelConfigs || [])
+            .map(c => String(c?.label || '').trim().toLowerCase())
+            .filter(Boolean)
+        );
+        if (!knownLabels.size) return [];
+        const matched = [];
+        for (const candidate of document.querySelectorAll('[role="listbox"],[role="menu"],[data-slot="popover-content"]')) {
+          if (candidate.closest?.('[data-agy-powertools-root],[data-agy-management-page]')) continue;
+          if (candidate.matches?.('[data-testid^="agy-"]') || candidate.querySelector?.('[data-testid^="agy-"]')) continue;
+          const rect = candidate.getBoundingClientRect?.();
+          if (!rect || rect.width <= 0 || rect.height <= 0) continue;
+          let hits = 0;
+          for (const item of candidate.querySelectorAll('[role="menuitem"],[role="option"],[data-radix-collection-item],button')) {
+            const firstLine = String(item.textContent || '').split(/\r?\n/)[0].replace(/\s+/g, ' ').trim().toLowerCase();
+            if (firstLine && knownLabels.has(firstLine)) hits++;
+            if (hits >= 2) break;
+          }
+          if (hits >= 2) matched.push(candidate);
+        }
+        return matched;
+      };
+      const openModelPanels = options.composerEffortBar ? findOpenModelSelectorPanels() : [];
       const mutedTone = options.composerIndicatorTone === 'muted';
       for (const model of triggers) {
         const card = model.closest('.surface-composer-card');
@@ -8067,7 +8123,7 @@
           modelFlexAnchors.set(model, anchor);
         }
         const label = (model.textContent || '').trim();
-        const triggerEffort = (options.composerEffortBar && !mutedTone) ? adapter.modelEffortOptions?.(model, label) : null;
+        const triggerEffort = (options.composerEffortBar && !mutedTone) ? adapter.modelEffortOptions?.(model, label, openModelPanels[0] || null) : null;
         if (triggerEffort && Array.isArray(triggerEffort.tiers) && triggerEffort.tiers.length >= 2) {
           const tLevel = resolveEffortVisualLevel(triggerEffort.currentIndex || 0, triggerEffort.tiers.length);
           model.setAttribute?.('data-agy-effort-level', String(tLevel));
@@ -8088,50 +8144,25 @@
         }
       }
       if (options.composerEffortBar) {
-        const findOpenModelSelectorPanels = () => {
-          const explicit = [...document.querySelectorAll('[data-testid="model-selector-panel"],[data-testid="model-selector-list"]')].filter(p => p.isConnected !== false);
-          if (explicit.length) return explicit;
-          const knownLabels = new Set(
-            (adapter.store?.()?.getState?.()?.userStatus?.cascadeModelConfigData?.clientModelConfigs || [])
-              .map(c => String(c?.label || '').trim().toLowerCase())
-              .filter(Boolean)
-          );
-          if (!knownLabels.size) return [];
-          const matched = [];
-          for (const candidate of document.querySelectorAll('[role="listbox"],[role="menu"],[data-slot="popover-content"]')) {
-            if (candidate.closest?.('[data-agy-powertools-root],[data-agy-management-page]')) continue;
-            if (candidate.matches?.('[data-testid^="agy-"]') || candidate.querySelector?.('[data-testid^="agy-"]')) continue;
-            const rect = candidate.getBoundingClientRect?.();
-            if (!rect || rect.width <= 0 || rect.height <= 0) continue;
-            let hits = 0;
-            for (const item of candidate.querySelectorAll('[role="menuitem"],[role="option"],[data-radix-collection-item],button')) {
-              const firstLine = String(item.textContent || '').split(/\r?\n/)[0].replace(/\s+/g, ' ').trim().toLowerCase();
-              if (firstLine && knownLabels.has(firstLine)) hits++;
-              if (hits >= 2) break;
-            }
-            if (hits >= 2) matched.push(candidate);
-          }
-          return matched;
-        };
         const activeTrigger = triggers.find(el => el.getAttribute?.('aria-expanded') === 'true' || el.getAttribute?.('data-state') === 'open' || el.hasAttribute?.('data-popup-open'))
           || triggers.at(-1)
           || null;
         const activeTriggerLabel = activeTrigger ? (activeTrigger.textContent || '').trim() : '';
-        const panelEffortInfo = adapter.modelEffortOptions?.(activeTrigger, activeTriggerLabel) || null;
-        const panelFamilies = adapter.allModelEffortFamilies?.(activeTrigger) || [];
-        for (const panel of findOpenModelSelectorPanels()) {
+        for (const panel of openModelPanels) {
+          const panelEffortInfo = adapter.modelEffortOptions?.(activeTrigger, activeTriggerLabel, panel) || null;
+          const panelFamilies = adapter.allModelEffortFamilies?.(activeTrigger, panel) || [];
           if (panelEffortInfo || panelFamilies.length > 0) {
             const firstChild = panel.firstElementChild?.matches?.('[data-agy-powertools-root="model-effort-panel"]')
               ? panel.firstElementChild
               : panel.firstChild;
             const famSig = panelFamilies.map(f => `${f.normFamily}:${f.tiers.length}`).join(',');
-            const panelSig = `${panelEffortInfo?.currentLabel || activeTriggerLabel}|${famSig}|${options.composerIndicatorTone === 'muted' ? 'muted' : 'semantic'}|${options.language || ''}`;
+            const panelSig = `${panelEffortInfo?.isOrchestrator ? 1 : 0}|${panelEffortInfo?.currentTier || ''}|${panelEffortInfo?.currentLabel || activeTriggerLabel}|${famSig}|${mutedTone ? 'muted' : 'semantic'}|${options.language || ''}`;
             renderRoot(panel, panel, firstChild || null, panel, h(ModelMenuEffortSlider, {
               effortInfo: panelEffortInfo,
               families: panelFamilies,
               modelEl: activeTrigger,
               panelEl: panel,
-              muted: options.composerIndicatorTone === 'muted'
+              muted: mutedTone
             }), 'model-effort-panel', panelSig);
           } else {
             const stalePanel = roots.get(panel);
