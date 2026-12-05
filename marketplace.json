@@ -1,6 +1,6 @@
 {
   "name": "antigravity-forge-hub",
-  "description": "AG Forge all-in-one native Antigravity workbench, localization, telemetry, HyperOS 4 aura, proxy, and knowledge-graph engineering suite.",
+  "description": "AG Forge all-in-one native Antigravity workbench: 13-language localization, unified overview quota/pricing dashboard, speed-popover reasoning effort slider, plugins & skills manager, HyperOS 4 aura, no-TUN proxy, and CodeGraph/Graphify engineering suite.",
   "owner": {
     "name": "taihaoqaq-bot",
     "url": "https://github.com/taihaoqaq-bot"
@@ -10,12 +10,12 @@
       "name": "ag-forge",
       "displayName": "AG Forge",
       "version": "2.1.0",
-      "description": "一体化 Antigravity 原生工作台与图谱研发套件：集成原生汉化、5h/周额度双环与对话累计 Token、小米澎湃 OS 4 输入框状态荧光、免 TUN 独立代理、CodeGraph 实时代码图谱、Graphify 文档索引、无损分支会话与宿主安全防护。",
+      "description": "一体化 Antigravity 原生工作台与图谱研发套件：集成 13 语原生汉化、概览额度/热力图/模型价格看板、5h/周额度双环与对话累计 Token、速率弹窗可拖动推理强度拉伸条、设置页插件与技能安全管理、小米澎湃 OS 4 状态荧光、免 TUN 独立代理、CodeGraph/Graphify 双轨图谱、无损分支会话与宿主安全防护。",
       "logo": "https://raw.githubusercontent.com/taihaoqaq-bot/antigravity-forge-hub/main/plugins/ag-forge/assets/logo.svg",
       "source": {
         "type": "archive",
         "url": "https://github.com/taihaoqaq-bot/antigravity-forge-hub/releases/download/v2.1.0/ag-forge-v2.1.0.zip",
-        "sha256": "5c8c746527e2ea4568ee10d8da89d09367556bca19f9ac264635a58e84e006ea"
+        "sha256": "c3ed4a0388a38b70dab70bb5cf4d0bbca04d09ce75893eac1438a816228bce47"
       },
       "author": {
         "name": "taihaoqaq-bot",
@@ -32,6 +32,8 @@
         "knowledge-graph",
         "telemetry",
         "quota",
+        "effort-slider",
+        "extensions-manager",
         "proxy",
         "i18n",
         "workflow",
@@ -40,7 +42,7 @@
       ],
       "suggestedPrompts": [
         "用 CodeGraph 与 Graphify 梳理当前项目结构并规划安全修改切片",
-        "检查当前会话累计 Token、5h/周额度消耗，或在需要时从上一轮无损分支会话",
+        "查看当前会话累计 Token、5h/周额度消耗，或在需要时从上一轮无损分支会话",
         "按五阶段流程完成改动并通过影响面证据包与测试执行 1x 五轴自检"
       ]
     }

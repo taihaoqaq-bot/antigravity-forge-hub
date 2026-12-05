@@ -319,7 +319,7 @@ export function getForgeStatus(
   });
 
   return {
-    version: pkg?.version || manifest?.version || '2.0.0',
+    version: pkg?.version || manifest?.version || '2.1.0',
     toolsRoot,
     codegraph: {
       ready: cgNodeOk && cgCliOk,

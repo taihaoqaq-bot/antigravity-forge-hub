@@ -6,7 +6,7 @@
 
 面向 **Windows Antigravity Desktop / CLI** 的开源一体式维护与全能原生 AI 研发工作台套件（**AG Forge v2.1.0**）：
 
-- **一体式原生工作台插件（`ag-forge` v2.1.0）**：将图谱驱动研发套件与基于 MIT 开源项目 [`WhiteBr1ck/agy-powertools`](https://github.com/WhiteBr1ck/agy-powertools) 融合重构的客户端增强引擎合二为一——单插件即可一站提供 **13 种界面语言原生汉化、概览一体化看板（订阅额度/热力图/模型价格）、5h/周限额同心双环、对话累计 Token（`SessionTokensIcon`）、速率弹窗内可拖动推理强度拉伸条、小米澎湃 OS 4 输入框状态荧光（`ComposerStatusAura`）、设置页「插件与技能」全作用域管理、免 TUN 独立代理、无损会话分支（`branch-session`）、`CodeGraph` 单工具 MCP（`codegraph_explore`）、`Graphify` 跨模态文档/SQL/PDF 图谱、`图谱与工作区` 原生控制台、主会话 1x 五轴对抗自检（`agents: 0`）与内置 `ag-host-bridge` 宿主健康体检**。
+- **一体式原生 5 标签工作台（`ag-forge` v2.1.0）**：将图谱驱动研发套件与基于 MIT 开源项目 [`WhiteBr1ck/agy-powertools`](https://github.com/WhiteBr1ck/agy-powertools) 深度融合重构的客户端增强引擎合二为一，在左侧栏原位提供 **`概览` / `图谱与工作区` / `请求` / `错误` / `设置`** 五大精简页签——**概览首页集成订阅额度（热力图上方）与模型价格参考（页面底部）**、**13 种界面语言原生汉化**、**5h/周限额同心双环与对话累计 Token（`SessionTokensIcon`）**、**保留 100% 原生模型菜单并在 Token 速率弹层「近期吞吐趋势」下方内置可拖动推理强度拉伸条（含 Orchestrator 混合编排切档）**、**设置页「插件与技能」全作用域安全管理**、**小米澎湃 OS 4 输入框状态荧光（`ComposerStatusAura`）**、**免 TUN 独立代理**、**无损会话分支（`branch-session`）**、**`CodeGraph` 单工具 MCP（`codegraph_explore`）**、**`Graphify` 跨模态文档/SQL/PDF 图谱**、**主会话 1x 五轴对抗自检（`agents: 0`）**与内置 **`ag-host-bridge` 宿主健康体检**。
 - **客户端长效运维中心**：桌面 `Antigravity汉化维护.bat`（菜单 `1`–`9` + `0`），联动社区汉化去重、`antigravity-context-viewer` 顶部表盘与压缩复水、双层免 TUN 代理同步、工具链部署与开机守护。
 
 ---
@@ -18,7 +18,7 @@ flowchart TD
     BAT["桌面 Antigravity汉化维护.bat (菜单 1-9, 选项 1 与 9 联动)"] --> MPS["%LOCALAPPDATA%/Antigravity-maintenance/maintain.ps1"]
     MPS --> TOOLS["纯 ASCII 工具链 (%AG_TOOLS_ROOT%, 默认 C:/Tools)"]
     MPS --> STATE["只读状态文件 (state.json / toolchain-status.json / *-status.txt)"]
-    FORGE["一体式原生插件: plugins/ag-forge/ (v2.1.0)"] --> UI["原生 AG Forge 工作台 + 澎湃 OS 4 荧光 + 免 TUN + 额度/Token/强度滑块"]
+    FORGE["一体式原生插件: plugins/ag-forge/ (v2.1.0)"] --> UI["原生 5 标签工作台 + 澎湃荧光 + 免 TUN + 速率强度滑块 + 插件技能管理"]
     FORGE --> SC["Sidecar 快捷中枢: forge-panel (辅助侧栏 + 旧版 Powertools 礼让检测)"]
     FORGE --> CG["CodeGraph MCP (单工具 codegraph_explore)"]
     FORGE --> GR["Graphify CLI (Docs/SQL/PDF/ADR, 0 常驻 MCP 税)"]
@@ -158,6 +158,7 @@ antigravity-forge-hub/
 │   ├── assets/logo.svg
 │   ├── rules/AGENTS.md
 │   ├── lib/
+│   │   ├── extensions-manager.mjs   # 全作用域插件与技能盘点、启停及多重护栏安全移除引擎
 │   │   ├── forge-toolchain.mjs      # CodeGraph/Graphify 状态、动作、旧版 Powertools 检测与配置迁移
 │   │   ├── native-host.mjs / native-client.js / native-ui.js / native-panels.js
 │   │   ├── sidecar-ui.mjs           # AG Forge 辅助侧栏快捷中枢 UI
