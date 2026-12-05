@@ -7874,9 +7874,9 @@
             },
             {
               id:'composerEffortBar',
-              search:[text('输入框模型强度条（长条特效）','Composer model strength bar'),text('在模型旁显示仿 Claude Code / Codex 长条形强度选择器，不同长度对应渐进流光与爆发特效（兼容无 GPU 模式）。','Show a Claude Code / Codex style segmented model effort bar beside the model selector with progressive glow effects (no-GPU friendly).'),'强度','长条','effort','codex','claude','xhigh','特效','strength'],
+              search:[text('模型菜单性能档位拉伸条','Model menu effort slider'),text('点开选择模型后呈现仿 Codex / Claude Code 两段式可拖动拉伸条，支持拖拽、滚轮与键盘切档及分层极光特效（不占用输入框底栏空间，兼容无 GPU 模式）。','Opens a Codex / Claude Code style two-stage draggable effort slider inside the model selector with wheel, keyboard, and progressive glow effects (no composer clutter, no-GPU friendly).'),'强度','长条','拉伸','滑块','slider','菜单','性能档','滚轮','effort','codex','claude','xhigh','特效','strength'],
               render:()=>[
-                toggle('composerEffortBar',text('输入框模型强度条（长条特效）','Composer model strength bar'),text('在模型旁显示仿 Claude Code / Codex 长条形强度选择器，不同长度对应渐进流光与爆发特效（兼容无 GPU 模式）。','Show a Claude Code / Codex style segmented model effort bar beside the model selector with progressive glow effects (no-GPU friendly).'))
+                toggle('composerEffortBar',text('模型菜单性能档位拉伸条','Model menu effort slider'),text('点开选择模型后呈现仿 Codex / Claude Code 两段式可拖动拉伸条，支持拖拽、滚轮与键盘切档及分层极光特效（不占用输入框底栏空间，兼容无 GPU 模式）。','Opens a Codex / Claude Code style two-stage draggable effort slider inside the model selector with wheel, keyboard, and progressive glow effects (no composer clutter, no-GPU friendly).'))
               ]
             },
             {

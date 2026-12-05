@@ -2000,27 +2000,51 @@
     'extra high': { rank: 4, key: 'xhigh', shortLabel: 'XHigh' },
     max: { rank: 5, key: 'max', shortLabel: 'Max' }
   };
-  const EFFORT_SUFFIX_RE = /\s*\((minimal|low|medium|high|xhigh|extra\s+high|max)\)\s*$/i;
+  const EFFORT_PARENS_RE = /\s*\((minimal|low|medium|high|xhigh|extra\s+high|max)\)\s*$/i;
+  const EFFORT_TRAILING_RE = /(?:\s+-\s+|\s+)(minimal|low|medium|high|xhigh|extra\s+high|max)\s*$/i;
   function parseModelEffortLabel(label) {
     const raw = String(label || '').trim();
     if (!raw) return null;
-    const m = raw.match(EFFORT_SUFFIX_RE);
+    const m = raw.match(EFFORT_PARENS_RE) || raw.match(EFFORT_TRAILING_RE);
     if (!m) return null;
     const token = m[1].toLowerCase().replace(/\s+/g, ' ');
     const meta = EFFORT_TIER_RANKS[token];
     if (!meta) return null;
-    const family = raw.slice(0, m.index).trim();
+    const family = raw.slice(0, m.index).replace(/[\s-]+$/, '').trim();
     if (!family) return null;
     return { family, normFamily: family.toLowerCase(), key: meta.key, shortLabel: meta.shortLabel, rank: meta.rank, label: raw };
   }
+  function extractConfigModelId(cfg) {
+    return cfg?.modelId || cfg?.modelOrAlias?.model || cfg?.modelOrAlias?.alias || '';
+  }
+  function buildEffortTierEntry(cfg, parsed) {
+    return {
+      key: parsed.key,
+      shortLabel: parsed.shortLabel,
+      label: parsed.label,
+      modelId: extractConfigModelId(cfg),
+      rank: parsed.rank,
+      config: cfg
+    };
+  }
+  function finalizeEffortTiers(byKey) {
+    const sorted = [...byKey.values()].sort((a, b) => a.rank - b.rank || a.label.localeCompare(b.label));
+    if (sorted.length < 2) return null;
+    const total = sorted.length;
+    return sorted.map((item, index) => ({ ...item, index, total }));
+  }
+  function readModelSelectionContext(modelEl) {
+    const s = store()?.getState?.();
+    const rawConfigs = Array.isArray(s?.userStatus?.cascadeModelConfigData?.clientModelConfigs)
+      ? s.userStatus.cascadeModelConfigData.clientModelConfigs
+      : [];
+    const list = modelEl ? providers(modelEl) : providers(pageSource());
+    const ctxSelected = list.find(p => p.value?.cascadeContext?.state?.selectedModel)?.value?.cascadeContext?.state?.selectedModel || null;
+    return { rawConfigs, ctxSelected };
+  }
   function modelEffortOptions(modelEl, fallbackLabel = '') {
     try {
-      const s = store()?.getState?.();
-      const rawConfigs = Array.isArray(s?.userStatus?.cascadeModelConfigData?.clientModelConfigs)
-        ? s.userStatus.cascadeModelConfigData.clientModelConfigs
-        : [];
-      const list = modelEl ? providers(modelEl) : providers(pageSource());
-      const ctxSelected = list.find(p => p.value?.cascadeContext?.state?.selectedModel)?.value?.cascadeContext?.state?.selectedModel || null;
+      const { rawConfigs, ctxSelected } = readModelSelectionContext(modelEl);
       const currentLabel = String(ctxSelected?.label || fallbackLabel || modelEl?.textContent || '').trim();
       const activeParsed = parseModelEffortLabel(currentLabel);
       if (!activeParsed) return null;
@@ -2028,31 +2052,13 @@
       for (const cfg of rawConfigs) {
         const parsed = parseModelEffortLabel(cfg?.label || '');
         if (!parsed || parsed.normFamily !== activeParsed.normFamily) continue;
-        if (!byKey.has(parsed.key)) {
-          byKey.set(parsed.key, {
-            key: parsed.key,
-            shortLabel: parsed.shortLabel,
-            label: parsed.label,
-            modelId: cfg?.modelId || cfg?.modelOrAlias?.model || cfg?.modelOrAlias?.alias || '',
-            rank: parsed.rank,
-            config: cfg
-          });
-        }
+        if (!byKey.has(parsed.key)) byKey.set(parsed.key, buildEffortTierEntry(cfg, parsed));
       }
       if (!byKey.has(activeParsed.key) && currentLabel) {
-        byKey.set(activeParsed.key, {
-          key: activeParsed.key,
-          shortLabel: activeParsed.shortLabel,
-          label: activeParsed.label,
-          modelId: ctxSelected?.modelId || '',
-          rank: activeParsed.rank,
-          config: ctxSelected || { label: activeParsed.label }
-        });
+        byKey.set(activeParsed.key, buildEffortTierEntry(ctxSelected || { label: activeParsed.label }, activeParsed));
       }
-      const sorted = [...byKey.values()].sort((a, b) => a.rank - b.rank || a.label.localeCompare(b.label));
-      if (sorted.length < 2) return null;
-      const total = sorted.length;
-      const tiers = sorted.map((item, index) => ({ ...item, index, total }));
+      const tiers = finalizeEffortTiers(byKey);
+      if (!tiers) return null;
       const currentIndex = Math.max(0, tiers.findIndex(t => t.key === activeParsed.key));
       return {
         family: activeParsed.family,
@@ -2065,11 +2071,41 @@
       return null;
     }
   }
-  async function selectModelEffort(target, modelEl) {
+  function allModelEffortFamilies(modelEl) {
+    try {
+      const { rawConfigs } = readModelSelectionContext(modelEl);
+      const familiesMap = new Map();
+      for (const cfg of rawConfigs) {
+        const parsed = parseModelEffortLabel(cfg?.label || '');
+        if (!parsed) continue;
+        let bucket = familiesMap.get(parsed.normFamily);
+        if (!bucket) {
+          bucket = { family: parsed.family, normFamily: parsed.normFamily, byKey: new Map() };
+          familiesMap.set(parsed.normFamily, bucket);
+        }
+        if (!bucket.byKey.has(parsed.key)) {
+          bucket.byKey.set(parsed.key, buildEffortTierEntry(cfg, parsed));
+        }
+      }
+      const result = [];
+      for (const bucket of familiesMap.values()) {
+        const tiers = finalizeEffortTiers(bucket.byKey);
+        if (!tiers) continue;
+        result.push({ family: bucket.family, normFamily: bucket.normFamily, tiers });
+      }
+      return result;
+    } catch {
+      return [];
+    }
+  }
+  async function selectModelEffort(target, modelEl, panelEl = null) {
     if (!target) return { ok: false, reason: 'missing-target' };
-    const triggerEl = modelEl?.isConnected ? modelEl : document.querySelector('[data-testid="model-selector-trigger"]');
+    const triggerEl = (modelEl && modelEl.isConnected !== false)
+      ? modelEl
+      : document.querySelector?.('[data-testid="model-selector-trigger"]');
     const targetLabel = String(target.label || '').trim();
-    const targetNorm = targetLabel.toLowerCase();
+    const targetNorm = targetLabel.replace(/\s+/g, ' ').toLowerCase();
+    const targetModelIdNorm = String(target.modelId || '').trim().toLowerCase();
     const readActiveLabel = () => {
       try {
         const list = triggerEl ? providers(triggerEl) : providers(pageSource());
@@ -2079,7 +2115,7 @@
         return String(triggerEl?.textContent || '').trim();
       }
     };
-    if (targetLabel && readActiveLabel().toLowerCase() === targetNorm) {
+    if (targetLabel && readActiveLabel().replace(/\s+/g, ' ').toLowerCase() === targetNorm) {
       return { ok: true, method: 'already-selected' };
     }
     const setterNames = ['setSelectedModel', 'selectModel', 'onSelectModel', 'onModelChange', 'updateSelectedModel', 'setModel', 'onValueChange'];
@@ -2104,7 +2140,7 @@
           for (const fnName of setterNames) {
             if (tryCallSetter(holder, fnName)) {
               await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-              if (readActiveLabel().toLowerCase() === targetNorm) return { ok: true, method: `context:${fnName}` };
+              if (readActiveLabel().replace(/\s+/g, ' ').toLowerCase() === targetNorm) return { ok: true, method: `context:${fnName}` };
             }
           }
         }
@@ -2116,32 +2152,162 @@
         for (const fnName of setterNames) {
           if (tryCallSetter(props, fnName)) {
             await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-            if (readActiveLabel().toLowerCase() === targetNorm) return { ok: true, method: `fiber:${fnName}` };
+            if (readActiveLabel().replace(/\s+/g, ' ').toLowerCase() === targetNorm) return { ok: true, method: `fiber:${fnName}` };
           }
         }
       }
     } catch {}
+    const normStr = s => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const stripBadges = s => String(s || '').replace(/(?:\s+(?:new|beta|preview|pro|free|recommended))+$/i, '').trim();
+    const targetKeyNorm = normStr(target.key);
+    const targetShortNorm = normStr(target.shortLabel);
+    const effortOptionMatches = rawVal => {
+      const val = stripBadges(normStr(rawVal));
+      if (!val) return false;
+      if (targetShortNorm && val === targetShortNorm) return true;
+      if (targetKeyNorm && val === targetKeyNorm) return true;
+      if (targetKeyNorm === 'xhigh' && val === 'extra high') return true;
+      return false;
+    };
+    const isEffortOptionEl = item => Boolean(item?.matches?.('[data-testid="model-selector-effort-option"]') || item?.getAttribute?.('data-testid') === 'model-selector-effort-option');
+    const MENU_ITEM_SELECTOR = '[role="menuitem"], [role="option"], [data-radix-collection-item], [role="listbox"] button, [role="menu"] button, [data-testid="model-selector-panel"] button, [data-testid="model-selector-panel"] [role="menuitem"], [data-testid="model-selector-panel"] [role="option"], [data-testid="model-selector-list"] button, [data-testid="model-selector-list"] [role="menuitem"], [data-testid="model-selector-item"], [data-testid="model-selector-effort-option"]';
+    const findMatchingMenuItem = (rootContainer, allowHidden = false) => {
+      if (!rootContainer || typeof rootContainer.querySelectorAll !== 'function') return null;
+      const items = [...rootContainer.querySelectorAll(MENU_ITEM_SELECTOR)];
+      const candidates = [];
+      for (const item of items) {
+        if (item.closest?.('[data-agy-powertools-root]')) continue;
+        if (!allowHidden) {
+          const rect = item.getBoundingClientRect?.();
+          if (!rect || rect.width <= 0 || rect.height <= 0) continue;
+        }
+        candidates.push(item);
+      }
+      for (const item of candidates) {
+        const dataVal = normStr(item.getAttribute?.('data-value'));
+        const dataMid = normStr(item.getAttribute?.('data-model-id'));
+        const ariaLbl = normStr(item.getAttribute?.('aria-label'));
+        const rawTxt = normStr(item.textContent);
+        const cleanTxt = stripBadges(rawTxt);
+        if ((targetModelIdNorm && (dataVal === targetModelIdNorm || dataMid === targetModelIdNorm))
+          || (targetNorm && (dataVal === targetNorm || ariaLbl === targetNorm || rawTxt === targetNorm || cleanTxt === targetNorm))) {
+          return item;
+        }
+        if (isEffortOptionEl(item) && (effortOptionMatches(rawTxt) || effortOptionMatches(ariaLbl) || effortOptionMatches(dataVal))) {
+          return item;
+        }
+      }
+      if (!targetNorm && !targetKeyNorm) return null;
+      for (const item of candidates) {
+        const firstLine = normStr(String(item.textContent || '').split(/\r?\n/)[0]);
+        const cleanFirst = stripBadges(firstLine);
+        if (targetNorm && (firstLine === targetNorm || cleanFirst === targetNorm)) return item;
+        if (isEffortOptionEl(item) && effortOptionMatches(firstLine)) return item;
+        const rawTxt = normStr(item.textContent);
+        if (targetNorm && rawTxt.startsWith(targetNorm)) {
+          const nextCh = rawTxt[targetNorm.length];
+          if (!nextCh || !/[a-z0-9]/i.test(nextCh)) return item;
+        }
+      }
+      return null;
+    };
+    const openPanel = (panelEl && panelEl.isConnected !== false ? panelEl : null)
+      || document.querySelector?.('[data-testid="model-selector-panel"], [data-testid="model-selector-list"]');
+    const waitFrame = () => new Promise(r => requestAnimationFrame(r));
+    if (openPanel) {
+      const stageHidden = openPanel.getAttribute?.('data-agy-effort-stage') === 'slider';
+      const hit = findMatchingMenuItem(openPanel, false) || (stageHidden ? findMatchingMenuItem(openPanel, true) : null);
+      if (hit) {
+        hit.click();
+        return { ok: true, method: 'open-panel' };
+      }
+      const targetParsed = parseModelEffortLabel(targetLabel);
+      const targetFamilyNorm = targetParsed?.normFamily || '';
+      if (targetFamilyNorm && typeof openPanel.querySelectorAll === 'function') {
+        const groups = [...openPanel.querySelectorAll('[data-testid="model-selector-effort-group"]')];
+        const findGroupRow = () => {
+          for (const g of groups) {
+            const row = g.closest?.('[role="menuitem"], [role="option"], [data-radix-collection-item], button') || g;
+            if (!row || row.closest?.('[data-agy-powertools-root]')) continue;
+            const firstLine = stripBadges(normStr(String(row.textContent || '').split(/\r?\n/)[0]));
+            const parsedRow = parseModelEffortLabel(firstLine);
+            if ((parsedRow && parsedRow.normFamily === targetFamilyNorm) || firstLine === targetFamilyNorm) return row;
+          }
+          for (const g of groups) {
+            const row = g.closest?.('[role="menuitem"], [role="option"], [data-radix-collection-item], button') || g;
+            if (!row || row.closest?.('[data-agy-powertools-root]')) continue;
+            const txt = normStr(row.textContent);
+            if (txt.startsWith(targetFamilyNorm)) {
+              const nextCh = txt[targetFamilyNorm.length];
+              if (!nextCh || !/[a-z0-9.]/i.test(nextCh)) return row;
+            }
+          }
+          return null;
+        };
+        const groupRow = findGroupRow();
+        if (groupRow) {
+          const dispatchHover = el => {
+            for (const type of ['pointerenter', 'mouseover', 'mouseenter']) {
+              try {
+                const EvCtor = type.startsWith('pointer') && typeof PointerEvent === 'function'
+                  ? PointerEvent
+                  : typeof MouseEvent === 'function'
+                    ? MouseEvent
+                    : typeof Event === 'function'
+                      ? Event
+                      : null;
+                if (EvCtor && typeof el.dispatchEvent === 'function') el.dispatchEvent(new EvCtor(type, { bubbles: true, cancelable: true }));
+              } catch {}
+            }
+          };
+          const findSubEffortOption = () => {
+            if (typeof document.querySelectorAll !== 'function') return null;
+            for (const opt of document.querySelectorAll('[data-testid="model-selector-effort-option"]')) {
+              if (opt.closest?.('[data-agy-powertools-root]')) continue;
+              const rect = opt.getBoundingClientRect?.();
+              if (!rect || rect.width <= 0 || rect.height <= 0) continue;
+              const rawTxt = normStr(opt.textContent);
+              const ariaLbl = normStr(opt.getAttribute?.('aria-label'));
+              const dataVal = normStr(opt.getAttribute?.('data-value'));
+              if (effortOptionMatches(rawTxt) || effortOptionMatches(ariaLbl) || effortOptionMatches(dataVal)) return opt;
+            }
+            return null;
+          };
+          dispatchHover(groupRow);
+          for (let attempt = 0; attempt < 8; attempt++) {
+            await waitFrame();
+            if (attempt === 4 && !findSubEffortOption() && typeof groupRow.click === 'function') {
+              try { groupRow.click(); } catch {}
+            }
+            const subOpt = findSubEffortOption();
+            if (subOpt) {
+              subOpt.click();
+              return { ok: true, method: 'effort-submenu' };
+            }
+          }
+        }
+      }
+      return { ok: false, reason: 'open-panel-item-not-found' };
+    }
+    const existingHit = findMatchingMenuItem(document, false);
+    if (existingHit) {
+      existingHit.click();
+      return { ok: true, method: 'open-menu' };
+    }
     if (!triggerEl || typeof triggerEl.click !== 'function') return { ok: false, reason: 'trigger-unavailable' };
     triggerEl.click();
-    const waitFrame = () => new Promise(r => requestAnimationFrame(r));
     for (let attempt = 0; attempt < 8; attempt++) {
       await waitFrame();
-      const items = document.querySelectorAll('[role="menuitem"], [role="option"], [data-radix-collection-item], [role="listbox"] button, [role="menu"] button');
-      for (const item of items) {
-        const rect = item.getBoundingClientRect?.();
-        if (!rect || rect.width <= 0 || rect.height <= 0) continue;
-        const txt = String(item.textContent || '').replace(/\s+/g, ' ').trim();
-        if (!txt) continue;
-        const lowTxt = txt.toLowerCase();
-        if (lowTxt === targetNorm || (targetLabel && lowTxt.includes(targetNorm))) {
-          item.click();
-          return { ok: true, method: 'menu' };
-        }
+      const dynamicPanel = document.querySelector?.('[data-testid="model-selector-panel"], [data-testid="model-selector-list"]');
+      const hit = findMatchingMenuItem(dynamicPanel || document, false);
+      if (hit) {
+        hit.click();
+        return { ok: true, method: 'menu' };
       }
     }
     return { ok: false, reason: 'menu-item-not-found' };
   }
-  globalThis.__agyNativeAdapter = { version,bundleHash,get active(){return !disposed;},get stageUpdates(){return runtimeEnabled&&stageUpdatesEnabled;},get pendingEdit(){return pendingEdit;},onEditChange,beginEdit,suspendEdit,resumeEdit,getSuspendedEdit,clearSuspendedEdits,cancelEdit,ensureRequestHook,fiber, providers, service, authService, projectService, pinProjectsInSidebar, createProjectsFromDroppedEntries, loginSession, onLoginSessionChange, cancelAccountLogin, startAccountLogin, reconnectSshWindow, wrap, store, subscribeStore, router, overview, capabilities, parseModelEffortLabel, modelEffortOptions, selectModelEffort, isAutoCommitConversation, executionState, runningConversationIds, runningConversations, unreadCount, unreadConversations, conversationSummary, conversationDirectory, subagents, openSubagent, focusSideQuestion, composerCascadeId, fileTreeEntry, findComposer, composerAttachments, composerSupportsTextAttach, canAttachMention, attachFilesToComposer, attachFileToComposer, setEnabled, setContextLimit, setStageUpdates, setEfficientIO, setSidebarProjectLimit, installPage, fork, forkViaSideQuestion, forkPoint, nextBranchTitle, renameForkedConversation, renameConversation, setConversationUnread, setConversationPinned, setConversationArchived, stopConversation, deleteConversation, userMessage, extractFinalResponseFromSteps, finalResponseText, navigateTurn, replaceText, editAndResend,
+  globalThis.__agyNativeAdapter = { version,bundleHash,get active(){return !disposed;},get stageUpdates(){return runtimeEnabled&&stageUpdatesEnabled;},get pendingEdit(){return pendingEdit;},onEditChange,beginEdit,suspendEdit,resumeEdit,getSuspendedEdit,clearSuspendedEdits,cancelEdit,ensureRequestHook,fiber, providers, service, authService, projectService, pinProjectsInSidebar, createProjectsFromDroppedEntries, loginSession, onLoginSessionChange, cancelAccountLogin, startAccountLogin, reconnectSshWindow, wrap, store, subscribeStore, router, overview, capabilities, parseModelEffortLabel, modelEffortOptions, allModelEffortFamilies, selectModelEffort, isAutoCommitConversation, executionState, runningConversationIds, runningConversations, unreadCount, unreadConversations, conversationSummary, conversationDirectory, subagents, openSubagent, focusSideQuestion, composerCascadeId, fileTreeEntry, findComposer, composerAttachments, composerSupportsTextAttach, canAttachMention, attachFilesToComposer, attachFileToComposer, setEnabled, setContextLimit, setStageUpdates, setEfficientIO, setSidebarProjectLimit, installPage, fork, forkViaSideQuestion, forkPoint, nextBranchTitle, renameForkedConversation, renameConversation, setConversationUnread, setConversationPinned, setConversationArchived, stopConversation, deleteConversation, userMessage, extractFinalResponseFromSteps, finalResponseText, navigateTurn, replaceText, editAndResend,
     dispose(){disposed=true;liveActivityByConv.clear();optimisticTitles.clear();optimisticUnread.clear();trackedSideQuestions.clear();storeListeners.clear();suspendedEdits.clear();cancelEdit({restoreDraft:false});editListeners.clear();if(sendService&&originalSend)sendService.sendUserCascadeMessage=originalSend;if(originalResolve)globalThis[hookNames.resolve]=originalResolve;if(originalSegmentRender&&globalThis[hookNames.segment]===stageSegmentRender)globalThis[hookNames.segment]=originalSegmentRender;if(originalSidebarItems&&hookNames.sidebarItems&&globalThis[hookNames.sidebarItems]===wrappedSidebarItems){globalThis[hookNames.sidebarItems]=originalSidebarItems;refreshSidebarList();}} };
   try { if (pageSource()) installRequestOverrides(); } catch {}
 })();
