@@ -55,7 +55,10 @@ def build_zip(plugin_dir: Path, output_zip: Path) -> tuple[int, str]:
     try:
         with zipfile.ZipFile(tmp_path, mode="w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
             for src_path, arcname in files:
-                zf.write(src_path, arcname=arcname)
+                zi = zipfile.ZipInfo(filename=arcname, date_time=(2026, 1, 1, 0, 0, 0))
+                zi.compress_type = zipfile.ZIP_DEFLATED
+                zi.external_attr = 0o100644 << 16
+                zf.writestr(zi, src_path.read_bytes(), compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
         os.replace(tmp_path, output_zip)
     finally:
         if tmp_path.exists():

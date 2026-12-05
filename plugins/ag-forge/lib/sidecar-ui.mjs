@@ -195,11 +195,11 @@ function buildLocalizedCopy() {
   return { 'zh-CN': zh, 'zh-TW': tw, en };
 }
 
-export function renderAuxPaneHtml({ version = '2.2.0', language = 'zh-CN' } = {}) {
+export function renderAuxPaneHtml({ version = '2.2.1', language = 'zh-CN' } = {}) {
   const initialLang = SUPPORTED_LANGUAGES.includes(language) ? language : 'zh-CN';
   const copyMap = buildLocalizedCopy();
   const safeCopyJson = JSON.stringify(copyMap).replace(/</g, '\\u003c');
-  const safeVerJson = JSON.stringify(String(version || '2.2.0')).replace(/</g, '\\u003c');
+  const safeVerJson = JSON.stringify(String(version || '2.2.1')).replace(/</g, '\\u003c');
   const safeLangJson = JSON.stringify(initialLang).replace(/</g, '\\u003c');
   return `<!doctype html>
 <html lang="${initialLang}">
@@ -736,7 +736,7 @@ function sendJson(res, statusCode, payload) {
 export function startSidecarWebUi({
   port = Number(process.env.ANTIGRAVITY_SIDECAR_WEB_PORT || 0),
   token = process.env.ANTIGRAVITY_SIDECAR_UI_TOKEN || '',
-  version = '2.2.0',
+  version = '2.2.1',
   getStatus,
   onRelaunch,
   onSetSettings,

@@ -23,6 +23,7 @@ import { checkProxyPortOpen, inspectProxyRuntime } from '../../lib/proxy.mjs';
 import { startSidecarWebUi } from '../../lib/sidecar-ui.mjs';
 import { checkForUpdates } from '../../lib/updates.mjs';
 import { startUpdate, updateStatus } from '../../lib/update-manager.mjs';
+import { assertNodeVersion } from '../../lib/forge-paths.mjs';
 import {
   getForgeStatus,
   isLegacyPowertoolsEnabled,
@@ -50,6 +51,7 @@ const isDirectRun = (() => {
 })();
 
 if (isDirectRun) {
+  assertNodeVersion();
   const paths = installationPaths();
   const layout = resolveForgeDataLayout({ home: paths.home, env: process.env });
   migrateLegacySettings(layout.pluginDataDir, paths.home, { sidecarDataDir: layout.sidecarDataDir, env: process.env });
@@ -59,7 +61,7 @@ if (isDirectRun) {
     syncForgeWorkflowSettings(settings.get(), { home: paths.home, sidecarDataDir: layout.sidecarDataDir, env: process.env });
   } catch {}
 
-  const version = JSON.parse(readFileSync(join(PLUGIN_ROOT, 'package.json'), 'utf8')).version || '2.2.0';
+  const version = JSON.parse(readFileSync(join(PLUGIN_ROOT, 'package.json'), 'utf8')).version || '2.2.1';
   updateStatus(paths.home, version);
 
   const remoteSsh = isRemoteSshEnvironment();

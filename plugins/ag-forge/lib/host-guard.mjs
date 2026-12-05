@@ -25,6 +25,12 @@ const NULL_REDIR_RE = /(?:1|2)?>>?\s*(?:\$null|nul\b)|2>&1|1>&2/gi;
 
 const MUTATION_VERB_RE = /(?:(?<![0-9])>{1,2}\s*[^\s&|]|\b(?:set-content|add-content|out-file|remove-item|move-item|copy-item|rename-item|new-item|clear-content)\b|\b(?:del|erase|rd|rmdir|ren|rename|move|copy|xcopy|robocopy|rm|mv|cp|touch|tee)\b|\bsed\s+-i\b|\b(?:writealltext|writeallbytes|writealllines|appendalltext)\b|write_text\s*\(|write_bytes\s*\(|unlink\s*\(|os\.(?:remove|replace|rename)\s*\(|open\([^)]*['"][wax+][^'"]*['"]|fs\.(?:writefile|appendfile|rm|unlink|rename|copyfile)\w*\s*\(|\basar\s+(?:pack|extract)\b)/i;
 
+const ENCODED_PS_RE = /\b(?:powershell(?:\.exe)?|pwsh(?:\.exe)?)\b[^;\r\n]*\s-(?:e|ec|en|enc|enco|encod|encode|encoded|encodedc|encodedco|encodedcom|encodedcomm|encodedcomma|encodedcomman|encodedcommand)\s+['"]?[A-Za-z0-9+/=]{16,}['"]?/i;
+
+const INDIRECT_EXEC_RE = /\b(?:invoke-expression|iex|start-process|saps)\b/i;
+
+const INDIRECT_KILL_HINT_RE = /\b(?:taskkill|stop-process|tskill|kill|terminate|antigravity(?:\.exe)?)\b/i;
+
 const MAINTENANCE_BAT_NAME = 'Antigravity\u6c49\u5316\u7ef4\u62a4.bat';
 
 function normPath(p) {
@@ -125,9 +131,15 @@ export function inspectCommand(args) {
   if (MAINTAIN_MUTATE_RE.test(cmd)) {
     return `Session guardrail: do not run mutating maintain.ps1 switches inside an agent session. Instruct the user to run ${MAINTENANCE_BAT_NAME}.`;
   }
+  if (ENCODED_PS_RE.test(cmd)) {
+    return 'Session guardrail: blocked obfuscated PowerShell -EncodedCommand execution. Run readable commands directly.';
+  }
   const cleaned = cmd.replace(NULL_REDIR_RE, ' ');
-  if (PROTECTED_ANCHOR_RE.test(cleaned) && MUTATION_VERB_RE.test(cleaned)) {
-    return `Session guardrail: blocked mutating command targeting protected Antigravity host/config/maintenance files. Use ag-host-bridge (read-only) or Desktop ${MAINTENANCE_BAT_NAME}.`;
+  if (PROTECTED_ANCHOR_RE.test(cleaned) && (MUTATION_VERB_RE.test(cleaned) || INDIRECT_EXEC_RE.test(cleaned))) {
+    return `Session guardrail: blocked mutating or indirect command targeting protected Antigravity host/config/maintenance files. Use ag-host-bridge (read-only) or Desktop ${MAINTENANCE_BAT_NAME}.`;
+  }
+  if (INDIRECT_EXEC_RE.test(cleaned) && /\bantigravity(?:\.exe)?\b/i.test(cleaned) && INDIRECT_KILL_HINT_RE.test(cleaned)) {
+    return 'Session guardrail: blocked indirect process command targeting Antigravity.exe.';
   }
   return null;
 }

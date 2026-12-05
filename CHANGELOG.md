@@ -2,6 +2,21 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
+## [v2.2.1] - 2026-12-05
+
+### Added（工程化与自动化）
+- **仓库正式单元测试套件（`tests/`）**：新增 5 组原生 `node:test` 零依赖测试，全面覆盖 `host-guard.mjs`、`session-hook.mjs`、免 TUN 启动与重启白名单、`extensions-manager.mjs` 安全移除以及 `ag-run.cmd` 总线缓存与多参数透传。
+- **GitHub Actions CI 与自动化发布工作流**：新增 `.github/workflows/ci.yml`（`windows-latest` 自动执行 `scripts/check_repo_quality.mjs` 全量语法/13 语 locale 覆盖率/合规门禁、`node --test`、PowerShell AST 校验与试构建打包）和 `.github/workflows/release.yml`（推送 `v*` 标签自动通过测试、可复现打包并发布 GitHub Release 上传资产）。
+- **新增安全说明文档（`SECURITY.md`）**：明确将 `host-guard.mjs` 定位为“防误操作护栏”而非安全隔离边界，透明说明本机 CDP 调试端口（`--remote-debugging-port=0`）风险与一键关闭方法，以及凭据和缓存文件的本地落盘边界。
+
+### Changed（总线优化与结构去重）
+- **精简与加固 `scripts/ag-run.cmd`**：新增 `%LOCALAPPDATA%\ag-forge\runtime.cache` 本地缓存避免每次 Hook 重复 `where` 探测；新增 **Node `>=22.13` 版本门禁**（跳过系统旧版 Node 并回退至 `agy-node`/`Antigravity.exe`，同时在 `forge-paths.mjs` 与 `main.mjs` 接入 `assertNodeVersion()`）；支持 `AG_FORGE_NODE` 显式覆盖；合并 7 个重复分支为统一执行出口并解除 `%1..%9` 的 9 参数上限。
+- **比特级可复现发行打包**：升级 `scripts/build_release_zip.py` 固定归档条目时间戳与权限位，确保本地与 CI 构建的 ZIP 哈希完全一致。
+- **清理重复技能目录**：移除根目录重复副本 `skills/ag-host-bridge/`，`install.ps1` 单一复用插件内置的 `plugins/ag-forge/skills/ag-host-bridge/`。
+
+### Security（护栏加固）
+- **`host-guard.mjs` 增强**：新增对 PowerShell `-EncodedCommand`/`-enc` 混淆执行以及结合受保护路径/杀进程意图的 `iex` / `Start-Process` 间接执行检测；支持环境变量 `AG_FORGE_GUARD_FAIL_CLOSED=1` 在无可用 Node 运行时切换为严格拒绝模式。
+
 ## [v2.2.0] - 2026-12-05
 
 ### 内置融合 `INK-Q/agy-fast` 与单一总线 / 纯 Node 内嵌架构重构

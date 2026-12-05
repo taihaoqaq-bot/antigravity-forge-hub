@@ -94,7 +94,7 @@ foreach ($tplRel in @('mcp_config.json', 'sidecars\forge-panel\sidecar.json')) {
 Write-Host "[成功] 已安装研发工作台插件至 $PluginDst"
 
 $BundledHostBridge   = Join-Path $PluginDst 'skills\ag-host-bridge\SKILL.md'
-$StandaloneBridgeSrc = Join-Path $RepoRoot 'skills\ag-host-bridge'
+$StandaloneBridgeSrc = Join-Path $RepoRoot 'plugins\ag-forge\skills\ag-host-bridge'
 if ((Test-Path -LiteralPath $BundledHostBridge) -and (-not $StandaloneHostBridge)) {
   if (Test-Path -LiteralPath $SkillDst) {
     Remove-Item -LiteralPath $SkillDst -Recurse -Force -ErrorAction SilentlyContinue
@@ -109,7 +109,7 @@ if ((Test-Path -LiteralPath $BundledHostBridge) -and (-not $StandaloneHostBridge
 
 $LegacyPowertoolsDir = Join-Path $ConfigRoot 'plugins\agy-powertools'
 if (Test-Path -LiteralPath $LegacyPowertoolsDir) {
-  Write-Host '[提示] 检测到旧版 Agy Powertools 插件目录。AG Forge v2.2.0 已融合其完整能力，建议在 Antigravity「自定义 -> 插件 -> Agy Powertools」关闭或卸载旧版插件；AG Forge 将在 3 秒内自动无缝接管并保留现有代理与界面设置。'
+  Write-Host '[提示] 检测到旧版 Agy Powertools 插件目录。AG Forge v2.2.1 已融合其完整能力，建议在 Antigravity「自定义 -> 插件 -> Agy Powertools」关闭或卸载旧版插件；AG Forge 将在 3 秒内自动无缝接管并保留现有代理与界面设置。'
 }
 
 if (-not $NoStartupGuard) {

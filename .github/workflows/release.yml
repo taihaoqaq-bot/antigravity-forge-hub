@@ -1,0 +1,91 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build and publish (e.g. v2.2.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run quality gate and unit tests
+        run: |
+          node scripts/check_repo_quality.mjs
+          node --test tests/*.test.mjs
+
+      - name: Resolve version and build release archive
+        id: build
+        shell: pwsh
+        run: |
+          $tag = if ("${{ inputs.tag }}") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $ver = $tag.TrimStart("v", "V")
+          $pluginVer = (Get-Content -Raw plugins/ag-forge/plugin.json | ConvertFrom-Json).version
+          if ($ver -ne $pluginVer) {
+            Write-Error "Tag version ($ver) does not match plugins/ag-forge/plugin.json ($pluginVer)"
+            exit 1
+          }
+          $outJson = python -X utf8 scripts/build_release_zip.py --version $ver --no-update-marketplace
+          Write-Host $outJson
+          $parsed = $outJson | ConvertFrom-Json
+          $market = Get-Content -Raw marketplace.json | ConvertFrom-Json
+          $marketSha = $market.plugins[0].source.sha256
+          $zipPath = "dist/ag-forge-v$ver.zip"
+          "tag=$tag" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "zip=$zipPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "sha256=$($parsed.sha256)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          "files=$($parsed.files)" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          if ($marketSha -ne $parsed.sha256) {
+            Write-Warning "marketplace.json sha256 ($marketSha) differs from built zip ($($parsed.sha256)); ensure build_release_zip.py was committed before tagging."
+          }
+
+      - name: Create or update GitHub Release and upload archive
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.build.outputs.tag }}"
+          $ver = "${{ steps.build.outputs.version }}"
+          $zip = "${{ steps.build.outputs.zip }}"
+          $sha = "${{ steps.build.outputs.sha256 }}"
+          $cnt = "${{ steps.build.outputs.files }}"
+          $notes = @"
+## AG Forge $tag
+
+- Archive: ``ag-forge-v$ver.zip`` ($cnt files)
+- SHA-256: ``$sha``
+- Marketplace manifest: https://raw.githubusercontent.com/${{ github.repository }}/main/marketplace.json
+
+See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for full release notes.
+"@
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $zip --clobber
+          } else {
+            gh release create $tag $zip --title "AG Forge $tag" --notes $notes
+          }

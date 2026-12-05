@@ -6,6 +6,28 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { isAbsolute, join, relative, resolve } from 'node:path';
 
+export const MIN_NODE_VERSION = Object.freeze([22, 13]);
+
+export function parseNodeVersion(versionStr = process.versions?.node || '') {
+  const m = String(versionStr || '').trim().replace(/^v/i, '').match(/^(\d+)\.(\d+)(?:\.(\d+))?/);
+  if (!m) return null;
+  return [Number(m[1]), Number(m[2]), Number(m[3] || 0)];
+}
+
+export function isNodeVersionSupported(versionStr = process.versions?.node || '') {
+  const parsed = parseNodeVersion(versionStr);
+  if (!parsed) return false;
+  const [major, minor] = parsed;
+  return major > MIN_NODE_VERSION[0] || (major === MIN_NODE_VERSION[0] && minor >= MIN_NODE_VERSION[1]);
+}
+
+export function assertNodeVersion(versionStr = process.versions?.node || '') {
+  if (!isNodeVersionSupported(versionStr)) {
+    throw new Error(`AG Forge requires Node.js >= ${MIN_NODE_VERSION.join('.')} (current: ${versionStr || 'unknown'}).`);
+  }
+  return true;
+}
+
 export function readJsonSafe(filePath, fallback = null) {
   try {
     if (!filePath || !existsSync(filePath)) return fallback;

@@ -5,6 +5,14 @@ set "MODE=%~1"
 if "%MODE%"=="" exit /b 1
 shift /1
 
+set "EXTRA_ARGS="
+:collect_args
+if "%~1"=="" goto :args_done
+set "EXTRA_ARGS=%EXTRA_ARGS% %1"
+shift /1
+goto :collect_args
+:args_done
+
 set "TOOLS_ROOT=%AG_TOOLS_ROOT%"
 if "%TOOLS_ROOT%"=="" set "TOOLS_ROOT=C:\Tools"
 if "%TOOLS_ROOT:~-1%"=="\" set "TOOLS_ROOT=%TOOLS_ROOT:~0,-1%"
@@ -26,79 +34,91 @@ exit /b 1
 :mode_sidecar
 set "CODEGRAPH_TELEMETRY=0"
 set "ENTRY=%AG_PLUGIN_DIR%\sidecars\forge-panel\main.mjs"
-goto :find_node
+goto :resolve_runner
 
 :mode_fast_mcp
 set "AGY_FAST_AUTO_UPDATE=off"
 set "ENTRY=%AG_PLUGIN_DIR%\fast\mcp-server.mjs"
-goto :find_node
+goto :resolve_runner
 
 :mode_hook_session
 set "AGY_FAST_AUTO_UPDATE=off"
 set "ENTRY=%AG_PLUGIN_DIR%\lib\session-hook.mjs"
 set "FALLBACK_MODE=empty"
-goto :find_node
+goto :resolve_runner
 
 :mode_hook_guard
 set "ENTRY=%AG_PLUGIN_DIR%\lib\host-guard.mjs"
 set "FALLBACK_MODE=allow"
-goto :find_node
+goto :resolve_runner
 
-:find_node
+:resolve_runner
 if not exist "%ENTRY%" goto :node_missing
-if exist "%TOOLS_ROOT%\codegraph\current\node.exe" goto :run_tools_node
-if exist "C:\Tools\codegraph\current\node.exe" goto :run_default_tools_node
-for /f "delims=" %%I in ('where node.exe 2^>nul') do set "PATH_NODE=%%I"& goto :run_path_node
-if exist "%APPDATA%\Antigravity\bin\agy-node.exe" goto :run_agynode_exe
-if exist "%APPDATA%\Antigravity\bin\agy-node.cmd" goto :run_agynode_cmd
-if exist "%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe" goto :run_local_agy
-if exist "%ProgramFiles%\Antigravity\Antigravity.exe" goto :run_prog_agy
-if exist "%ProgramFiles(x86)%\Antigravity\Antigravity.exe" goto :run_prog86_agy
+set "RUNNER="
+set "RUNNER_KIND=node"
+set "CACHE_DIR=%LOCALAPPDATA%\ag-forge"
+set "CACHE_FILE=%CACHE_DIR%\runtime.cache"
+
+if not "%AG_FORGE_NODE%"=="" if exist "%AG_FORGE_NODE%" set "RUNNER=%AG_FORGE_NODE%"& goto :exec_runner
+
+if not exist "%CACHE_FILE%" goto :probe_runtime
+set "CACHED_LINE="
+set /p CACHED_LINE=<"%CACHE_FILE%"
+if "%CACHED_LINE%"=="" goto :probe_runtime
+for /f "tokens=1,* delims=|" %%A in ("%CACHED_LINE%") do set "CACHED_KIND=%%A"& set "CACHED_PATH=%%B"
+if "%CACHED_PATH%"=="" goto :probe_runtime
+if not exist "%CACHED_PATH%" goto :probe_runtime
+set "RUNNER_KIND=%CACHED_KIND%"
+set "RUNNER=%CACHED_PATH%"
+goto :exec_runner
+
+:probe_runtime
+for /f "delims=" %%I in ('where node.exe 2^>nul') do call :try_node "%%I"& if defined RUNNER goto :save_cache
+if exist "%TOOLS_ROOT%\codegraph\current\node.exe" call :try_node "%TOOLS_ROOT%\codegraph\current\node.exe"
+if defined RUNNER goto :save_cache
+if exist "%APPDATA%\Antigravity\bin\agy-node.exe" call :try_node "%APPDATA%\Antigravity\bin\agy-node.exe"
+if defined RUNNER goto :save_cache
+if exist "%APPDATA%\Antigravity\bin\agy-node.cmd" set "RUNNER=%APPDATA%\Antigravity\bin\agy-node.cmd"& set "RUNNER_KIND=cmd"& goto :save_cache
+if exist "%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe" set "RUNNER=%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe"& set "RUNNER_KIND=electron"& goto :save_cache
+if exist "%ProgramFiles%\Antigravity\Antigravity.exe" set "RUNNER=%ProgramFiles%\Antigravity\Antigravity.exe"& set "RUNNER_KIND=electron"& goto :save_cache
+if exist "%ProgramFiles(x86)%\Antigravity\Antigravity.exe" set "RUNNER=%ProgramFiles(x86)%\Antigravity\Antigravity.exe"& set "RUNNER_KIND=electron"& goto :save_cache
 goto :node_missing
 
-:run_tools_node
-"%TOOLS_ROOT%\codegraph\current\node.exe" "%ENTRY%" %1 %2 %3 %4 %5 %6 %7 %8 %9
+:try_node
+if defined RUNNER exit /b 0
+"%~1" -e "const p=process.versions.node.split('.').map(Number);process.exit(p[0]>22||(p[0]===22&&p[1]>=13)?0:1)" >nul 2>&1
+if not errorlevel 1 set "RUNNER=%~1"& set "RUNNER_KIND=node"
+exit /b 0
+
+:save_cache
+if "%LOCALAPPDATA%"=="" goto :exec_runner
+if not exist "%CACHE_DIR%" mkdir "%CACHE_DIR%" >nul 2>&1
+>"%CACHE_FILE%" echo %RUNNER_KIND%^|%RUNNER%
+goto :exec_runner
+
+:exec_runner
+if /i "%RUNNER_KIND%"=="cmd" goto :exec_cmd
+if /i "%RUNNER_KIND%"=="electron" set "ELECTRON_RUN_AS_NODE=1"
+"%RUNNER%" "%ENTRY%"%EXTRA_ARGS%
 exit /b %ERRORLEVEL%
 
-:run_default_tools_node
-"C:\Tools\codegraph\current\node.exe" "%ENTRY%" %1 %2 %3 %4 %5 %6 %7 %8 %9
-exit /b %ERRORLEVEL%
-
-:run_path_node
-"%PATH_NODE%" "%ENTRY%" %1 %2 %3 %4 %5 %6 %7 %8 %9
-exit /b %ERRORLEVEL%
-
-:run_agynode_exe
-"%APPDATA%\Antigravity\bin\agy-node.exe" "%ENTRY%" %1 %2 %3 %4 %5 %6 %7 %8 %9
-exit /b %ERRORLEVEL%
-
-:run_agynode_cmd
-call "%APPDATA%\Antigravity\bin\agy-node.cmd" "%ENTRY%" %1 %2 %3 %4 %5 %6 %7 %8 %9
-exit /b %ERRORLEVEL%
-
-:run_local_agy
-set "ELECTRON_RUN_AS_NODE=1"
-"%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe" "%ENTRY%" %1 %2 %3 %4 %5 %6 %7 %8 %9
-exit /b %ERRORLEVEL%
-
-:run_prog_agy
-set "ELECTRON_RUN_AS_NODE=1"
-"%ProgramFiles%\Antigravity\Antigravity.exe" "%ENTRY%" %1 %2 %3 %4 %5 %6 %7 %8 %9
-exit /b %ERRORLEVEL%
-
-:run_prog86_agy
-set "ELECTRON_RUN_AS_NODE=1"
-"%ProgramFiles(x86)%\Antigravity\Antigravity.exe" "%ENTRY%" %1 %2 %3 %4 %5 %6 %7 %8 %9
+:exec_cmd
+call "%RUNNER%" "%ENTRY%"%EXTRA_ARGS%
 exit /b %ERRORLEVEL%
 
 :node_missing
-if /i "%FALLBACK_MODE%"=="allow" goto :emit_allow
+if /i "%FALLBACK_MODE%"=="allow" goto :emit_guard_fallback
 if /i "%FALLBACK_MODE%"=="empty" goto :emit_empty
-echo [ag-forge] Node.js runtime not found for mode: %MODE%. 1>&2
+echo [ag-forge] Node.js ^>= 22.13 runtime not found for mode: %MODE%. 1>&2
 exit /b 1
 
-:emit_allow
+:emit_guard_fallback
+if "%AG_FORGE_GUARD_FAIL_CLOSED%"=="1" goto :emit_fail_closed
 echo {"decision":"allow"}
+exit /b 0
+
+:emit_fail_closed
+echo {"decision":"deny","reason":"AG Forge host-guard fail-closed: Node.js >= 22.13 runtime not found."}
 exit /b 0
 
 :emit_empty
