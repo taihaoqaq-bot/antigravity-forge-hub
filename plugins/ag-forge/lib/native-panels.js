@@ -5932,7 +5932,7 @@
         feedback.allowForce&&h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:relaunching,'data-testid':'agy-proxy-force-relaunch-btn',onClick:()=>{void runRelaunch({force:true,saveFirst:false});}},text('仍要重启','Relaunch anyway')),
         feedback.confirmTurn&&h(Uy,{variant:'primary',size:'sm',type:'button',disabled:relaunching,'data-testid':'agy-proxy-confirm-turn-btn',onClick:()=>{void runRelaunch({force:false,saveFirst:false});}},text('仍要重启','Relaunch anyway')));
       return section(text('网络代理','Network proxy'),h(TP,null,
-        h(UP,{label:text('启用独立代理（免 TUN）','Application proxy (no TUN)'),description:text('默认关闭。不修改客户端文件与快捷方式，通过重启为当前窗口注入代理参数与环境变量；下次冷启动若未启用会自动提示一键重启。','Disabled by default. Injects proxy args and env on relaunch without patching client files or shortcuts, and prompts to relaunch on cold start.'),descriptionId:'agy-setting-description-proxyEnabled','data-testid':'agy-setting-row-proxyEnabled',rightElement:h(XP,{checked:!!options.proxyEnabled,onCheckedChange:value=>{setFeedback(null);setConfirmRunning(false);if(!value)setDetectedCandidates([]);void env.change({proxyEnabled:value});},'aria-label':text('启用独立代理（免 TUN）','Application proxy (no TUN)'),'aria-describedby':'agy-setting-description-proxyEnabled','data-testid':'agy-setting-proxyEnabled'})}),
+        h(UP,{label:text('启用独立代理（免 TUN）','Application proxy (no TUN)'),description:text('默认关闭。开启后在 Windows 自动以零黑窗方式托管桌面与开始菜单标准 Antigravity 快捷方式，电脑重启后直接点击原图标即可免 TUN 一步进入（关闭时自动无损还原）。','Disabled by default. On Windows, automatically manages standard Antigravity shortcuts with a silent wrapper so cold starts launch with proxy on first boot without TUN (restores losslessly when disabled).'),descriptionId:'agy-setting-description-proxyEnabled','data-testid':'agy-setting-row-proxyEnabled',rightElement:h(XP,{checked:!!options.proxyEnabled,onCheckedChange:value=>{setFeedback(null);setConfirmRunning(false);if(!value)setDetectedCandidates([]);void env.change({proxyEnabled:value});},'aria-label':text('启用独立代理（免 TUN）','Application proxy (no TUN)'),'aria-describedby':'agy-setting-description-proxyEnabled','data-testid':'agy-setting-proxyEnabled'})}),
         showStatus&&h('div',{className:'pt-proxy-banner','data-state':statusState,'data-testid':'agy-proxy-status-bar'},
           h('div',{style:{display:'flex',alignItems:'center',gap:8,minWidth:0,flex:1}},
             h('span',{className:'pt-proxy-dot','data-state':statusState}),
@@ -5988,7 +5988,7 @@
           feedbackCard),
         !options.proxyEnabled&&feedbackCard&&h('div',{className:'pt-proxy-feedback-row'},feedbackCard),
         options.proxyEnabled&&toggle('proxyForceHttp1',text('强制 HTTP/1.1（缓解 EOF）','Force HTTP/1.1 (mitigate EOF)'),text('给后端注入 GODEBUG=http2client=0，禁用 Go HTTP/2 长连接复用，缓解停顿后的 Post: EOF 断连。','Inject GODEBUG=http2client=0 to disable Go HTTP/2 connection reuse and mitigate idle Post: EOF drops.')),
-        (env.platform?env.platform==='win32':(typeof navigator==='object'&&/Win/i.test(navigator.platform||navigator.userAgent||'')))&&!isSshRemote&&h(WindowsDirectLauncherSetting,{key:'windowsDirectLauncher'})));
+        (env.platform?env.platform==='win32':(typeof navigator==='object'&&/Win/i.test(navigator.platform||navigator.userAgent||'')))&&!isSshRemote&&h(WindowsDirectLauncherSetting,{key:'windowsDirectLauncher',options})));
     }
     function MultiDeviceSyncSection({options,toggle}){
       const isWin=String(env.platform||'').toLowerCase()==='win32';
@@ -6466,21 +6466,39 @@
           },copied?text('已复制命令','Command copied'):text('复制直启命令','Copy launch command')))
       });
     }
-    function WindowsDirectLauncherSetting(){
+    function WindowsDirectLauncherSetting({options}){
       useData();
+      const opts=options||env.options?.()||{};
       const status=env.windowsDirectLauncher?.()||null;
+      const managed=status?.managedShortcuts||null;
       const exists=Boolean(status?.exists);
       const cliCommand=status?.cliCommand||'node "%USERPROFILE%\\.gemini\\config\\plugins\\ag-forge\\scripts\\launch-windows.mjs"';
       const [busy,setBusy]=R.useState('');
       const [feedback,setFeedback]=R.useState(null);
       const [copied,setCopied]=R.useState(false);
-      R.useEffect(()=>{void env.refreshWindowsDirectLauncher?.().catch(()=>{});},[]);
+      R.useEffect(()=>{void env.refreshWindowsDirectLauncher?.().catch(()=>{});},[opts.proxyEnabled,opts.proxyManageShortcuts]);
+      const handleSyncManaged=async()=>{
+        if(busy||typeof env.syncManagedWindowsShortcuts!=='function')return;
+        setBusy('sync');setFeedback(null);
+        try{
+          const want=Boolean(opts.proxyEnabled&&opts.proxyManageShortcuts!==false);
+          const res=await env.syncManagedWindowsShortcuts(want);
+          const count=Number(res?.managedShortcuts?.managedCount??res?.managedCount??0);
+          if(want){
+            setFeedback({tone:'ok',text:text(`已同步 ${count} 个标准快捷方式（免 TUN 零黑窗直启；若已固定任务栏请重新固定一次）`,`Synced ${count} standard shortcuts for silent no-TUN direct launch (re-pin taskbar icon if needed).`)});
+          }else{
+            setFeedback({tone:'ok',text:text('已无损还原所有受托管的标准快捷方式。','Losslessly restored all managed standard shortcuts.')});
+          }
+        }catch(error){
+          setFeedback({tone:'error',text:error?.message||text('同步标准快捷方式失败。','Failed to sync standard shortcuts.')});
+        }finally{setBusy('');}
+      };
       const handleCreate=async()=>{
         if(busy||typeof env.createWindowsDirectLauncher!=='function')return;
         setBusy('create');setFeedback(null);
         try{
           await env.createWindowsDirectLauncher();
-          setFeedback({tone:'ok',text:text('已在桌面创建 Antigravity (AG Forge).lnk，双击即可直接启动并应用当前代理配置。','Created Antigravity (AG Forge).lnk on your Desktop. Double-click to launch directly with your proxy settings.')});
+          setFeedback({tone:'ok',text:text('已在桌面创建 Antigravity (AG Forge).lnk（零黑窗），双击即可直接启动并应用当前代理配置。','Created silent Antigravity (AG Forge).lnk on your Desktop. Double-click to launch directly with your proxy settings.')});
         }catch(error){
           setFeedback({tone:'error',text:error?.message||text('创建桌面快捷方式失败，请确认已安装 Antigravity 与 Node.js。','Failed to create desktop shortcut. Ensure Antigravity and Node.js are installed.')});
         }finally{setBusy('');}
@@ -6525,37 +6543,66 @@
         'data-testid':'agy-win-launcher-feedback',
         style:{paddingTop:4}
       },feedback.text):null;
-      return h(UP,{
-        label:text('Windows 一次直启快捷方式','Windows direct-launch shortcut'),
-        description:text('在桌面创建 Antigravity (AG Forge).lnk，双击一次直启并直接带入独立代理与调试端口，避免无 TUN 冷启动后再重启。','Create Antigravity (AG Forge).lnk on your Desktop to launch directly with application proxy and debug flags in one step, avoiding a cold-start relaunch without TUN.'),
-        'data-testid':'agy-setting-row-windowsDirectLauncher',
-        extraContent:feedbackEl,
-        rightElement:h('div',{style:{display:'inline-flex',alignItems:'center',gap:6,flexWrap:'wrap',justifyContent:'flex-end'}},
-          !exists
-            ?h(Uy,{
-                variant:'primary',size:'sm',type:'button',disabled:Boolean(busy),
-                'data-testid':'agy-win-launcher-create',
-                onClick:()=>{void handleCreate();}
-              },busy==='create'?text('创建中…','Creating…'):text('创建桌面快捷方式','Create desktop shortcut'))
-            :h(R.Fragment,null,
-                h(Uy,{
-                  variant:'secondary',size:'sm',type:'button',disabled:Boolean(busy),
-                  'data-testid':'agy-win-launcher-reveal',
-                  onClick:()=>{void handleReveal();}
-                },text('在资源管理器中显示','Show in Explorer')),
-                h(Uy,{
-                  variant:'ghost',size:'sm',type:'button',disabled:Boolean(busy),
-                  'data-testid':'agy-win-launcher-remove',
-                  onClick:()=>{void handleRemove();}
-                },busy==='remove'?text('删除中…','Deleting…'):text('删除快捷方式','Delete shortcut'))),
-          h(Uy,{
-            variant:'ghost',size:'sm',type:'button',
-            'data-testid':'agy-win-launcher-copy-cli',
-            'data-pt-tip':cliCommand,
-            'data-pt-tip-mono':'true',
-            onClick:()=>{void handleCopyCli();}
-          },copied?text('已复制命令','Command copied'):text('复制直启命令','Copy launch command')))
-      });
+      const managedCount=Number(managed?.managedCount||0);
+      const totalStd=Number(managed?.totalStandardCount||0);
+      const preservedList=Array.isArray(managed?.preservedAppArgs)&&managed.preservedAppArgs.length?managed.preservedAppArgs.join(' '):'';
+      const managedSummary=managed
+        ?text(
+          `当前已托管 ${managedCount}/${totalStd} 个标准快捷方式${preservedList?`（自动保留参数：${preservedList}）`:''}。关闭免 TUN 或本开关后自动无损还原。`,
+          `Managing ${managedCount}/${totalStd} standard shortcuts${preservedList?` (preserved args: ${preservedList})`:''}. Restores losslessly when disabled.`
+        )
+        :text('自动接管桌面与开始菜单的标准 Antigravity 快捷方式，电脑重启后直接点击原图标即可免 TUN 进入，并在启动前检测本地代理端口。','Automatically wraps Desktop and Start Menu Antigravity shortcuts so cold starts launch with proxy on first boot and check proxy port availability.');
+      return h(R.Fragment,null,
+        h(UP,{
+          label:text('自动托管标准快捷方式（免 TUN 直进）','Auto-manage standard shortcuts (No-TUN direct)'),
+          description:managedSummary,
+          descriptionId:'agy-setting-description-proxyManageShortcuts',
+          'data-testid':'agy-setting-row-proxyManageShortcuts',
+          rightElement:h('div',{style:{display:'inline-flex',alignItems:'center',gap:8,flexWrap:'wrap',justifyContent:'flex-end'}},
+            h(Uy,{
+              variant:'secondary',size:'sm',type:'button',disabled:Boolean(busy),
+              'data-testid':'agy-win-managed-sync',
+              onClick:()=>{void handleSyncManaged();}
+            },busy==='sync'?text('同步中…','Syncing…'):text('立即同步','Sync now')),
+            h(XP,{
+              checked:opts.proxyManageShortcuts!==false,
+              onCheckedChange:value=>{setFeedback(null);void env.change({proxyManageShortcuts:value});},
+              'aria-label':text('自动托管标准快捷方式（免 TUN 直进）','Auto-manage standard shortcuts (No-TUN direct)'),
+              'aria-describedby':'agy-setting-description-proxyManageShortcuts',
+              'data-testid':'agy-setting-proxyManageShortcuts'
+            }))
+        }),
+        h(UP,{
+          label:text('独立直启快捷方式（备选）','Standalone direct shortcut (optional)'),
+          description:text('额外在桌面创建 Antigravity (AG Forge).lnk（零黑窗），适合不希望改动标准快捷方式时单独使用。','Optionally create a standalone silent Antigravity (AG Forge).lnk on your Desktop without modifying standard shortcuts.'),
+          'data-testid':'agy-setting-row-windowsDirectLauncher',
+          extraContent:feedbackEl,
+          rightElement:h('div',{style:{display:'inline-flex',alignItems:'center',gap:6,flexWrap:'wrap',justifyContent:'flex-end'}},
+            !exists
+              ?h(Uy,{
+                  variant:'primary',size:'sm',type:'button',disabled:Boolean(busy),
+                  'data-testid':'agy-win-launcher-create',
+                  onClick:()=>{void handleCreate();}
+                },busy==='create'?text('创建中…','Creating…'):text('创建桌面快捷方式','Create desktop shortcut'))
+              :h(R.Fragment,null,
+                  h(Uy,{
+                    variant:'secondary',size:'sm',type:'button',disabled:Boolean(busy),
+                    'data-testid':'agy-win-launcher-reveal',
+                    onClick:()=>{void handleReveal();}
+                  },text('在资源管理器中显示','Show in Explorer')),
+                  h(Uy,{
+                    variant:'ghost',size:'sm',type:'button',disabled:Boolean(busy),
+                    'data-testid':'agy-win-launcher-remove',
+                    onClick:()=>{void handleRemove();}
+                  },busy==='remove'?text('删除中…','Deleting…'):text('删除快捷方式','Delete shortcut'))),
+            h(Uy,{
+              variant:'ghost',size:'sm',type:'button',
+              'data-testid':'agy-win-launcher-copy-cli',
+              'data-pt-tip':cliCommand,
+              'data-pt-tip-mono':'true',
+              onClick:()=>{void handleCopyCli();}
+            },copied?text('已复制命令','Command copied'):text('复制直启命令','Copy launch command')))
+        }));
     }
     const AI_PROTOCOL_DEFAULTS={
       openai:'https://api.openai.com/v1',

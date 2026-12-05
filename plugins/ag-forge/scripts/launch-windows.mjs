@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-import { realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { DEBUG_FLAG, resolveAntigravityExecutable } from '../lib/launcher.mjs';
-import { chromiumProxyArgs, maskProxyUrl, proxySpecFromSettings } from '../lib/proxy.mjs';
+import { checkProxyPortOpen, chromiumProxyArgs, maskProxyUrl, proxySpecFromSettings } from '../lib/proxy.mjs';
 import { createSettingsStore } from '../lib/settings.mjs';
 
 const SCRUB_ENV_EXACT = new Set([
@@ -40,6 +40,36 @@ const PROXY_URL_ENV_KEYS = new Set([
   'all_proxy'
 ]);
 
+const SAFE_PRESERVED_ARG_RE = /^(?:--disable-gpu|--disable-gpu-compositing|--disable-software-rasterizer|--enable-gpu|--lang=[A-Za-z0-9_-]{2,16})$/;
+
+export function filterSafePreservedAppArgs(args) {
+  if (!Array.isArray(args)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const item of args) {
+    if (typeof item !== 'string') continue;
+    const clean = item.trim();
+    if (!clean || !SAFE_PRESERVED_ARG_RE.test(clean)) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(clean);
+  }
+  return out;
+}
+
+export function readPreservedAppArgs(dataDir) {
+  if (!dataDir) return [];
+  try {
+    const statePath = join(dataDir, 'launcher-state.json');
+    if (!existsSync(statePath)) return [];
+    const parsed = JSON.parse(readFileSync(statePath, 'utf8'));
+    return filterSafePreservedAppArgs(parsed?.preservedAppArgs);
+  } catch {
+    return [];
+  }
+}
+
 export function buildWindowsProxyEnv(spec) {
   if (!spec?.enabled || !spec?.url) return {};
   return {
@@ -51,6 +81,7 @@ export function buildWindowsProxyEnv(spec) {
     all_proxy: spec.url,
     NO_PROXY: spec.bypass,
     no_proxy: spec.bypass,
+    NODE_USE_ENV_PROXY: '1',
     AGY_POWERTOOLS_PROXY_SPEC: spec.specKey,
     ...(spec.forceHttp1 ? { GODEBUG: 'http2client=0' } : {})
   };
@@ -92,7 +123,11 @@ export function buildWindowsTargetEnv(baseEnv = process.env, spec = { enabled: f
   if (hasPluginProxySpec) {
     for (const key of Object.keys(env)) {
       const upper = key.toUpperCase();
-      if (CLEAR_PROXY_ENV_UPPER.has(upper) || (upper === 'GODEBUG' && env[key] === 'http2client=0')) {
+      if (
+        CLEAR_PROXY_ENV_UPPER.has(upper) ||
+        (upper === 'GODEBUG' && env[key] === 'http2client=0') ||
+        (upper === 'NODE_USE_ENV_PROXY' && env[key] === '1')
+      ) {
         delete env[key];
       }
     }
@@ -109,6 +144,7 @@ export function buildWindowsDirectLaunchPlan({
   settings,
   targetExe,
   resolveExecutable,
+  preservedArgs,
   extraArgs = []
 } = {}) {
   if (platform !== 'win32') {
@@ -137,9 +173,24 @@ export function buildWindowsDirectLaunchPlan({
   const spec = proxySpecFromSettings(liveSettings);
   const proxyEnv = buildWindowsProxyEnv(spec);
   const targetEnv = buildWindowsTargetEnv(env, spec);
+  const safePreserved = Array.isArray(preservedArgs)
+    ? filterSafePreservedAppArgs(preservedArgs)
+    : readPreservedAppArgs(resolvedDataDir);
   const forwardedArgs = (Array.isArray(extraArgs) ? extraArgs : [])
     .filter(arg => typeof arg === 'string' && arg.length > 0);
-  const appArgs = [DEBUG_FLAG, ...chromiumProxyArgs(spec), ...forwardedArgs];
+  const mergedArgs = [DEBUG_FLAG, ...chromiumProxyArgs(spec)];
+  const existingKeys = new Set(mergedArgs.map(a => a.split('=')[0].toLowerCase()));
+  for (const arg of safePreserved) {
+    const key = arg.split('=')[0].toLowerCase();
+    if (!existingKeys.has(key)) {
+      existingKeys.add(key);
+      mergedArgs.push(arg);
+    }
+  }
+  for (const arg of forwardedArgs) {
+    mergedArgs.push(arg);
+  }
+  const appArgs = mergedArgs;
 
   return {
     command: exe,
@@ -205,6 +256,7 @@ export function launchWindowsDirect({
   settings,
   targetExe,
   resolveExecutable,
+  preservedArgs,
   extraArgs = [],
   dryRun = false,
   spawnProcess = spawn
@@ -218,6 +270,7 @@ export function launchWindowsDirect({
     settings,
     targetExe,
     resolveExecutable,
+    preservedArgs,
     extraArgs
   });
 
@@ -260,11 +313,180 @@ export function launchWindowsDirect({
   };
 }
 
+function sleepMs(ms) {
+  return new Promise(resolvePromise => setTimeout(resolvePromise, Math.max(0, ms)));
+}
+
+function defaultPromptProxyUnavailable(spec, { env = process.env } = {}) {
+  const display = spec?.displayUrl || spec?.url || 'local proxy';
+  const msg = [
+    `AG Forge 检测到本地代理端口未监听：${display}`,
+    '',
+    '如果电脑刚重启，请先打开本地代理软件（如 Clash Verge，无需开启 TUN 模式），等待端口就绪后点击「是」重试。',
+    '',
+    '- 点击「是 (Yes)」：重新检测代理并带免 TUN 启动',
+    '- 点击「否 (No)」：本次不使用代理，直连启动 Antigravity',
+    '- 点击「取消 (Cancel)」：暂不启动'
+  ].join('\n');
+  try {
+    const res = spawnSync('powershell.exe', [
+      '-NoProfile', '-NonInteractive', '-Command',
+      `$ws = New-Object -ComObject WScript.Shell; $ans = $ws.Popup($env:AGY_PROXY_WAIT_MSG, 0, 'AG Forge 免 TUN 启动提示', 3 + 48 + 4096); Write-Output $ans`
+    ], {
+      encoding: 'utf8',
+      windowsHide: true,
+      timeout: 120000,
+      env: { ...env, AGY_PROXY_WAIT_MSG: msg }
+    });
+    const code = Number(String(res.stdout || '').trim());
+    if (code === 6) return 'retry';
+    if (code === 7) return 'direct';
+    return 'cancel';
+  } catch {
+    return 'direct';
+  }
+}
+
+export async function ensureProxyReadyBeforeLaunch(spec, {
+  checkPort = checkProxyPortOpen,
+  promptDialog = defaultPromptProxyUnavailable,
+  sleep = sleepMs,
+  maxWaitMs = 3500,
+  pollMs = 500,
+  probeTimeoutMs = 350,
+  maxPromptRounds = 5,
+  interactive = true,
+  env = process.env
+} = {}) {
+  if (!spec?.enabled || !spec?.url) {
+    return { action: 'launch', useProxy: false, reason: 'proxy-disabled' };
+  }
+
+  const probeOnce = async () => {
+    try {
+      const res = await checkPort(spec.url, probeTimeoutMs);
+      return Boolean(res?.ok);
+    } catch {
+      return false;
+    }
+  };
+
+  if (await probeOnce()) {
+    return { action: 'launch', useProxy: true, reason: 'proxy-ready', waitedMs: 0 };
+  }
+
+  const startedAt = Date.now();
+  while (Date.now() - startedAt < maxWaitMs) {
+    await sleep(pollMs);
+    if (await probeOnce()) {
+      return { action: 'launch', useProxy: true, reason: 'proxy-ready-after-wait', waitedMs: Date.now() - startedAt };
+    }
+  }
+
+  if (!interactive || typeof promptDialog !== 'function') {
+    return { action: 'launch', useProxy: true, reason: 'proxy-unreachable-non-interactive', waitedMs: Date.now() - startedAt };
+  }
+
+  for (let round = 0; round < maxPromptRounds; round++) {
+    const choice = await promptDialog(spec, { env, round });
+    if (choice === 'cancel') {
+      return { action: 'cancel', useProxy: false, reason: 'user-cancelled' };
+    }
+    if (choice === 'direct') {
+      return { action: 'launch', useProxy: false, reason: 'user-direct-fallback' };
+    }
+    // choice === 'retry'
+    if (await probeOnce()) {
+      return { action: 'launch', useProxy: true, reason: 'proxy-ready-after-retry' };
+    }
+    const retryStart = Date.now();
+    while (Date.now() - retryStart < Math.min(2000, maxWaitMs)) {
+      await sleep(pollMs);
+      if (await probeOnce()) {
+        return { action: 'launch', useProxy: true, reason: 'proxy-ready-after-retry' };
+      }
+    }
+  }
+  return { action: 'cancel', useProxy: false, reason: 'retry-exhausted' };
+}
+
+export async function launchWindowsDirectAsync({
+  platform = process.platform,
+  env = process.env,
+  home = homedir(),
+  execPath = process.execPath,
+  dataDir,
+  settings,
+  targetExe,
+  resolveExecutable,
+  preservedArgs,
+  extraArgs = [],
+  dryRun = false,
+  waitProxy = true,
+  checkPort = checkProxyPortOpen,
+  promptDialog = defaultPromptProxyUnavailable,
+  sleep = sleepMs,
+  maxWaitMs = 3500,
+  pollMs = 500,
+  spawnProcess = spawn
+} = {}) {
+  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'ag-forge');
+  const liveSettings = settings && typeof settings === 'object'
+    ? settings
+    : createSettingsStore(resolvedDataDir).get();
+
+  let effectiveSettings = liveSettings;
+  let proxyProbe = { action: 'launch', useProxy: Boolean(liveSettings?.proxyEnabled && liveSettings?.proxyUrl), reason: 'skipped' };
+
+  if (!dryRun && waitProxy && liveSettings?.proxyEnabled && liveSettings?.proxyUrl) {
+    const spec = proxySpecFromSettings(liveSettings);
+    proxyProbe = await ensureProxyReadyBeforeLaunch(spec, {
+      checkPort,
+      promptDialog,
+      sleep,
+      maxWaitMs,
+      pollMs,
+      env
+    });
+    if (proxyProbe.action === 'cancel') {
+      return {
+        ok: true,
+        dryRun: false,
+        launched: false,
+        cancelled: true,
+        reason: proxyProbe.reason,
+        proxyProbe,
+        pid: null
+      };
+    }
+    if (!proxyProbe.useProxy) {
+      effectiveSettings = { ...liveSettings, proxyEnabled: false };
+    }
+  }
+
+  const outcome = launchWindowsDirect({
+    platform,
+    env,
+    home,
+    execPath,
+    dataDir: resolvedDataDir,
+    settings: effectiveSettings,
+    targetExe,
+    resolveExecutable,
+    preservedArgs,
+    extraArgs,
+    dryRun,
+    spawnProcess
+  });
+  return { ...outcome, proxyProbe };
+}
+
 export function parseWindowsLaunchCliArgs(argv = process.argv.slice(2)) {
   const result = {
     dryRun: false,
     json: false,
     help: false,
+    noWaitProxy: false,
     dataDir: '',
     extraArgs: []
   };
@@ -281,6 +503,10 @@ export function parseWindowsLaunchCliArgs(argv = process.argv.slice(2)) {
     }
     if (arg === '--dry-run') {
       result.dryRun = true;
+      continue;
+    }
+    if (arg === '--no-wait-proxy') {
+      result.noWaitProxy = true;
       continue;
     }
     if (arg === '--json') {
@@ -304,7 +530,8 @@ export function parseWindowsLaunchCliArgs(argv = process.argv.slice(2)) {
       continue;
     }
     if (arg.startsWith('-')) {
-      throw new Error(`Unknown option: ${arg}`);
+      result.extraArgs.push(arg);
+      continue;
     }
     if (arg) result.extraArgs.push(arg);
   }
@@ -322,38 +549,46 @@ function isSameModulePath(a, b) {
 
 if (isSameModulePath(process.argv[1], fileURLToPath(import.meta.url))) {
   let wantsJson = process.argv.includes('--json');
-  try {
-    const cli = parseWindowsLaunchCliArgs(process.argv.slice(2));
-    wantsJson = cli.json;
-    if (cli.help) {
-      console.log('Usage: node launch-windows.mjs [--dry-run] [--json] [--data-dir <dir>] [-- <app args...>]');
-    } else {
-      const outcome = launchWindowsDirect({
-        dataDir: cli.dataDir || undefined,
-        extraArgs: cli.extraArgs,
-        dryRun: cli.dryRun
-      });
-      const safePlan = sanitizeWindowsLaunchPlanForOutput(outcome.plan);
-      if (cli.json) {
-        console.log(JSON.stringify({
-          ok: outcome.ok,
-          dryRun: outcome.dryRun,
-          launched: outcome.launched,
-          pid: outcome.pid,
-          plan: safePlan
-        }, null, 2));
-      } else if (cli.dryRun) {
-        console.log(`Command: "${safePlan.command}" ${safePlan.args.join(' ')}`);
-        console.log(`Executable: ${safePlan.exe}`);
-        console.log(`Proxy: ${safePlan.proxy.enabled ? safePlan.proxy.displayUrl : 'disabled'}`);
+  (async () => {
+    try {
+      const cli = parseWindowsLaunchCliArgs(process.argv.slice(2));
+      wantsJson = cli.json;
+      if (cli.help) {
+        console.log('Usage: node launch-windows.mjs [--dry-run] [--json] [--no-wait-proxy] [--data-dir <dir>] [-- <app args...>]');
+      } else {
+        const outcome = await launchWindowsDirectAsync({
+          dataDir: cli.dataDir || undefined,
+          extraArgs: cli.extraArgs,
+          dryRun: cli.dryRun,
+          waitProxy: !cli.noWaitProxy
+        });
+        if (outcome.cancelled) {
+          if (cli.json) console.log(JSON.stringify(outcome, null, 2));
+          return;
+        }
+        const safePlan = sanitizeWindowsLaunchPlanForOutput(outcome.plan);
+        if (cli.json) {
+          console.log(JSON.stringify({
+            ok: outcome.ok,
+            dryRun: outcome.dryRun,
+            launched: outcome.launched,
+            pid: outcome.pid,
+            proxyProbe: outcome.proxyProbe,
+            plan: safePlan
+          }, null, 2));
+        } else if (cli.dryRun) {
+          console.log(`Command: "${safePlan.command}" ${safePlan.args.join(' ')}`);
+          console.log(`Executable: ${safePlan.exe}`);
+          console.log(`Proxy: ${safePlan.proxy.enabled ? safePlan.proxy.displayUrl : 'disabled'}`);
+        }
       }
+    } catch (error) {
+      if (wantsJson) {
+        console.error(JSON.stringify({ ok: false, error: error.message }));
+      } else {
+        console.error(error.message);
+      }
+      process.exitCode = 1;
     }
-  } catch (error) {
-    if (wantsJson) {
-      console.error(JSON.stringify({ ok: false, error: error.message }));
-    } else {
-      console.error(error.message);
-    }
-    process.exitCode = 1;
-  }
+  })();
 }

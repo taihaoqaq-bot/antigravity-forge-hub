@@ -7,7 +7,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-export const DEFAULT_PROXY_BYPASS = 'localhost,127.0.0.1,::1';
+export const LEGACY_DEFAULT_PROXY_BYPASS = 'localhost,127.0.0.1,::1';
+export const DEFAULT_PROXY_BYPASS = 'localhost,127.0.0.1,::1,127.0.0.0/8,10.0.0.0/8,192.168.0.0/16,172.16.0.0/12';
 const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'socks5:', 'socks5h:']);
 const UNSAFE_CHARS = /[\x00-\x1f\x7f\s'"`\\;$|&<>]/;
 const UNSAFE_BYPASS_CHARS = /[\x00-\x1f\x7f'"`\\$|&<>]/;
@@ -205,6 +206,14 @@ export function normalizeProxyBypass(raw = '') {
 
 export function isValidProxyBypass(raw = '') {
   return normalizeProxyBypass(raw) !== null;
+}
+
+export function upgradeDefaultProxyBypass(raw = '') {
+  const normalized = normalizeProxyBypass(raw);
+  if (!normalized || normalized === LEGACY_DEFAULT_PROXY_BYPASS) {
+    return DEFAULT_PROXY_BYPASS;
+  }
+  return normalized;
 }
 
 export function chromiumProxyArgs(spec) {

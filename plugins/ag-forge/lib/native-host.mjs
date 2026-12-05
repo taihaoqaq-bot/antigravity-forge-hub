@@ -21,10 +21,10 @@ import { createExchangeRateStore, createPricingStore, CURRENCY_META, DEFAULT_FX_
 import { createQuotaTracker } from './quota.mjs';
 import { createAccountsStore } from './accounts.mjs';
 import { installationPaths, updateInstalledComponentSettings } from './lifecycle.mjs';
-import { checkProxyPortOpen, inspectProxyRuntime, probeProxyConnectivity } from './proxy.mjs';
+import { checkProxyPortOpen, inspectProxyRuntime, LEGACY_DEFAULT_PROXY_BYPASS, probeProxyConnectivity, upgradeDefaultProxyBypass } from './proxy.mjs';
 import { detectLocalProxies } from './proxy-detect.mjs';
 import { estimateRequestsCost, summarizeSubagentSession } from './subagents.mjs';
-import { copyLocalFile, createMacDirectLauncher, createWindowsDirectLauncher, discoverOpenWithApps, inspectMacDirectLauncher, inspectProxyAutoRelaunchState, inspectWindowsDirectLauncher, isRemoteSshEnvironment, manualLaunchCommand, openFileWithApp, openLocalFile, readLocalFileForAttach, removeMacDirectLauncher, removeWindowsDirectLauncher, resetProxyAutoRelaunchCircuit, resolveVerifiedLocalFilePath, revealMacDirectLauncher, revealWindowsDirectLauncher, scheduleRelaunchWithDebugPort, verifyRelaunchStarted } from './launcher.mjs';
+import { copyLocalFile, createMacDirectLauncher, createWindowsDirectLauncher, discoverOpenWithApps, inspectMacDirectLauncher, inspectManagedWindowsShortcuts, inspectProxyAutoRelaunchState, inspectWindowsDirectLauncher, isRemoteSshEnvironment, manualLaunchCommand, openFileWithApp, openLocalFile, readLocalFileForAttach, removeMacDirectLauncher, removeWindowsDirectLauncher, resetProxyAutoRelaunchCircuit, resolveVerifiedLocalFilePath, revealMacDirectLauncher, revealWindowsDirectLauncher, scheduleRelaunchWithDebugPort, syncManagedWindowsShortcuts, verifyRelaunchStarted } from './launcher.mjs';
 import { createRemoteTelemetryBridge, parseSshWindowTitle, resolveRemotePosixPath } from './ssh-remote.mjs';
 import { createSshAccountStore } from './ssh-account.mjs';
 import { createSshHostAccountsManager } from './ssh-accounts-store.mjs';
@@ -663,8 +663,25 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
     a?.proxyEnabled !== b?.proxyEnabled ||
     a?.proxyUrl !== b?.proxyUrl ||
     a?.proxyBypass !== b?.proxyBypass ||
-    a?.proxyForceHttp1 !== b?.proxyForceHttp1
+    a?.proxyForceHttp1 !== b?.proxyForceHttp1 ||
+    a?.proxyManageShortcuts !== b?.proxyManageShortcuts
   );
+  const syncShortcutsForProxySettings = curSettings => {
+    if (platform !== 'win32' || wsl || isRemoteSshEnvironment({ platform, env })) return null;
+    try {
+      const shouldManage = Boolean(curSettings?.proxyEnabled && curSettings?.proxyUrl && curSettings?.proxyManageShortcuts !== false);
+      return syncManagedWindowsShortcuts({
+        enabled: shouldManage,
+        platform,
+        home: resolvedHome,
+        env,
+        dataDir,
+        pluginDir
+      });
+    } catch {
+      return null;
+    }
+  };
   const remote = remoteTelemetry ?? createRemoteTelemetryBridge({ onStatus: message => status(message) });
   const sshAccounts = createSshAccountStore(dataDir);
   const sshQuotaTrackers = new Map();
@@ -1309,6 +1326,15 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
           ) {
             nextPatch.betaSidebarTitleTranslateSince = Date.now();
           }
+          if (
+            nextPatch &&
+            nextPatch.proxyEnabled === true &&
+            !prevSettings.proxyEnabled &&
+            !Object.hasOwn(nextPatch, 'proxyBypass') &&
+            prevSettings.proxyBypass === LEGACY_DEFAULT_PROXY_BYPASS
+          ) {
+            nextPatch.proxyBypass = upgradeDefaultProxyBypass(prevSettings.proxyBypass);
+          }
           reply = await updateComponentSettings(() => settings.set(nextPatch));
           try { syncForgeWorkflowSettings(reply, { home: resolvedHome, env }); } catch {}
           updateChecks.setChannel(reply.updateChannel);
@@ -1317,6 +1343,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
           }
           if (proxySettingsChanged(prevSettings, reply)) {
             resetProxyAutoRelaunchCircuit(dataDir);
+            syncShortcutsForProxySettings(reply);
           }
           if (!reply.betaThinkingTranslate && (prevSettings.betaThinkingTranslate || request.settings?.betaThinkingTranslate === false)) {
             abortAllBetaMap('translateAborts');
@@ -1346,6 +1373,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
           updateChecks.setChannel(reply.updateChannel);
           if (proxySettingsChanged(prevSettings, reply)) {
             resetProxyAutoRelaunchCircuit(dataDir);
+            syncShortcutsForProxySettings(reply);
           }
           if (prevSettings.betaThinkingTranslate) {
             abortAllBetaMap('translateAborts');
@@ -1371,6 +1399,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
           updateChecks.setChannel(nextSettings.updateChannel);
           if (proxySettingsChanged(prevSettings, nextSettings)) {
             resetProxyAutoRelaunchCircuit(dataDir);
+            syncShortcutsForProxySettings(nextSettings);
           }
           syncSwarmLanguage(prevSettings);
           titleRenamer.sync();
@@ -1737,7 +1766,28 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
           reply = macReveal({ home: resolvedHome, platform });
         }
         else if (request.method === 'launcher.windowsDirectStatus') {
-          reply = winInspect({ platform, home: resolvedHome, env, dataDir, pluginDir });
+          reply = {
+            ...winInspect({ platform, home: resolvedHome, env, dataDir, pluginDir }),
+            managedShortcuts: inspectManagedWindowsShortcuts({ platform, home: resolvedHome, env, dataDir })
+          };
+        }
+        else if (request.method === 'launcher.windowsManagedSync') {
+          const cur = settings.get();
+          const wantEnabled = typeof request.enabled === 'boolean'
+            ? request.enabled
+            : Boolean(cur.proxyEnabled && cur.proxyUrl && cur.proxyManageShortcuts !== false);
+          const syncRes = syncManagedWindowsShortcuts({
+            enabled: wantEnabled,
+            platform,
+            home: resolvedHome,
+            env,
+            dataDir,
+            pluginDir
+          });
+          reply = {
+            ...syncRes,
+            managedShortcuts: inspectManagedWindowsShortcuts({ platform, home: resolvedHome, env, dataDir })
+          };
         }
         else if (request.method === 'launcher.windowsDirectCreate') {
           reply = winCreate({ platform, home: resolvedHome, env, dataDir, pluginDir });

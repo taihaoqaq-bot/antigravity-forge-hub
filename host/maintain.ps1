@@ -1134,8 +1134,8 @@ function Restore-ProxyFiles {
 }
 
 function Repair-Shortcuts {
-  # 仅保留 GPU 兼容与界面语言参数；移除旧版硬编码 --proxy-server，统一交由插件 modules.json + version.dll 控制
-  $args = '--disable-gpu --disable-gpu-compositing --lang=zh-CN'
+  # 放行 AG Forge 托管的零黑窗免 TUN 直启快捷方式；对普通快捷方式保留 GPU 防黑屏、语言与调试端口参数
+  $args = '--disable-gpu --disable-gpu-compositing --lang=zh-CN --remote-debugging-port=0'
   $shell = New-Object -ComObject WScript.Shell
   $desktopDir = [Environment]::GetFolderPath('Desktop')
   if (-not $desktopDir) { $desktopDir = Join-Path $env:USERPROFILE 'Desktop' }
@@ -1147,10 +1147,13 @@ function Repair-Shortcuts {
     if (-not (Test-Path -LiteralPath $lnk)) { continue }
     try {
       $s = $shell.CreateShortcut($lnk)
+      if (([string]$s.Description -match 'ag-forge-managed-shortcut') -or ([string]$s.Arguments -match 'launch-windows(?:-silent\.vbs|\.mjs)')) {
+        continue
+      }
       if ($s.TargetPath -like '*Antigravity.exe' -and ($s.Arguments -ne $args)) {
         $s.Arguments = $args
         $s.Save()
-        Write-Log "已优化快捷方式启动参数（去除硬编码代理冲突，保留 GPU 防黑屏参数）：$lnk"
+        Write-Log "已优化快捷方式启动参数（保留 GPU 防黑屏与调试端口参数）：$lnk"
       }
     } catch {}
   }

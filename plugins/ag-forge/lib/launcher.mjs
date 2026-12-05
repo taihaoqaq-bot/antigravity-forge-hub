@@ -131,27 +131,36 @@ function shortcutBytesHaveToken(buf, lowerAsciiToken) {
   return containsFoldedBytes(buf, lowerAsciiToken, 1) || containsFoldedBytes(buf, lowerAsciiToken, 2);
 }
 
+function isWindowsManagedShortcutBytes(filePath) {
+  const buf = readWindowsShortcutBytes(filePath);
+  if (!buf) return false;
+  return shortcutBytesHaveToken(buf, WINDOWS_MANAGED_SHORTCUT_MARKER);
+}
+
 function isWindowsDirectLauncherBytes(filePath) {
   const buf = readWindowsShortcutBytes(filePath);
   if (!buf) return false;
+  if (shortcutBytesHaveToken(buf, WINDOWS_MANAGED_SHORTCUT_MARKER)) return false;
   return shortcutBytesHaveToken(buf, WINDOWS_DIRECT_LAUNCHER_MARKER)
     || shortcutBytesHaveToken(buf, 'agy-powertools-direct-launcher')
-    || shortcutBytesHaveToken(buf, 'launch-windows.mjs');
+    || shortcutBytesHaveToken(buf, 'launch-windows.mjs')
+    || shortcutBytesHaveToken(buf, 'launch-windows-silent.vbs');
 }
 
 export function inspectWindowsShortcutBytes(filePath) {
   const nameMatches = /antigravity/i.test(basename(String(filePath || '')));
   const buf = readWindowsShortcutBytes(filePath);
   if (!buf) {
-    return { isAntigravity: nameMatches, hasDebugFlag: false, hasDefaultDebugFlag: false, readable: false };
+    return { isAntigravity: nameMatches, hasDebugFlag: false, hasDefaultDebugFlag: false, isManagedShortcut: false, readable: false };
   }
   // Scan raw bytes directly (ASCII stride=1 and UTF-16LE stride=2 at any even/odd offset)
   // to avoid decoding arbitrary binary .lnk bytes via utf16le.toLowerCase() (Node 24 Windows crash).
   const hasToken = token => shortcutBytesHaveToken(buf, token);
-  const isAntigravity = nameMatches || hasToken('antigravity.exe');
-  const hasDebugFlag = hasToken('--remote-debugging-port');
-  const hasDefaultDebugFlag = hasToken('--remote-debugging-port=0');
-  return { isAntigravity, hasDebugFlag, hasDefaultDebugFlag, readable: true };
+  const isManagedShortcut = hasToken(WINDOWS_MANAGED_SHORTCUT_MARKER);
+  const isAntigravity = nameMatches || isManagedShortcut || hasToken('antigravity.exe');
+  const hasDebugFlag = isManagedShortcut || hasToken('--remote-debugging-port');
+  const hasDefaultDebugFlag = isManagedShortcut || hasToken('--remote-debugging-port=0');
+  return { isAntigravity, hasDebugFlag, hasDefaultDebugFlag, isManagedShortcut, readable: true };
 }
 
 function windowsShortcutCandidates({ home, env, sandbox, runPowerShell }) {
@@ -209,6 +218,27 @@ function windowsShortcutCandidates({ home, env, sandbox, runPowerShell }) {
 export const WINDOWS_DIRECT_LAUNCHER_NAME = 'Antigravity (AG Forge).lnk';
 export const WINDOWS_DIRECT_LAUNCHER_MARKER = 'ag-forge-direct-launcher';
 const WINDOWS_DIRECT_LAUNCHER_DESCRIPTION = `Antigravity (AG Forge) Direct Launcher [${WINDOWS_DIRECT_LAUNCHER_MARKER}]`;
+export const WINDOWS_MANAGED_SHORTCUT_MARKER = 'ag-forge-managed-shortcut';
+const WINDOWS_MANAGED_SHORTCUT_DESCRIPTION = `Antigravity (AG Forge Managed) [${WINDOWS_MANAGED_SHORTCUT_MARKER}]`;
+const SAFE_PRESERVED_APP_ARG_RE = /^(?:--disable-gpu|--disable-gpu-compositing|--disable-software-rasterizer|--enable-gpu|--lang=[A-Za-z0-9_-]{2,16})$/;
+
+export function extractSafePreservedAppArgs(rawArgs = '') {
+  const tokens = Array.isArray(rawArgs)
+    ? rawArgs
+    : String(rawArgs || '').match(/(?:"[^"]*"|'[^']*'|\S+)/g) || [];
+  const seen = new Set();
+  const out = [];
+  for (const raw of tokens) {
+    if (typeof raw !== 'string') continue;
+    const clean = raw.trim().replace(/^["']|["']$/g, '');
+    if (!clean || !SAFE_PRESERVED_APP_ARG_RE.test(clean)) continue;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(clean);
+  }
+  return out;
+}
 
 export const MAC_DIRECT_LAUNCHER_NAME = 'Antigravity (AG Forge).app';
 export const MAC_DIRECT_LAUNCHER_BUNDLE_ID = 'io.github.taihaoqaq-bot.ag-forge.launcher';
@@ -1026,18 +1056,24 @@ export function createWindowsDirectLauncher({
   }
   const resolvedPluginDir = pluginDir || defaultPluginDirForHome(home, sandbox, 'launch-windows.mjs');
   const launchScript = join(resolvedPluginDir, 'scripts', 'launch-windows.mjs');
-  if (/[\x00-\x1f\x7f"]/.test(launchScript) || /[\x00-\x1f\x7f]/.test(sourceExe) || /[\x00-\x1f\x7f"]/.test(resolvedNode)) {
+  const silentVbs = join(resolvedPluginDir, 'scripts', 'launch-windows-silent.vbs');
+  if (/[\x00-\x1f\x7f"]/.test(launchScript) || /[\x00-\x1f\x7f"]/.test(silentVbs) || /[\x00-\x1f\x7f]/.test(sourceExe) || /[\x00-\x1f\x7f"]/.test(resolvedNode)) {
     throw new Error('Invalid Windows launcher path.');
   }
 
+  const systemRoot = env?.SystemRoot || env?.SYSTEMROOT || env?.windir || env?.WINDIR ||
+    process.env.SystemRoot || process.env.WINDIR || 'C:\\Windows';
   let shortcutTarget = resolvedNode;
   let shortcutArgs = `"${launchScript}"`;
-  if (/\.cmd$/i.test(resolvedNode)) {
+  let shortcutWindowStyle = 7;
+  if (!/\.cmd$/i.test(resolvedNode) && existsSync(silentVbs)) {
+    shortcutTarget = join(systemRoot, 'System32', 'wscript.exe');
+    shortcutArgs = `"${silentVbs}" "${resolvedNode}"`;
+    shortcutWindowStyle = 1;
+  } else if (/\.cmd$/i.test(resolvedNode)) {
     if (resolvedNode.includes('%') || launchScript.includes('%')) {
       throw new Error('Windows Node shim and launcher paths cannot contain % when using cmd.exe.');
     }
-    const systemRoot = env?.SystemRoot || env?.SYSTEMROOT || env?.windir || env?.WINDIR ||
-      process.env.SystemRoot || process.env.WINDIR || 'C:\\Windows';
     shortcutTarget = join(systemRoot, 'System32', 'cmd.exe');
     // /s strips the outer quotes, /d skips AutoRun, and /v:off keeps ! literal.
     shortcutArgs = `/d /v:off /s /c ""${resolvedNode}" "${launchScript}""`;
@@ -1080,7 +1116,7 @@ export function createWindowsDirectLauncher({
     '  $existing = $wsCheck.CreateShortcut($lnkPath)',
     '  $existingArgs = [string]$existing.Arguments',
     '  $existingDesc = [string]$existing.Description',
-    '  if (($existingArgs -notmatch "launch-windows\\.mjs") -and ($existingDesc -notmatch "(?:ag-forge|agy-powertools)-direct-launcher")) {',
+    '  if (($existingArgs -notmatch "launch-windows(?:-silent\\.vbs|\\.mjs)") -and ($existingDesc -notmatch "(?:ag-forge|agy-powertools)-direct-launcher")) {',
     '    throw "UNRECOGNIZED_SHORTCUT"',
     '  }',
     '}',
@@ -1094,7 +1130,7 @@ export function createWindowsDirectLauncher({
     '$s.Arguments = $env:AGY_LNK_ARGS',
     '$s.WorkingDirectory = $env:AGY_LNK_WORKDIR',
     '$s.IconLocation = $env:AGY_LNK_ICON',
-    '$s.WindowStyle = 7',
+    `$s.WindowStyle = ${shortcutWindowStyle}`,
     '$s.Description = $env:AGY_LNK_DESC',
     '$s.Save()',
     'Write-Output $lnkPath'
@@ -1139,7 +1175,7 @@ export function createWindowsDirectLauncher({
     launchScript,
     iconConfigured: true,
     iconUpToDate: true,
-    windowStyle: 7,
+    windowStyle: shortcutWindowStyle,
     cliCommand: windowsDirectLauncherCliCommand({ pluginDir: resolvedPluginDir, home, nodePath: resolvedNode })
   };
 }
@@ -1265,9 +1301,311 @@ export function revealWindowsDirectLauncher({
   }
 }
 
+export function inspectManagedWindowsShortcuts({
+  platform = process.platform,
+  home = homedir(),
+  env = process.env,
+  dataDir,
+  sandbox = resolve(home) !== resolve(homedir()),
+  runPowerShell = defaultRunPowerShell
+} = {}) {
+  if (platform !== 'win32') {
+    return {
+      supported: false,
+      managedCount: 0,
+      totalStandardCount: 0,
+      managedPaths: [],
+      unpatchedPaths: [],
+      preservedAppArgs: [],
+      allStandardPaths: []
+    };
+  }
+  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'ag-forge');
+  const state = readJson(join(resolvedDataDir, 'launcher-state.json'), {});
+  const candidates = windowsShortcutCandidates({ home, env, sandbox, runPowerShell });
+  const managedPaths = [];
+  const unpatchedPaths = [];
+  const allStandardPaths = [];
+  for (const file of candidates) {
+    if (isWindowsDirectLauncherName(file) || isWindowsDirectLauncherBytes(file)) continue;
+    const info = inspectWindowsShortcutBytes(file);
+    if (!info.isAntigravity) continue;
+    allStandardPaths.push(file);
+    if (info.isManagedShortcut) managedPaths.push(file);
+    else unpatchedPaths.push(file);
+  }
+  return {
+    supported: true,
+    managedCount: managedPaths.length,
+    totalStandardCount: allStandardPaths.length,
+    managedPaths,
+    unpatchedPaths,
+    preservedAppArgs: extractSafePreservedAppArgs(state?.preservedAppArgs || []),
+    allStandardPaths
+  };
+}
+
+export function syncManagedWindowsShortcuts({
+  enabled = true,
+  platform = process.platform,
+  home = homedir(),
+  env = process.env,
+  dataDir,
+  pluginDir,
+  execPath = process.execPath,
+  nodePath,
+  winSourceExe,
+  sandbox = resolve(home) !== resolve(homedir()),
+  runPowerShell = defaultRunPowerShell
+} = {}) {
+  if (platform !== 'win32') {
+    return { ok: true, supported: false, enabled: Boolean(enabled), updated: [], restored: [], managedCount: 0, preservedAppArgs: [] };
+  }
+  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'ag-forge');
+  const stateFile = join(resolvedDataDir, 'launcher-state.json');
+  const state = readJson(stateFile, { shortcuts: [], desktopEntries: [], macApps: [] });
+  const existingMap = (state.managedShortcuts && typeof state.managedShortcuts === 'object' && !Array.isArray(state.managedShortcuts))
+    ? { ...state.managedShortcuts }
+    : {};
+  const preservedSet = extractSafePreservedAppArgs(state.preservedAppArgs || []);
+  const mergePreserved = extra => {
+    const combined = extractSafePreservedAppArgs([...preservedSet, ...extractSafePreservedAppArgs(extra)]);
+    preservedSet.length = 0;
+    preservedSet.push(...combined);
+  };
+
+  const candidates = windowsShortcutCandidates({ home, env, sandbox, runPowerShell });
+  const standardFiles = [];
+  for (const file of candidates) {
+    if (isWindowsDirectLauncherName(file) || isWindowsDirectLauncherBytes(file)) continue;
+    if (isSymlinkPath(file)) continue;
+    const info = inspectWindowsShortcutBytes(file);
+    if (info.isAntigravity || info.isManagedShortcut) standardFiles.push(file);
+  }
+
+  if (enabled) {
+    const sourceExe = resolveWindowsSourceExe({ home, env, execPath, sandbox, winSourceExe });
+    if (!sourceExe) {
+      return { ok: false, supported: true, enabled: true, reason: 'executable-not-found', updated: [], restored: [], managedCount: 0, preservedAppArgs: preservedSet };
+    }
+    const resolvedNode = resolveWindowsNodeRuntime({ home, env, execPath, nodePath, sandbox });
+    const resolvedPluginDir = pluginDir || defaultPluginDirForHome(home, sandbox, 'launch-windows.mjs');
+    const silentVbs = join(resolvedPluginDir, 'scripts', 'launch-windows-silent.vbs');
+    const launchScript = join(resolvedPluginDir, 'scripts', 'launch-windows.mjs');
+    const systemRoot = env?.SystemRoot || env?.SYSTEMROOT || env?.windir || env?.WINDIR ||
+      process.env.SystemRoot || process.env.WINDIR || 'C:\\Windows';
+
+    let targetPath = '';
+    let targetArgs = '';
+    let windowStyle = 1;
+    if (existsSync(silentVbs)) {
+      targetPath = join(systemRoot, 'System32', 'wscript.exe');
+      targetArgs = (resolvedNode && !/\.cmd$/i.test(resolvedNode) && !/[\x00-\x1f\x7f"]/.test(resolvedNode))
+        ? `"${silentVbs}" "${resolvedNode}"`
+        : `"${silentVbs}"`;
+      windowStyle = 1;
+    } else if (resolvedNode && !/\.cmd$/i.test(resolvedNode) && existsSync(launchScript)) {
+      targetPath = resolvedNode;
+      targetArgs = `"${launchScript}"`;
+      windowStyle = 7;
+    } else {
+      return { ok: false, supported: true, enabled: true, reason: 'launcher-script-missing', updated: [], restored: [], managedCount: 0, preservedAppArgs: preservedSet };
+    }
+
+    if (!standardFiles.length) {
+      return { ok: true, supported: true, enabled: true, updated: [], restored: [], managedCount: 0, preservedAppArgs: preservedSet };
+    }
+
+    const psEnv = {
+      ...env,
+      AGY_MANAGED_LIST: JSON.stringify(standardFiles),
+      AGY_MANAGED_TARGET: targetPath,
+      AGY_MANAGED_ARGS: targetArgs,
+      AGY_MANAGED_WORKDIR: dirname(sourceExe),
+      AGY_MANAGED_ICON: `${sourceExe},0`,
+      AGY_MANAGED_DESC: WINDOWS_MANAGED_SHORTCUT_DESCRIPTION
+    };
+    const script = [
+      '[Console]::OutputEncoding = [Text.Encoding]::UTF8',
+      '$paths = $env:AGY_MANAGED_LIST | ConvertFrom-Json',
+      '$ws = New-Object -ComObject WScript.Shell',
+      '$results = @()',
+      'foreach ($p in $paths) {',
+      '  try {',
+      '    if (-not (Test-Path -LiteralPath $p)) { continue }',
+      '    $item = Get-Item -LiteralPath $p -Force',
+      '    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }',
+      '    $s = $ws.CreateShortcut($p)',
+      '    $curTarget = [string]$s.TargetPath',
+      '    $curArgs = [string]$s.Arguments',
+      '    $curWorkDir = [string]$s.WorkingDirectory',
+      '    $curIcon = [string]$s.IconLocation',
+      '    $curDesc = [string]$s.Description',
+      '    $leaf = if ($curTarget) { Split-Path -Leaf $curTarget } else { "" }',
+      '    $isManaged = ($curDesc -match "ag-forge-managed-shortcut")',
+      '    $isAgyExe = ($leaf -match "^antigravity\\.exe$")',
+      '    if (-not $isManaged -and -not $isAgyExe) { continue }',
+      '    $iconToUse = if ($curIcon -and ($curIcon -notmatch "^,\\d*$") -and ($curIcon -notmatch "wscript\\.exe|node\\.exe")) { $curIcon } else { $env:AGY_MANAGED_ICON }',
+      '    $needsSave = (-not $isManaged) -or ($curTarget -ne $env:AGY_MANAGED_TARGET) -or ($curArgs -ne $env:AGY_MANAGED_ARGS) -or ($curDesc -ne $env:AGY_MANAGED_DESC)',
+      '    if ($needsSave) {',
+      '      $s.TargetPath = $env:AGY_MANAGED_TARGET',
+      '      $s.Arguments = $env:AGY_MANAGED_ARGS',
+      '      $s.WorkingDirectory = $env:AGY_MANAGED_WORKDIR',
+      '      $s.IconLocation = $iconToUse',
+      `      $s.WindowStyle = ${windowStyle}`,
+      '      $s.Description = $env:AGY_MANAGED_DESC',
+      '      $s.Save()',
+      '    }',
+      '    $results += [PSCustomObject]@{',
+      '      path = $p',
+      '      wasManaged = $isManaged',
+      '      changed = $needsSave',
+      '      originalTarget = $curTarget',
+      '      originalArgs = $curArgs',
+      '      originalWorkDir = $curWorkDir',
+      '      originalIcon = $curIcon',
+      '      originalDesc = $curDesc',
+      '    }',
+      '  } catch {}',
+      '}',
+      'ConvertTo-Json -Compress -Depth 4 @($results)'
+    ].join('\n');
+
+    const out = runPowerShell(script, psEnv);
+    const updated = [];
+    let managedCount = 0;
+    try {
+      const parsed = JSON.parse(out || '[]');
+      const items = Array.isArray(parsed) ? parsed : (parsed ? [parsed] : []);
+      for (const item of items) {
+        if (!item?.path) continue;
+        managedCount++;
+        if (item.changed) updated.push(item.path);
+        const mapKey = item.path.toLowerCase();
+        if (!item.wasManaged) {
+          existingMap[mapKey] = {
+            path: item.path,
+            originalTarget: item.originalTarget || sourceExe,
+            originalArgs: item.originalArgs || '',
+            originalWorkDir: item.originalWorkDir || dirname(sourceExe),
+            originalIcon: item.originalIcon || `${sourceExe},0`,
+            originalDesc: item.originalDesc || ''
+          };
+          mergePreserved(item.originalArgs || '');
+        } else if (existingMap[mapKey]?.originalArgs) {
+          mergePreserved(existingMap[mapKey].originalArgs);
+        }
+      }
+    } catch {}
+
+    writeJson(stateFile, {
+      ...state,
+      managedShortcuts: existingMap,
+      preservedAppArgs: preservedSet
+    });
+    return {
+      ok: true,
+      supported: true,
+      enabled: true,
+      updated,
+      restored: [],
+      managedCount,
+      preservedAppArgs: preservedSet
+    };
+  }
+
+  // enabled === false: restore all managed shortcuts losslessly back to Antigravity.exe
+  const fallbackExe = resolveWindowsSourceExe({ home, env, execPath, sandbox, winSourceExe });
+  const restoreEntries = [];
+  const seenRestore = new Set();
+  for (const entry of Object.values(existingMap)) {
+    if (!entry?.path || !existsSync(entry.path) || isSymlinkPath(entry.path)) continue;
+    const key = entry.path.toLowerCase();
+    if (seenRestore.has(key)) continue;
+    seenRestore.add(key);
+    restoreEntries.push({
+      path: entry.path,
+      target: entry.originalTarget || fallbackExe,
+      args: injectDebugArg(entry.originalArgs || ''),
+      workDir: entry.originalWorkDir || (fallbackExe ? dirname(fallbackExe) : ''),
+      icon: entry.originalIcon || (fallbackExe ? `${fallbackExe},0` : ''),
+      desc: entry.originalDesc || ''
+    });
+  }
+  for (const file of standardFiles) {
+    const key = file.toLowerCase();
+    if (seenRestore.has(key) || !isWindowsManagedShortcutBytes(file)) continue;
+    if (!fallbackExe) continue;
+    seenRestore.add(key);
+    restoreEntries.push({
+      path: file,
+      target: fallbackExe,
+      args: injectDebugArg(preservedSet.join(' ')),
+      workDir: dirname(fallbackExe),
+      icon: `${fallbackExe},0`,
+      desc: ''
+    });
+  }
+
+  const restored = [];
+  if (restoreEntries.length) {
+    const psEnv = { ...env, AGY_RESTORE_ITEMS: JSON.stringify(restoreEntries) };
+    const script = [
+      '[Console]::OutputEncoding = [Text.Encoding]::UTF8',
+      '$items = $env:AGY_RESTORE_ITEMS | ConvertFrom-Json',
+      '$ws = New-Object -ComObject WScript.Shell',
+      '$done = @()',
+      'foreach ($it in $items) {',
+      '  try {',
+      '    if (-not $it.path -or -not (Test-Path -LiteralPath $it.path)) { continue }',
+      '    if (-not $it.target) { continue }',
+      '    $item = Get-Item -LiteralPath $it.path -Force',
+      '    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }',
+      '    $s = $ws.CreateShortcut($it.path)',
+      '    if (([string]$s.Description) -notmatch "ag-forge-managed-shortcut") { continue }',
+      '    $s.TargetPath = [string]$it.target',
+      '    $s.Arguments = [string]$it.args',
+      '    if ($it.workDir) { $s.WorkingDirectory = [string]$it.workDir }',
+      '    if ($it.icon) { $s.IconLocation = [string]$it.icon }',
+      '    $s.WindowStyle = 1',
+      '    $s.Description = [string]$it.desc',
+      '    $s.Save()',
+      '    $done += $it.path',
+      '  } catch {}',
+      '}',
+      'ConvertTo-Json -Compress @($done)'
+    ].join('\n');
+    const out = runPowerShell(script, psEnv);
+    try {
+      const parsed = JSON.parse(out || '[]');
+      for (const p of (Array.isArray(parsed) ? parsed : [parsed])) {
+        if (typeof p === 'string' && p) restored.push(p);
+      }
+    } catch {}
+  }
+
+  if (existsSync(stateFile) || restored.length || Object.keys(existingMap).length) {
+    writeJson(stateFile, {
+      ...state,
+      managedShortcuts: {},
+      preservedAppArgs: preservedSet
+    });
+  }
+  return {
+    ok: true,
+    supported: true,
+    enabled: false,
+    updated: [],
+    restored,
+    managedCount: 0,
+    preservedAppArgs: preservedSet
+  };
+}
+
 export function configureLaunchers({
   home = homedir(),
   dataDir,
+  pluginDir,
   platform = process.platform,
   env = process.env,
   execPath = process.execPath,
@@ -1285,10 +1623,28 @@ export function configureLaunchers({
   let stateChanged = false;
 
   if (platform === 'win32') {
+    const savedSettings = dataDir ? readJson(join(dataDir, 'settings.json'), null) : null;
+    if (savedSettings?.proxyEnabled && savedSettings?.proxyUrl && savedSettings?.proxyManageShortcuts !== false) {
+      const managedRes = syncManagedWindowsShortcuts({
+        enabled: true,
+        platform,
+        home,
+        env,
+        dataDir,
+        pluginDir,
+        execPath,
+        sandbox,
+        runPowerShell
+      });
+      if (Array.isArray(managedRes?.updated) && managedRes.updated.length) {
+        updated.push(...managedRes.updated);
+      }
+      return { updated, managed: managedRes };
+    }
     const candidates = windowsShortcutCandidates({ home, env, sandbox, runPowerShell });
     const needsPatch = [];
     for (const file of candidates) {
-      if (isWindowsDirectLauncherBytes(file)) continue;
+      if (isWindowsDirectLauncherBytes(file) || isWindowsManagedShortcutBytes(file)) continue;
       const info = inspectWindowsShortcutBytes(file);
       if (info.isAntigravity && !info.hasDebugFlag) {
         needsPatch.push(file);
@@ -1461,6 +1817,18 @@ export function restoreLaunchers({
   const restored = [];
 
   if (platform === 'win32') {
+    try {
+      const restoredManaged = syncManagedWindowsShortcuts({
+        enabled: false,
+        platform,
+        home,
+        env,
+        dataDir,
+        sandbox,
+        runPowerShell
+      });
+      if (Array.isArray(restoredManaged?.restored)) restored.push(...restoredManaged.restored);
+    } catch {}
     const candidates = [...new Set([...(state.shortcuts || []), ...windowsShortcutCandidates({ home, env, sandbox, runPowerShell })])];
     const needsRestore = candidates.filter(file => {
       if (!existsSync(file)) return false;
@@ -1909,12 +2277,15 @@ export function scheduleRelaunchWithDebugPort({
     const wslDistroArg = rawDistro && SAFE_WSL_DISTRO_RE.test(rawDistro)
       ? `--wsl-distro=${rawDistro}`
       : '';
+    const savedLauncherState = dataDir ? readJson(join(dataDir, 'launcher-state.json'), {}) : {};
+    const preservedArgs = extractSafePreservedAppArgs(savedLauncherState?.preservedAppArgs || []);
     const startArgsArray = [
       DEBUG_FLAG,
       ...(wslDistroArg ? [wslDistroArg] : []),
       ...(launchProxy.enabled
         ? [`--proxy-server=${launchProxy.chromiumServer}`, `--proxy-bypass-list=${launchProxy.chromiumBypass}`]
-        : [])
+        : []),
+      ...preservedArgs
     ];
     const proxyEnv = launchProxy.enabled
       ? {
@@ -1926,6 +2297,7 @@ export function scheduleRelaunchWithDebugPort({
           all_proxy: launchProxy.url,
           NO_PROXY: launchProxy.bypass,
           no_proxy: launchProxy.bypass,
+          NODE_USE_ENV_PROXY: '1',
           AGY_POWERTOOLS_PROXY_SPEC: launchProxy.specKey,
           ...(launchProxy.forceHttp1 ? { GODEBUG: 'http2client=0' } : {})
         }

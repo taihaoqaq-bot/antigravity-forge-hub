@@ -23,7 +23,12 @@ const ALLOWED_ARG_PATTERNS = [
   /^--remote-debugging-port=0$/,
   /^--wsl-distro=[A-Za-z0-9](?:[A-Za-z0-9._ -]{0,62}[A-Za-z0-9._-])?$/,
   /^--proxy-server=(?:https?|socks5):\/\/[^\x00-\x1f\x7f\s'"`\\;$|&<>]{1,256}$/,
-  /^--proxy-bypass-list=[^\x00-\x1f\x7f'"`\\$|&<>]{1,512}$/
+  /^--proxy-bypass-list=[^\x00-\x1f\x7f'"`\\$|&<>]{1,512}$/,
+  /^--disable-gpu$/,
+  /^--disable-gpu-compositing$/,
+  /^--disable-software-rasterizer$/,
+  /^--enable-gpu$/,
+  /^--lang=[A-Za-z0-9_-]{2,16}$/
 ];
 const ALLOWED_PROXY_ENV_KEYS = new Set([
   'HTTP_PROXY',
@@ -35,6 +40,7 @@ const ALLOWED_PROXY_ENV_KEYS = new Set([
   'NO_PROXY',
   'no_proxy',
   'AGY_POWERTOOLS_PROXY_SPEC',
+  'NODE_USE_ENV_PROXY',
   'GODEBUG'
 ]);
 const PROXY_URL_VALUE_RE = /^(?:https?|socks5h?):\/\/[^\x00-\x1f\x7f\s'"`\\;$|&<>]{1,256}$/;
@@ -209,7 +215,7 @@ export function validateRelaunchJob(
   if (!exists(job.target)) {
     return { valid: false, reason: 'target-not-found' };
   }
-  if (!Array.isArray(job.args) || job.args.length > 10) {
+  if (!Array.isArray(job.args) || job.args.length > 16) {
     return { valid: false, reason: 'invalid-args' };
   }
   for (const arg of job.args) {
@@ -230,6 +236,8 @@ export function validateRelaunchJob(
       }
       if (key === 'GODEBUG') {
         if (value !== 'http2client=0') return { valid: false, reason: 'disallowed-godebug' };
+      } else if (key === 'NODE_USE_ENV_PROXY') {
+        if (value !== '1') return { valid: false, reason: 'disallowed-node-env-proxy' };
       } else if (key === 'NO_PROXY' || key === 'no_proxy') {
         if (!NO_PROXY_VALUE_RE.test(value)) return { valid: false, reason: 'invalid-no-proxy' };
       } else if (key === 'AGY_POWERTOOLS_PROXY_SPEC') {
@@ -486,7 +494,7 @@ export function buildCleanTargetEnv(baseEnv, job) {
     if (hasPluginProxySpec) {
       for (const key of Object.keys(env)) {
         const upper = key.toUpperCase();
-        if (CLEAR_PROXY_ENV_UPPER.has(upper) || (upper === 'GODEBUG' && env[key] === 'http2client=0')) {
+        if (CLEAR_PROXY_ENV_UPPER.has(upper) || (upper === 'GODEBUG' && env[key] === 'http2client=0') || (upper === 'NODE_USE_ENV_PROXY' && env[key] === '1')) {
           delete env[key];
         }
       }

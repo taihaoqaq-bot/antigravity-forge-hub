@@ -126,7 +126,7 @@ if (isDirectRun) {
           waitTimer.unref?.();
           return;
         }
-        try { configureLaunchers({ home: paths.home, dataDir: layout.pluginDataDir }); } catch {}
+        try { configureLaunchers({ home: paths.home, dataDir: layout.pluginDataDir, pluginDir: PLUGIN_ROOT }); } catch {}
       };
       const t = setTimeout(run, 0);
       t.unref?.();
@@ -137,8 +137,11 @@ if (isDirectRun) {
       const bootProxy = inspectProxyRuntime(bootSettings, process.env);
       if (bootProxy.reason === 'active') {
         try { recordProxyReady({ dataDir: layout.pluginDataDir }); } catch {}
+        scheduleHealLaunchers();
       } else if (bootSettings.enabled !== false && needsBootProxyRelaunch(bootProxy)) {
         void attemptBootProxy(0);
+      } else if (bootSettings.enabled !== false) {
+        scheduleHealLaunchers();
       }
     }
 
