@@ -11,6 +11,8 @@
 | `>=2` 个文本 / 正则 / glob / fuzzy / 只读 git 查询 | `batch_search` | 同轮所有查询打进单次调用（1–20 条，`maxChars <= 8800`） |
 | 同一文件 `>=2` 处修改、`>=2` 个文件批量修改，或「改完立刻校验」 | `apply_edits` | 唯一代码块省略 `startLine`/`endLine`；`>=3` 文件开启 `bestEffort: true` |
 | `>=2` 条非交互校验命令，或单条输出 `>10 KB` 的构建/测试日志 | `run_checks` | 默认 `outputMode: "compact"`，并发 1–8；单条极短命令留给 `run_command` |
+| 超大构建日志或工具溢出文件（`spill`）按关键词二次抽片段 | `ag-run.cmd search-log` | 零外部依赖本地 BM25 检索，只抽相关行窗口不撑爆上下文 |
+| 零 Python 一键自检插件运行时、缓存、代理与图谱工具链 | `ag-run.cmd doctor` | 纯 Node 结构化体检（支持 `--json`） |
 | 跨文件符号定义、调用链、爆炸半径与动态派发 | `codegraph_explore` | 语义级代码图谱检索，与 `batch_search` 互补 |
 
 ## 2. 使用纪律与安全红线
@@ -26,6 +28,8 @@
    - 批量搜索：`--cli search --path src --text "foo" --git "status --short"`
    - 大纲提取：`--cli outline a.ts b.ts`
    - 批量编辑：`--cli edit --best-effort --from-file <edits.json>`
+   - 大日志 BM25 检索：`scripts\ag-run.cmd search-log <logFile> "<query>" [--json]`
+   - 纯 Node 综合诊断：`scripts\ag-run.cmd doctor [--json]`
 
 ## 3. 5 个内置工具核心 Schema 速查（`ServerName: "ag-forge_fast"`）
 

@@ -1,5 +1,5 @@
 (() => {
-  const version = '2.2.1';
+  const version = '2.3.0';
   const bundleHash = typeof globalThis.__agyBundleHash === 'string' ? globalThis.__agyBundleHash : '';
   if (globalThis.__agyPowertools?.version === version && (!bundleHash || globalThis.__agyPowertools?.bundleHash === bundleHash)) return;
   globalThis.__agyPowertools?.dispose();
@@ -24,7 +24,7 @@
     const roots = new Map(), pending = new Map(), changedLabels = new Map(), haloKeys = new WeakMap(), subagentExpandKeys = new WeakMap(), proxiedSubagentNodes = new Set(), subagentTipTargets = new Set(), modelFlexAnchors = new WeakMap(), responseDoneCache = new WeakMap();
     let sequence = 0, state = null, lastId = '', busy = false, disposed = false, lastDocStyleKey = '';
     let notify = null;
-    const defaults = { enabled: true, customCssEnabled: false, sshCommandPaste: true, pasteCollapse: false, pasteCollapseThreshold: 2000, sidebarFolderDrop: true, sidebarFolderDropPin: false, customFont: '', customFontWeight: 0, compact: true, userBubbleTint: false, userBubblePreset: 'accent', userBubbleColor: '#2F75C3', userBubbleStrength: 20, contextRing: true, speedStats: true, composerIndicatorTone: 'semantic', composerIndicatorCompact: false, composerQuota: false, composerQuotaWindow: 'auto', timing: true, toolDetails: true, turnMeta: false, responseBranch: true, bundledRules: true, messageEdit: true, fileContextMenu: true, sessionSearch: true, autoAllow: false, autoAllowScope: 'once', autoAllowTurboOnly: true, progress: true, progressOrb: true, overviewQuota: false, overviewCodexQuota: false, titlebarQuickPanel: false, composerQuotaHalo: false, composerQuotaHaloWindow: 'auto', composerQuotaHaloTone: 'semantic', composerWorkingBeam: false, composerWorkingBeamPalette: 'gemini', composerWorkingBeamSpeed: 100, composerStatusAura: false, composerEffortBar: false, sidebarRunningBeam: false, sidebarRunningBeamPalette: 'sync', sidebarRunningBeamStyle: 'sweep', sidebarRunningBeamSpeed: 100, sidebarHideNativeSpinner: true, sidebarRunningGroup: false, sidebarRunningGroupKeepUnread: false, sidebarRunningGroupKeepRead: false, subagentTelemetry: true, keepTurnOutline:true, keepOverviewOpen:true, pinOverview:false, taskbarBadge:true, macAutoRelaunch:true, autoCheckUpdates:false, autoInstallUpdates:false, updateChannel:'stable', multiAccount:false, accountSwitcher:true, accountViewMode:'list', accountQuotaWindow:'5h', autoSwitchAccount:false, autoSwitchQuotaGroup:'any', proxyEnabled:false, proxyUrl:'', proxyBypass:'localhost,127.0.0.1,::1,127.0.0.0/8,10.0.0.0/8,192.168.0.0/16,172.16.0.0/12', proxyForceHttp1:false, proxyManageShortcuts:true, syncEnabled:false, syncDir:'', syncDeviceName:'', syncSshHosts:'', syncPrivacyMode:false, syncSharedQuotaPool:false, stageUpdates:true, efficientIO:false, language: 'zh-CN', overviewRange: 'weeklyQuota', pricingMode: 'standard', tokenUnit: 'compact', currency: 'USD', contextLimit: 0, sidebarProjectLimit: 0, betaThinkingTranslate: false, betaActivityTranslate: false, betaSidebarTitleTranslate: false, betaThinkingEngine: 'free', betaThinkingDisplay: 'replace', betaThinkingTrigger: 'auto', betaComposerPredict: false, betaAiModel: '', betaAiTranslateModel: '', betaAiPredictModel: '', externalSubagents: false, externalWorkerTarget: '', externalCodexEffort: '', externalCodexServiceTier: '', externalPermission: 'read-only', forgeSessionProbeEnabled: true, forgeCompactThreshold: 65, forgeWorkflowMode: 'balanced', ...(globalThis.__agyDefaultSettings && typeof globalThis.__agyDefaultSettings === 'object' ? globalThis.__agyDefaultSettings : {}) };
+    const defaults = { enabled: true, customCssEnabled: false, uiThemePreset: 'none', sshCommandPaste: true, pasteCollapse: false, pasteCollapseThreshold: 2000, sidebarFolderDrop: true, sidebarFolderDropPin: false, customFont: '', customFontWeight: 0, compact: true, userBubbleTint: false, userBubblePreset: 'accent', userBubbleColor: '#2F75C3', userBubbleStrength: 20, contextRing: true, speedStats: true, composerIndicatorTone: 'semantic', composerIndicatorCompact: false, composerQuota: false, composerQuotaWindow: 'auto', timing: true, toolDetails: true, turnMeta: false, responseBranch: true, bundledRules: true, messageEdit: true, fileContextMenu: true, sessionSearch: true, autoAllow: false, autoAllowScope: 'once', autoAllowTurboOnly: true, progress: true, progressOrb: true, overviewQuota: false, overviewCodexQuota: false, titlebarQuickPanel: false, composerQuotaHalo: false, composerQuotaHaloWindow: 'auto', composerQuotaHaloTone: 'semantic', composerWorkingBeam: false, composerWorkingBeamPalette: 'gemini', composerWorkingBeamSpeed: 100, composerStatusAura: false, composerEffortBar: false, sidebarRunningBeam: false, sidebarRunningBeamPalette: 'sync', sidebarRunningBeamStyle: 'sweep', sidebarRunningBeamSpeed: 100, sidebarHideNativeSpinner: true, sidebarRunningGroup: false, sidebarRunningGroupKeepUnread: false, sidebarRunningGroupKeepRead: false, subagentTelemetry: true, keepTurnOutline:true, keepOverviewOpen:true, pinOverview:false, taskbarBadge:true, macAutoRelaunch:true, autoCheckUpdates:false, autoInstallUpdates:false, updateChannel:'stable', multiAccount:false, accountSwitcher:true, accountViewMode:'list', accountQuotaWindow:'5h', autoSwitchAccount:false, autoSwitchQuotaGroup:'any', proxyEnabled:false, proxyUrl:'', proxyBypass:'localhost,127.0.0.1,::1,127.0.0.0/8,10.0.0.0/8,192.168.0.0/16,172.16.0.0/12', proxyForceHttp1:false, proxyManageShortcuts:true, syncEnabled:false, syncDir:'', syncDeviceName:'', syncSshHosts:'', syncPrivacyMode:false, syncSharedQuotaPool:false, stageUpdates:true, efficientIO:false, language: 'zh-CN', overviewRange: 'weeklyQuota', pricingMode: 'standard', tokenUnit: 'compact', currency: 'USD', contextLimit: 0, sidebarProjectLimit: 0, betaThinkingTranslate: false, betaActivityTranslate: false, betaSidebarTitleTranslate: false, betaThinkingEngine: 'free', betaThinkingDisplay: 'replace', betaThinkingTrigger: 'auto', betaComposerPredict: false, betaAiModel: '', betaAiTranslateModel: '', betaAiPredictModel: '', externalSubagents: false, externalWorkerTarget: '', externalCodexEffort: '', externalCodexServiceTier: '', externalPermission: 'read-only', forgeSessionProbeEnabled: true, forgeCompactThreshold: 65, forgeWorkflowMode: 'balanced', ...(globalThis.__agyDefaultSettings && typeof globalThis.__agyDefaultSettings === 'object' ? globalThis.__agyDefaultSettings : {}) };
     const FALLBACK_CURRENCY_META = {
       USD: { code: 'USD', symbol: '$', decimals: 2, fallback: 1, min: 1, max: 1, label: 'USD ($)' },
       CNY: { code: 'CNY', symbol: '¥', decimals: 2, fallback: 6.7, min: 3, max: 15, label: 'CNY (¥)' },
@@ -915,6 +915,36 @@
       }
     };
     syncViewportBounds();
+    const THEME_PRESET_STYLE_ID = 'agy-forge-theme-preset';
+    let themePresetStyle = null;
+    const syncThemePreset = () => {
+      const existing = themePresetStyle || (typeof document.getElementById === 'function' ? document.getElementById(THEME_PRESET_STYLE_ID) : null);
+      const presetId = typeof options.uiThemePreset === 'string' ? options.uiThemePreset : 'none';
+      const cssMap = globalThis.__agyThemePresets?.css;
+      const presetCss = (!disposed && options.enabled && presetId && presetId !== 'none' && cssMap && typeof cssMap[presetId] === 'string') ? cssMap[presetId] : '';
+      if (!presetCss) {
+        existing?.remove?.();
+        themePresetStyle = null;
+        document.documentElement?.removeAttribute?.('data-agy-theme-preset');
+        return;
+      }
+      let style = existing;
+      if (!style) {
+        style = document.createElement('style');
+        style.id = THEME_PRESET_STYLE_ID;
+        if (style.dataset) style.dataset.agyThemePreset = presetId;
+      } else if (style.dataset) {
+        style.dataset.agyThemePreset = presetId;
+      }
+      themePresetStyle = style;
+      if (style.textContent !== presetCss) style.textContent = presetCss;
+      document.documentElement?.setAttribute?.('data-agy-theme-preset', presetId);
+      if (document.head && style.parentNode !== document.head) {
+        const customEl = typeof document.getElementById === 'function' ? document.getElementById(CUSTOM_CSS_STYLE_ID) : null;
+        if (customEl && customEl.parentNode === document.head) document.head.insertBefore(style, customEl);
+        else document.head.append(style);
+      }
+    };
     const CUSTOM_CSS_STYLE_ID = 'agy-powertools-custom-css';
     let customCssStyle = null;
     let liveCustomCss = typeof globalThis.__agyCustomCss === 'string' ? globalThis.__agyCustomCss : '';
@@ -1310,7 +1340,7 @@
       for (const el of document.querySelectorAll('[data-agy-effort-stage]')) el.removeAttribute?.('data-agy-effort-stage');
       for (const el of document.querySelectorAll('[data-agy-effort-level]')) el.removeAttribute?.('data-agy-effort-level');
     };
-    const applyOptions=()=>{syncCustomCss();if(!options.enabled){restorePromotedNativeTitles();}else{prunePromotedNativeTitles();}if(!options.enabled||!options.composerEffortBar)clearEffortDecorations();if(!options.enabled||!options.messageEdit){if(adapter.pendingEdit)adapter.cancelEdit?.();adapter.clearSuspendedEdits?.();}if(!options.enabled||!options.fileContextMenu)closeFileContextMenu();if(!options.enabled||!options.sidebarRunningGroup){closeConversationContextMenu();closeConversationRenameDialog();closeConversationDeleteDialog();}adapter.setEnabled?.(options.enabled);adapter.setStageUpdates?.(options.stageUpdates);adapter.setEfficientIO?.(options.efficientIO);adapter.setContextLimit?.(options.contextLimit);adapter.setSidebarProjectLimit?.(options.sidebarProjectLimit);autoAllowController?.sync?.();};
+    const applyOptions=()=>{syncThemePreset();syncCustomCss();if(!options.enabled){restorePromotedNativeTitles();}else{prunePromotedNativeTitles();}if(!options.enabled||!options.composerEffortBar)clearEffortDecorations();if(!options.enabled||!options.messageEdit){if(adapter.pendingEdit)adapter.cancelEdit?.();adapter.clearSuspendedEdits?.();}if(!options.enabled||!options.fileContextMenu)closeFileContextMenu();if(!options.enabled||!options.sidebarRunningGroup){closeConversationContextMenu();closeConversationRenameDialog();closeConversationDeleteDialog();}adapter.setEnabled?.(options.enabled);adapter.setStageUpdates?.(options.stageUpdates);adapter.setEfficientIO?.(options.efficientIO);adapter.setContextLimit?.(options.contextLimit);adapter.setSidebarProjectLimit?.(options.sidebarProjectLimit);autoAllowController?.sync?.();};
     const changeSettings = async patch => {
       try {
         if (patch && Object.hasOwn(patch, 'customFont')) {
@@ -5429,6 +5459,7 @@
           : t('会话统计');
       const [hoveredReqIdx, setHoveredReqIdx] = typeof R.useState === 'function' ? R.useState(null) : [null, () => {}];
       const [modelsExpanded, setModelsExpanded] = typeof R.useState === 'function' ? R.useState(false) : [false, () => {}];
+      const [cacheNowMs, setCacheNowMs] = typeof R.useState === 'function' ? R.useState(() => Date.now()) : [Date.now(), () => {}];
       const fallbackSparkIdRef = typeof R.useRef === 'function' ? R.useRef(null) : null;
       if (fallbackSparkIdRef && !fallbackSparkIdRef.current) fallbackSparkIdRef.current = `s${++sparklineIdSeq}`;
       const rawSparkUid = typeof R.useId === 'function' ? R.useId() : (fallbackSparkIdRef?.current || `s${++sparklineIdSeq}`);
@@ -5436,6 +5467,76 @@
       const liveData = (data?.conversationId ? stateForConversation(data.conversationId) : null) || data;
       const stats = liveData?.telemetry || {};
       const rawReqs = Array.isArray(liveData?.requests) ? liveData.requests : [];
+      const lastActivityMs = (() => {
+        let latest = 0;
+        for (let i = rawReqs.length - 1; i >= 0; i--) {
+          const r = rawReqs[i];
+          const ts = Number(r?.timestampMs ?? r?.completedAtMs ?? (r?.timestamp ? Date.parse(r.timestamp) : 0));
+          if (Number.isFinite(ts) && ts > latest) latest = ts;
+        }
+        if (latest <= 0) {
+          const fallbackTs = Number(liveData?.updatedAtMs ?? stats?.lastActivityMs ?? 0);
+          if (Number.isFinite(fallbackTs) && fallbackTs > 0) latest = fallbackTs;
+        }
+        return latest;
+      })();
+      if (typeof R.useEffect === 'function') {
+        R.useEffect(() => {
+          if (!showTokenPart || !lastActivityMs) return;
+          const ttlMs = globalThis.__agyCacheTtl?.DEFAULT_CACHE_TTL_MS || 300000;
+          if (Date.now() - lastActivityMs >= ttlMs) return;
+          const id = setInterval(() => {
+            if (typeof document !== 'undefined' && document?.visibilityState === 'hidden') return;
+            const now = Date.now();
+            setCacheNowMs(now);
+            if (now - lastActivityMs >= ttlMs) clearInterval(id);
+          }, 1000);
+          return () => clearInterval(id);
+        }, [showTokenPart, lastActivityMs]);
+      }
+      const cacheTtlState = (() => {
+        const hasCached = Boolean(lastActivityMs > 0 && ((Number(stats.cacheReadTokens) || 0) > 0 || (Number(stats.inputTokens) || 0) > 0));
+        if (globalThis.__agyCacheTtl?.computeCacheTtlState) {
+          return globalThis.__agyCacheTtl.computeCacheTtlState({
+            lastActivityMs,
+            nowMs: cacheNowMs,
+            hasCachedContext: hasCached
+          });
+        }
+        if (!hasCached) return { status: 'unknown', remainingMs: 0, ratio: 0, countdown: '--:--' };
+        const rem = Math.max(0, 300000 - Math.max(0, cacheNowMs - lastActivityMs));
+        const sec = Math.ceil(rem / 1000);
+        const mmss = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+        return { status: rem <= 0 ? 'cold' : (rem <= 90000 ? 'cooling' : 'warm'), remainingMs: rem, ratio: rem / 300000, countdown: mmss };
+      })();
+      const quotaShareInfo = (() => {
+        const cost = Number(liveData?.costUsd);
+        if (!showTokenPart || !Number.isFinite(cost) || cost <= 0) return null;
+        let weeklyBudget = 120;
+        let checkpoints = [];
+        try {
+          const snap = typeof currentQuota === 'function' ? currentQuota() : null;
+          const estList = snap?.estimates && typeof snap.estimates === 'object' ? Object.values(snap.estimates) : [];
+          for (const est of estList) {
+            if (est && Array.isArray(est.checkpoints) && est.checkpoints.length >= 2) {
+              checkpoints = est.checkpoints;
+              break;
+            }
+            if (est && Number.isFinite(Number(est.weeklyBudgetUsd)) && Number(est.weeklyBudgetUsd) >= 5) {
+              weeklyBudget = Number(est.weeklyBudgetUsd);
+            }
+          }
+        } catch {}
+        if (globalThis.__agyCacheTtl?.estimateSessionQuotaShare) {
+          return globalThis.__agyCacheTtl.estimateSessionQuotaShare({
+            sessionCostUsd: cost,
+            quotaCheckpoints: checkpoints,
+            fallbackWeeklyBudgetUsd: weeklyBudget
+          });
+        }
+        const pct = Math.min(100, Math.max(0, (cost / weeklyBudget) * 100));
+        return { pct: Number(pct.toFixed(pct >= 10 ? 1 : 2)), calibrated: false, budgetUsd: weeklyBudget };
+      })();
       const isAuxSparkReq = r => r?.kind === 'compaction' || r?.role === 'compaction' || r?.kind === 'checkpoint' || r?.role === 'checkpoint';
       const requestRetryCount = r => {
         const n = Number(r?.retries);
@@ -5768,6 +5869,36 @@
         },
           h('span', { className: 'text-muted-foreground' }, t('缓存命中')),
           h('span', { className: 'text-foreground whitespace-nowrap' }, stats.cacheHitPercent == null ? tokens(null) : `${stats.cacheHitPercent}%`)),
+        showTokenPart && cacheTtlState.status !== 'unknown' && h('div', {
+          key: 'cache-ttl',
+          className: 'flex items-center justify-between gap-3 px-2 py-1 text-compact tabular-nums',
+          'data-testid': 'agy-stats-cache-ttl-row',
+          'data-cache-ttl-status': cacheTtlState.status,
+          'data-pt-tip': uiText('Prompt Cache 典型保鲜期为 5 分钟。窗口内续聊可大幅复用缓存并降低首字延迟。', 'Prompt Cache stays warm for ~5 minutes. Continuing within this window reuses cached context and lowers TTFT.')
+        },
+          h('span', { className: 'text-muted-foreground' }, uiText('缓存保鲜窗口', 'Cache TTL window')),
+          h('span', {
+            className: 'whitespace-nowrap',
+            style: {
+              color: cacheTtlState.status === 'warm'
+                ? 'var(--success, #16a34a)'
+                : cacheTtlState.status === 'cooling'
+                  ? 'var(--warning, #d97706)'
+                  : 'var(--muted-foreground)'
+            }
+          }, cacheTtlState.status === 'cold'
+            ? uiText('已冷却 (>5m)', 'Cold (>5m)')
+            : `${cacheTtlState.status === 'cooling' ? uiText('即将冷却', 'Cooling') : uiText('温热', 'Warm')} ${cacheTtlState.countdown}`)),
+        showTokenPart && quotaShareInfo && quotaShareInfo.pct > 0 && h('div', {
+          key: 'quota-share',
+          className: 'flex items-center justify-between gap-3 px-2 py-1 text-compact tabular-nums',
+          'data-testid': 'agy-stats-quota-share-row',
+          'data-pt-tip': quotaShareInfo.calibrated
+            ? uiText(`基于已观测配额样本校准估算（等效周基准约 $${quotaShareInfo.budgetUsd}）`, `Calibrated from observed quota samples (~$${quotaShareInfo.budgetUsd}/wk)`)
+            : uiText(`按 API 参考费用相对标准周预算（$${quotaShareInfo.budgetUsd}）粗略估算`, `Rough estimate vs. $${quotaShareInfo.budgetUsd} weekly reference budget`)
+        },
+          h('span', { className: 'text-muted-foreground' }, uiText('本对话周额度占比', 'Est. weekly share')),
+          h('span', { className: 'text-foreground whitespace-nowrap' }, `${quotaShareInfo.calibrated ? '' : '~'}${quotaShareInfo.pct}%`)),
         showTokenPart && h(k0,{trigger:uiText('更多统计','More statistics'),defaultExpanded:mode === 'tokens'},
           row('输入',tokens(stats.inputTokens),'input'),row('缓存读取',tokens(stats.cacheReadTokens),'cache-tokens'),row('输出',tokens(stats.outputTokens),'output'),
           h('div', {
@@ -9926,7 +10057,7 @@
         resolveOverviewHost(null);
         for (const entry of roots.values()) { entry.root.unmount(); entry.mount.remove(); } roots.clear();
         clearEffortDecorations();
-        disposeBetaAi(); delete globalThis.__agyBetaAi; sidebarMonitor?.dispose?.(); clearSubagentRowDecorations(); restoreLabels(); localizer?.dispose(); panels?.dispose(); adapter.dispose?.(); densityStyle.remove(); globalThis.__agyLinuxViewportState?.restore?.(); delete globalThis.__agyLinuxViewportState; clearViewportProps(document.documentElement); persistentAccentEl?.remove?.(); persistentAccentEl = null; customCssStyle?.remove?.(); customCssStyle = null; if (typeof document.getElementById === 'function') document.getElementById(CUSTOM_CSS_STYLE_ID)?.remove?.(); globalThis.__agyCustomCssAppliedActive = false; document.documentElement.removeAttribute('data-agy-sb-style'); document.documentElement.style?.removeProperty?.('--agy-sb-beam-speed'); document.documentElement.removeAttribute('data-agy-custom-weight'); document.documentElement.style?.removeProperty?.('--agy-custom-weight'); document.documentElement.removeAttribute('data-agy-custom-font'); document.documentElement.style?.removeProperty?.('--agy-custom-font'); document.documentElement.removeAttribute('data-agy-compact'); document.documentElement.removeAttribute('data-agy-keep-outline'); document.documentElement.removeAttribute('data-agy-pin-overview'); document.documentElement.removeAttribute('data-agy-account-switcher'); document.documentElement.removeAttribute('data-agy-user-bubble'); document.documentElement.removeAttribute('data-agy-bubble-fg'); document.documentElement.style?.removeProperty?.('--agy-bubble-tint'); document.documentElement.style?.removeProperty?.('--agy-bubble-bg'); document.documentElement.style?.removeProperty?.('--agy-bubble-border'); document.documentElement.style?.removeProperty?.('--agy-bubble-fg'); listeners.clear();
+        disposeBetaAi(); delete globalThis.__agyBetaAi; sidebarMonitor?.dispose?.(); clearSubagentRowDecorations(); restoreLabels(); localizer?.dispose(); panels?.dispose(); adapter.dispose?.(); densityStyle.remove(); globalThis.__agyLinuxViewportState?.restore?.(); delete globalThis.__agyLinuxViewportState; clearViewportProps(document.documentElement); persistentAccentEl?.remove?.(); persistentAccentEl = null; customCssStyle?.remove?.(); customCssStyle = null; if (typeof document.getElementById === 'function') document.getElementById(CUSTOM_CSS_STYLE_ID)?.remove?.(); themePresetStyle?.remove?.(); themePresetStyle = null; if (typeof document.getElementById === 'function') document.getElementById(THEME_PRESET_STYLE_ID)?.remove?.(); document.documentElement?.removeAttribute?.('data-agy-theme-preset'); globalThis.__agyCustomCssAppliedActive = false; document.documentElement.removeAttribute('data-agy-sb-style'); document.documentElement.style?.removeProperty?.('--agy-sb-beam-speed'); document.documentElement.removeAttribute('data-agy-custom-weight'); document.documentElement.style?.removeProperty?.('--agy-custom-weight'); document.documentElement.removeAttribute('data-agy-custom-font'); document.documentElement.style?.removeProperty?.('--agy-custom-font'); document.documentElement.removeAttribute('data-agy-compact'); document.documentElement.removeAttribute('data-agy-keep-outline'); document.documentElement.removeAttribute('data-agy-pin-overview'); document.documentElement.removeAttribute('data-agy-account-switcher'); document.documentElement.removeAttribute('data-agy-user-bubble'); document.documentElement.removeAttribute('data-agy-bubble-fg'); document.documentElement.style?.removeProperty?.('--agy-bubble-tint'); document.documentElement.style?.removeProperty?.('--agy-bubble-bg'); document.documentElement.style?.removeProperty?.('--agy-bubble-border'); document.documentElement.style?.removeProperty?.('--agy-bubble-fg'); listeners.clear();
         for (const entry of pending.values()) { clearTimeout(entry.timer); entry.reject(new Error('已断开')); } pending.clear();
         delete globalThis.__agyPowertools; delete globalThis.__agyPowertoolsReceive; delete globalThis.__agyPowertoolsSetCodexQuota; delete globalThis.__agyPowertoolsSetFxRate; delete globalThis.__agyApplyCustomCss;
       }

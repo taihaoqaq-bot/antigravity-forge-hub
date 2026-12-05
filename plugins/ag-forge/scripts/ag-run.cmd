@@ -28,6 +28,8 @@ if /i "%MODE%"=="sidecar" goto :mode_sidecar
 if /i "%MODE%"=="fast-mcp" goto :mode_fast_mcp
 if /i "%MODE%"=="hook-session" goto :mode_hook_session
 if /i "%MODE%"=="hook-guard" goto :mode_hook_guard
+if /i "%MODE%"=="doctor" goto :mode_doctor
+if /i "%MODE%"=="search-log" goto :mode_search_log
 echo [ag-forge] Unknown ag-run mode: %MODE% 1>&2
 exit /b 1
 
@@ -50,6 +52,14 @@ goto :resolve_runner
 :mode_hook_guard
 set "ENTRY=%AG_PLUGIN_DIR%\lib\host-guard.mjs"
 set "FALLBACK_MODE=allow"
+goto :resolve_runner
+
+:mode_doctor
+set "ENTRY=%AG_PLUGIN_DIR%\lib\forge-doctor.mjs"
+goto :resolve_runner
+
+:mode_search_log
+set "ENTRY=%AG_PLUGIN_DIR%\lib\spill-index.mjs"
 goto :resolve_runner
 
 :resolve_runner

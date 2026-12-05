@@ -2,6 +2,15 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
+## [v2.3.0] - 2026-12-05
+
+### Added（原创自研高价值增强与阅读体验升级）
+- **Prompt Cache 5 分钟保鲜倒计时与任务级周额度占比估算（`lib/cache-ttl.mjs`）**：在「对话 Token 用量」弹层新增实时 5 分钟缓存保鲜窗口倒计时（温热 / 即将冷却 / 已冷却三态语义色，非活跃页与冷却后自动停止计时零空转）以及基于观测配额样本校准或基准预算的「本对话周额度占比」估算，帮用户在长会话中直观避免缓存过期重算。
+- **本地零依赖 BM25 大日志 / 溢出文件二次检索（`lib/spill-index.mjs`）与纯 Node 统一诊断命令（`lib/forge-doctor.mjs`）**：通过统一总线新增 `scripts/ag-run.cmd search-log <file> <query> [--json]`（仅提取高分匹配上下文窗口，不撑爆主对话上下文）与 `scripts/ag-run.cmd doctor [--json]`（一键核查 Node 版本门禁、运行时缓存、核心模块、免 TUN 快捷方式、代理连通性与图谱工具链状态），并同步更新 `05-agy-fast-routing.md` 路由速查。
+- **Skill 静态安全体检与 GitHub 仓库先体检后安装闭环（`lib/skill-auditor.mjs` + `lib/extensions-manager.mjs`）**：复用 `host-guard.mjs` 宿主机防误操作红线并扩展远程管道执行（`curl|sh` / `irm|iex`）、Base64 混淆 PowerShell、本机敏感凭据读取与动态执行检测；在设置页「插件与技能」面板支持对所有已安装技能一键「安全体检」（展示绿/黄/红分级徽章与命中源码行）以及粘贴 `https://github.com/<owner>/<repo>` 链接隔离拉取、强制静态体检通过后自动安装（命中高危默认拦截不落盘，支持代理透传与全局/工作区作用域）。
+- **精选护眼阅读主题预设（`lib/theme-presets.mjs` + `uiThemePreset` 设置项）**：在「设置 -> 常规与外观」内置 `官方默认`、`暖纸护眼`、`北欧暮蓝`、`森系柔绿` 4 套纯 CSS 变量叠加预设，零 GPU 负担、无侵入、随时一键还原，且自定义 `custom.css` 始终保留最高覆盖优先级。
+- **完整单元测试覆盖**：新增 `tests/v230-modules.test.mjs` 并在 `tests/ag-run-bus.test.mjs` 补充 `doctor` 与 `search-log` 真实 CLI 总线集成测试。
+
 ## [v2.2.1] - 2026-12-05
 
 ### Added（工程化与自动化）

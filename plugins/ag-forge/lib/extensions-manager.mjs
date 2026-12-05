@@ -1,10 +1,11 @@
 import { execFile } from 'node:child_process';
-import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, rmdirSync, rmSync, statSync, unlinkSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmdirSync, rmSync, statSync, unlinkSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { readJsonSafe } from './forge-paths.mjs';
+import { readJsonSafe, resolveForgeDataLayout } from './forge-paths.mjs';
 import { matchProtectedPath } from './host-guard.mjs';
+import { auditSkillDirectory } from './skill-auditor.mjs';
 
 const PLUGIN_NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 
@@ -555,4 +556,235 @@ export function removeInstalledSkill({ skillPath, scope, home = homedir(), works
 
   rmSync(target, { recursive: true, force: true });
   return { ok: true, removedPath: target, wasSymlink: false };
+}
+
+const GITHUB_SLUG_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/;
+const GITHUB_BRANCH_RE = /^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$/;
+const SAFE_SKILL_DIR_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
+
+/**
+ * Run static security audit on an installed skill directory.
+ */
+export function auditInstalledSkill({ skillPath } = {}) {
+  const rawPath = String(skillPath || '').trim();
+  if (!rawPath || rawPath.includes('\0')) {
+    throw new Error('无效的技能路径');
+  }
+  const target = resolve(rawPath);
+  if (!existsSync(target)) {
+    throw new Error('技能目录不存在');
+  }
+  return auditSkillDirectory(target);
+}
+
+/**
+ * Parse and validate a GitHub repository / tree URL for safe Skill installation.
+ */
+export function parseGitHubSkillSource(rawUrl, explicitSubdir = '') {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) throw new Error('请输入 GitHub 仓库链接');
+  let parsed;
+  try {
+    parsed = new URL(trimmed);
+  } catch {
+    throw new Error('GitHub 链接格式无效，请输入 https://github.com/<owner>/<repo> 形式');
+  }
+  if (parsed.protocol !== 'https:' || (parsed.hostname !== 'github.com' && parsed.hostname !== 'www.github.com')) {
+    throw new Error('出于安全限制，仅允许从 https://github.com/ 仓库安装技能');
+  }
+  const segments = parsed.pathname.split('/').filter(Boolean);
+  if (segments.length < 2) {
+    throw new Error('GitHub 链接缺少仓库所有者或仓库名');
+  }
+  const owner = segments[0];
+  const repo = segments[1].replace(/\.git$/i, '');
+  if (!GITHUB_SLUG_RE.test(owner) || !GITHUB_SLUG_RE.test(repo) || owner === '.' || owner === '..' || repo === '.' || repo === '..') {
+    throw new Error('GitHub 仓库名称包含非法字符');
+  }
+
+  let branch = '';
+  let urlSubdir = '';
+  if (segments.length >= 4 && (segments[2] === 'tree' || segments[2] === 'blob')) {
+    branch = decodeURIComponent(segments[3]);
+    if (!GITHUB_BRANCH_RE.test(branch) || branch.includes('..')) {
+      throw new Error('GitHub 分支名称无效');
+    }
+    const rest = segments.slice(4).map(s => decodeURIComponent(s));
+    if (segments[2] === 'blob' && rest.length > 0 && /^SKILL\.md$/i.test(rest[rest.length - 1])) {
+      rest.pop();
+    }
+    urlSubdir = rest.join('/');
+  }
+
+  const rawSubdir = String(explicitSubdir || urlSubdir || '').trim().replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
+  if (rawSubdir) {
+    const parts = rawSubdir.split('/').filter(Boolean);
+    if (parts.some(p => p === '.' || p === '..' || p.includes('\0'))) {
+      throw new Error('子目录路径包含越界片段，已拒绝');
+    }
+  }
+
+  return {
+    owner,
+    repo,
+    branch,
+    subdir: rawSubdir,
+    cloneUrl: `https://github.com/${owner}/${repo}.git`
+  };
+}
+
+function runGitClone(cloneUrl, destDir, { branch = '', env = process.env, timeoutMs = 45_000 } = {}) {
+  return new Promise(resolvePromise => {
+    const args = ['clone', '--depth', '1'];
+    if (branch) args.push('--branch', branch);
+    args.push('--', cloneUrl, destDir);
+    execFile('git', args, { env, timeout: timeoutMs, windowsHide: true, maxBuffer: 4 * 1024 * 1024 }, (err, stdout, stderr) => {
+      resolvePromise({
+        ok: !err,
+        stdout: String(stdout || '').trim(),
+        stderr: String(stderr || '').trim(),
+        errorMessage: err ? String(err.message || '') : ''
+      });
+    });
+  });
+}
+
+function sanitizeSkillDirName(rawName, fallback = 'skill') {
+  const clean = String(rawName || '').trim().replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64);
+  if (clean && SAFE_SKILL_DIR_RE.test(clean) && clean !== '.' && clean !== '..') return clean;
+  const fb = String(fallback || 'skill').trim().replace(/[^a-zA-Z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 64);
+  return (fb && SAFE_SKILL_DIR_RE.test(fb)) ? fb : 'custom-skill';
+}
+
+/**
+ * Safely clone a GitHub Skill repository into an isolated temp stage,
+ * run mandatory static security audit (reusing host-guard rules), and install on pass.
+ */
+export async function installSkillFromGitHub({
+  repoUrl,
+  subdir = '',
+  scope = 'user',
+  home = homedir(),
+  workspace = '',
+  forceDanger = false,
+  overwrite = false,
+  env = process.env,
+  fetcher = null
+} = {}) {
+  if (scope !== 'user' && scope !== 'workspace') {
+    throw new Error('仅支持安装到用户全局（user）或当前工作区（workspace）作用域');
+  }
+  const source = parseGitHubSkillSource(repoUrl, subdir);
+  let targetRoot = resolve(home, '.gemini', 'config', 'skills');
+  if (scope === 'workspace') {
+    const ws = String(workspace || '').trim();
+    if (!ws || !existsSync(ws)) {
+      throw new Error('当前未检测到有效工作区目录，请改为安装到用户全局');
+    }
+    targetRoot = resolve(ws, '.agents', 'skills');
+  }
+
+  const stageRoot = mkdtempSync(join(tmpdir(), 'ag-forge-skill-install-'));
+  const cloneDir = join(stageRoot, 'repo');
+
+  try {
+    if (typeof fetcher === 'function') {
+      await fetcher({ ...source, destDir: cloneDir });
+    } else {
+      const gitEnv = { ...env, GIT_TERMINAL_PROMPT: '0' };
+      try {
+        const layout = resolveForgeDataLayout({ home, env });
+        const settings = readJsonSafe(join(layout.pluginDataDir, 'settings.json'), {}) || {};
+        if (settings.proxyEnabled && settings.proxyUrl && !gitEnv.HTTPS_PROXY && !gitEnv.https_proxy) {
+          gitEnv.HTTPS_PROXY = settings.proxyUrl;
+          gitEnv.HTTP_PROXY = settings.proxyUrl;
+        }
+      } catch {}
+      const cloneRes = await runGitClone(source.cloneUrl, cloneDir, { branch: source.branch, env: gitEnv });
+      if (!cloneRes.ok) {
+        throw new Error(cloneRes.stderr || cloneRes.errorMessage || 'GitHub 仓库拉取失败，请检查链接或网络代理设置');
+      }
+    }
+
+    let sourceDir = cloneDir;
+    if (source.subdir) {
+      sourceDir = resolve(cloneDir, source.subdir);
+      if (!isInsideDir(sourceDir, cloneDir) || !existsSync(sourceDir)) {
+        throw new Error(`仓库中未找到指定子目录: ${source.subdir}`);
+      }
+    } else if (!existsSync(join(cloneDir, 'SKILL.md'))) {
+      const skillsSub = join(cloneDir, 'skills');
+      let autoMatch = '';
+      if (existsSync(skillsSub)) {
+        const cands = readdirSync(skillsSub, { withFileTypes: true })
+          .filter(d => d.isDirectory() && existsSync(join(skillsSub, d.name, 'SKILL.md')))
+          .map(d => join(skillsSub, d.name));
+        if (cands.length === 1) autoMatch = cands[0];
+        else if (cands.length > 1) {
+          const names = cands.slice(0, 6).map(p => basename(p)).join(', ');
+          throw new Error(`该仓库包含多个技能（${names}），请复制具体技能目录的 GitHub /tree/... 链接再安装`);
+        }
+      }
+      if (autoMatch) sourceDir = autoMatch;
+    }
+
+    const skillMdPath = join(sourceDir, 'SKILL.md');
+    if (!existsSync(skillMdPath)) {
+      throw new Error('目标目录缺少 SKILL.md，不是合法的 Antigravity Skill');
+    }
+
+    const rawMd = readFileSync(skillMdPath, 'utf8');
+    const parsedMeta = parseSkillFrontmatter(rawMd);
+    const fallbackName = sourceDir !== cloneDir ? basename(sourceDir) : source.repo;
+    const dirName = sanitizeSkillDirName(parsedMeta.name || fallbackName, fallbackName);
+    const skillName = parsedMeta.name || dirName;
+
+    const audit = auditSkillDirectory(sourceDir);
+    if (audit.level === 'danger' && !forceDanger) {
+      return {
+        ok: false,
+        blockedByAudit: true,
+        skillName,
+        dirName,
+        scope,
+        source,
+        audit
+      };
+    }
+
+    const destDir = join(targetRoot, dirName);
+    if (!isInsideDir(destDir, targetRoot) || normPathKey(destDir) === normPathKey(targetRoot)) {
+      throw new Error('目标安装目录越界，已拒绝');
+    }
+    if (matchProtectedPath(destDir, { home })) {
+      throw new Error('目标命中受保护宿主机路径，已由安全护栏拦截');
+    }
+
+    if (existsSync(destDir)) {
+      if (!overwrite) {
+        throw new Error(`已存在同名技能 "${dirName}"，如需覆盖安装请勾选或确认覆盖`);
+      }
+      rmSync(destDir, { recursive: true, force: true });
+    }
+
+    mkdirSync(targetRoot, { recursive: true });
+    cpSync(sourceDir, destDir, {
+      recursive: true,
+      filter: src => basename(src) !== '.git'
+    });
+
+    return {
+      ok: true,
+      blockedByAudit: false,
+      skillName,
+      dirName,
+      scope,
+      installedPath: destDir,
+      fileUri: safePathToFileUri(destDir),
+      source,
+      audit
+    };
+  } finally {
+    try { rmSync(stageRoot, { recursive: true, force: true }); } catch {}
+  }
 }

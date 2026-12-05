@@ -1,6 +1,6 @@
 {
   "name": "antigravity-forge-hub",
-  "description": "AG Forge all-in-one native Antigravity workbench: built-in agy-fast batch accelerator, unified runtime bus, pure-Node hooks, 13-language localization, overview quota/pricing dashboard, speed-popover effort slider, plugins & skills manager, HyperOS 4 aura, no-TUN direct launch, and CodeGraph/Graphify suite.",
+  "description": "AG Forge all-in-one native Antigravity workbench: built-in agy-fast batch accelerator, Prompt Cache TTL & weekly share, BM25 spill search, pure-Node doctor, Skill security auditor & GitHub installer, eye-care theme presets, 13-language localization, overview quota/pricing dashboard, speed-popover effort slider, HyperOS 4 aura, no-TUN direct launch, and CodeGraph/Graphify suite.",
   "owner": {
     "name": "taihaoqaq-bot",
     "url": "https://github.com/taihaoqaq-bot"
@@ -9,13 +9,13 @@
     {
       "name": "ag-forge",
       "displayName": "AG Forge",
-      "version": "2.2.1",
-      "description": "一体化 Antigravity 原生工作台与极速图谱研发套件：深度融合 agy-fast 批处理加速 MCP 与极速快照、13 语原生汉化、概览额度/热力图/模型价格看板、5h/周额度双环与对话累计 Token、速率弹窗可拖动推理强度拉伸条、设置页插件与技能安全管理、小米澎湃 OS 4 状态荧光、免 TUN 零黑窗直启代理、CodeGraph/Graphify 双轨图谱、无损分支会话与宿主安全防护。",
+      "version": "2.3.0",
+      "description": "一体化 Antigravity 原生工作台与极速图谱研发套件：深度融合 agy-fast 批处理加速 MCP 与 BM25 大日志检索、Prompt Cache 保鲜倒计时与任务周额度占比、Skill 静态安全体检与 GitHub 体检安装、暖纸/北欧/森系护眼主题预设、13 语原生汉化、概览额度/热力图/价格看板、速率弹窗推理强度拉伸条、澎湃 OS 4 状态荧光、免 TUN 零黑窗直启与 CodeGraph/Graphify 双轨图谱。",
       "logo": "https://raw.githubusercontent.com/taihaoqaq-bot/antigravity-forge-hub/main/plugins/ag-forge/assets/logo.svg",
       "source": {
         "type": "archive",
-        "url": "https://github.com/taihaoqaq-bot/antigravity-forge-hub/releases/download/v2.2.1/ag-forge-v2.2.1.zip",
-        "sha256": "c4eec882db35ba91072558619eff58c4c0dcbe4386d5bc4bcfb4f263a6886b6b"
+        "url": "https://github.com/taihaoqaq-bot/antigravity-forge-hub/releases/download/v2.3.0/ag-forge-v2.3.0.zip",
+        "sha256": "15c8cd41a55c9e4bdc01c05618165a7d6564916c851c1a545e3587ef193d688e"
       },
       "author": {
         "name": "taihaoqaq-bot",

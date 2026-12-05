@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -68,7 +68,33 @@ test('ag-run.cmd caches verified Node runtime, supports fail-closed, and forward
     assert.equal(rMany.status, 0, rMany.stderr);
     assert.ok(rMany.stdout.includes('run_checks'), `Expected 12th arg query result in output: ${rMany.stdout.slice(0, 300)}`);
 
-    // 5. Fail-closed mode when runtime is unavailable
+    // 5. Pure-Node doctor & BM25 search-log CLI modes via unified bus
+    const rDoc = spawnSync('cmd.exe', ['/d', '/s', '/c', 'scripts\\ag-run.cmd', 'doctor', '--json'], {
+      cwd: PLUGIN_ROOT,
+      env,
+      encoding: 'utf8',
+      windowsHide: true,
+      timeout: 15000
+    });
+    assert.equal(rDoc.status, 0, rDoc.stderr);
+    const docReport = JSON.parse(rDoc.stdout);
+    assert.equal(docReport.ok, true);
+    assert.equal(docReport.node.supported, true);
+
+    const sampleLog = join(sbxLocal, 'sample-spill.log');
+    writeFileSync(sampleLog, 'INFO start\nERROR FatalConnectionReset on upstream\nINFO end\n', 'utf8');
+    const rSearch = spawnSync('cmd.exe', ['/d', '/s', '/c', 'scripts\\ag-run.cmd', 'search-log', sampleLog, 'FatalConnectionReset', '--json'], {
+      cwd: PLUGIN_ROOT,
+      env,
+      encoding: 'utf8',
+      windowsHide: true,
+      timeout: 15000
+    });
+    assert.equal(rSearch.status, 0, rSearch.stderr);
+    const searchReport = JSON.parse(rSearch.stdout);
+    assert.equal(searchReport.matches[0].matchLine, 2);
+
+    // 6. Fail-closed mode when runtime is unavailable
     const noNodeEnv = {
       SystemRoot: process.env.SystemRoot || 'C:\\Windows',
       PATH: join(process.env.SystemRoot || 'C:\\Windows', 'System32'),

@@ -1031,6 +1031,23 @@
       .pt-extmgr-danger-btn{border:1px solid color-mix(in srgb,var(--error,#dc2626) 36%,var(--border));background:color-mix(in srgb,var(--error,#dc2626) 8%,transparent);color:var(--pt-error-text,var(--error,#dc2626));border-radius:8px;height:28px;padding:0 10px;font:inherit;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background-color 150ms ease,border-color 150ms ease,opacity 150ms ease}
       .pt-extmgr-danger-btn:hover:not(:disabled){background:color-mix(in srgb,var(--error,#dc2626) 16%,transparent);border-color:color-mix(in srgb,var(--error,#dc2626) 58%,var(--border))}
       .pt-extmgr-danger-btn:disabled{opacity:.42;cursor:not-allowed}
+      .pt-extmgr-install-box{display:flex;flex-direction:column;gap:8px;padding:11px 14px;border:1px solid var(--border);border-radius:12px;background:color-mix(in srgb,var(--secondary) 36%,transparent)}
+      .pt-extmgr-install-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+      .pt-extmgr-install-input{flex:1 1 240px;min-width:0;height:30px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--background);color:var(--foreground);font:inherit;font-size:12px}
+      .pt-extmgr-install-input:focus-visible{outline:2px solid var(--ring,var(--primary));outline-offset:1px}
+      .pt-extmgr-install-select{height:30px;padding:0 8px;border:1px solid var(--border);border-radius:8px;background:var(--background);color:var(--foreground);font:inherit;font-size:12px}
+      .pt-extmgr-audit-box{display:flex;flex-direction:column;gap:4px;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:color-mix(in srgb,var(--secondary) 40%,transparent);font-size:11.5px;line-height:1.45}
+      .pt-extmgr-audit-box[data-level="danger"]{border-color:color-mix(in srgb,var(--error,#dc2626) 46%,var(--border));background:color-mix(in srgb,var(--error,#dc2626) 8%,transparent)}
+      .pt-extmgr-audit-box[data-level="warn"]{border-color:color-mix(in srgb,var(--warning,#d97706) 46%,var(--border));background:color-mix(in srgb,var(--warning,#d97706) 8%,transparent)}
+      .pt-extmgr-audit-item{display:flex;flex-direction:column;gap:2px;padding:4px 0;border-top:1px dashed color-mix(in srgb,var(--border) 70%,transparent)}
+      .pt-extmgr-audit-item:first-child{border-top:0;padding-top:0}
+      .pt-extmgr-audit-code{font-family:var(--font-mono,ui-monospace,SFMono-Regular,Consolas,monospace);font-size:11px;color:var(--muted-foreground);overflow-wrap:anywhere}
+      .pt-theme-preset-grid{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+      .pt-theme-preset-btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--border);background:var(--background);color:var(--muted-foreground);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;transition:border-color 140ms ease,color 140ms ease,background-color 140ms ease}
+      .pt-theme-preset-btn:hover{color:var(--foreground);border-color:color-mix(in srgb,var(--foreground) 28%,var(--border))}
+      .pt-theme-preset-btn[aria-pressed="true"]{color:var(--foreground);border-color:var(--primary,#6366f1);background:color-mix(in srgb,var(--primary,#6366f1) 11%,var(--background));font-weight:var(--agy-fw-semibold,600)}
+      .pt-theme-preset-swatch{width:11px;height:11px;border-radius:9999px;border:1px solid color-mix(in srgb,var(--foreground) 25%,transparent);flex-shrink:0}
+      .pt-theme-preset-swatch[data-preset="none"]{background:linear-gradient(135deg,#fff 50%,#1f2937 50%) !important}
       @container agy-page (max-width:640px){
         .pt-extmgr-search-wrap{max-width:none;margin-left:0;width:100%}
         .pt-extmgr-actions{margin-left:0}
@@ -5707,7 +5724,7 @@
         h('div',{className:'pt-forge-about','data-testid':'agy-forge-about'},
           h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(22,{},true)),
           h('div',{className:'pt-forge-about-body'},
-            h('strong',{'data-testid':'agy-forge-about-title'},`AG Forge v${env.version||'2.2.1'}`),
+            h('strong',{'data-testid':'agy-forge-about-title'},`AG Forge v${env.version||'2.3.0'}`),
             h('span',null,text('全能原生研发工作台：13 语汉化、概览额度与价格看板、累计 Token、速率弹窗推理强度拉伸条、插件与技能管理、免 TUN 代理、澎湃状态荧光、CodeGraph 与 Graphify 图谱、无损分支会话与宿主防护。','All-in-one native dev workbench: 13-language localization, unified quota & pricing overview, session tokens, speed-popover effort slider, plugins & skills manager, no-TUN proxy, HyperOS 4 aura, CodeGraph & Graphify, branch sessions, and host guards.')),
             h('span',null,text('基于 MIT 开源项目 Agy Powertools 与 AG Forge 融合构建 | ','Built on the MIT-licensed Agy Powertools merged with AG Forge | '),h('a',{href:FORGE_REPO_URL,target:'_blank',rel:'noopener noreferrer','data-testid':'agy-forge-about-repo'},'taihaoqaq-bot/antigravity-forge-hub'),' / ',h('a',{href:FORGE_UPSTREAM_URL,target:'_blank',rel:'noopener noreferrer','data-testid':'agy-forge-about-upstream'},'WhiteBr1ck/agy-powertools')))),
         h(UP,{label:labelNode,description:descriptionNode,'data-testid':'agy-setting-row-project',rightElement:h('div',{className:'pt-about-actions'},actionButton)}),
@@ -7629,6 +7646,65 @@
       const [confirmTarget,setConfirmTarget]=R.useState(null);
       const [modalBusy,setModalBusy]=R.useState(false);
       const [modalError,setModalError]=R.useState('');
+      const [auditMap,setAuditMap]=R.useState({});
+      const [installUrl,setInstallUrl]=R.useState('');
+      const [installScope,setInstallScope]=R.useState('user');
+      const [installOverwrite,setInstallOverwrite]=R.useState(false);
+      const [installAuditBlock,setInstallAuditBlock]=R.useState(null);
+
+      const runSkillAudit=async skill=>{
+        if(!skill?.path||busyKey)return;
+        const key=`audit:${skill.id}`;
+        setBusyKey(key);
+        setFeedback(null);
+        try{
+          const res=await env.request('extensions.auditSkill',{path:skill.path});
+          setAuditMap(prev=>({...prev,[skill.id]:res}));
+          if(res?.level==='danger'){
+            setFeedback({tone:'error',text:text(`技能 ${skill.name} 安全体检发现 ${res.dangerCount} 项高危风险`,`Security audit flagged ${res.dangerCount} high-risk finding(s) in ${skill.name}`)});
+          }else if(res?.level==='warn'){
+            setFeedback({tone:'warn',text:text(`技能 ${skill.name} 安全体检发现 ${res.warnCount} 项提醒（扫描 ${res.scannedFiles} 个文件）`,`Security audit found ${res.warnCount} warning(s) in ${skill.name} (${res.scannedFiles} files)`)});
+          }else{
+            setFeedback({tone:'ok',text:text(`技能 ${skill.name} 安全体检通过（共扫描 ${res?.scannedFiles||0} 个文件，无风险命中）`,`Security audit passed for ${skill.name} (${res?.scannedFiles||0} files scanned)`)});
+          }
+        }catch(err){
+          setFeedback({tone:'error',text:err?.message||text('技能安全体检失败','Skill security audit failed')});
+        }finally{
+          setBusyKey('');
+        }
+      };
+
+      const installFromGitHub=async({forceDanger=false}={})=>{
+        const repoUrl=installUrl.trim();
+        if(!repoUrl||busyKey)return;
+        setBusyKey('install-skill');
+        setFeedback(null);
+        if(!forceDanger)setInstallAuditBlock(null);
+        try{
+          const res=await env.request('extensions.installSkill',{
+            repoUrl,
+            scope:installScope,
+            overwrite:installOverwrite,
+            forceDanger,
+            workspace:data?.workspace||'',
+            conversationId:env.currentId?.()||''
+          });
+          if(res?.blockedByAudit){
+            setInstallAuditBlock({skillName:res.skillName,audit:res.audit,repoUrl,scope:installScope});
+            setFeedback({tone:'error',text:text(`已拦截高危 Skill "${res.skillName}"（命中 ${res.audit?.dangerCount||0} 项高危规则，未写入本地目录）`,`Blocked high-risk Skill "${res.skillName}" (${res.audit?.dangerCount||0} critical hits, not installed)`)});
+            return;
+          }
+          setInstallAuditBlock(null);
+          setInstallUrl('');
+          await loadList({silent:true});
+          const levelLabel=res?.audit?.level==='warn'?text('（含低危提醒）',' (with warnings)'):text('（静态体检通过）',' (audit clean)');
+          setFeedback({tone:'ok',text:text(`已安全安装技能 ${res?.skillName||''}${levelLabel}`,`Installed skill ${res?.skillName||''}${levelLabel}`)});
+        }catch(err){
+          setFeedback({tone:'error',text:err?.message||text('安装 GitHub 技能失败','Failed to install skill from GitHub')});
+        }finally{
+          setBusyKey('');
+        }
+      };
 
       const loadList=async({silent=false}={})=>{
         if(!silent)setLoading(true);
@@ -7782,6 +7858,54 @@
         feedback&&h('div',{className:'pt-extmgr-alert','data-tone':feedback.tone,role:feedback.tone==='error'?'alert':'status','data-testid':'agy-extmgr-feedback'},
           h('span',null,feedback.text),
           h(Uy,{variant:'ghost',size:'sm',type:'button',onClick:()=>setFeedback(null)},t('关闭'))),
+        h('div',{className:'pt-extmgr-install-box','data-testid':'agy-extmgr-install-box'},
+          h('div',{className:'pt-extmgr-group-head'},
+            h('span',null,text('从 GitHub 安全安装技能（自动静态体检）','Install Skill from GitHub (Auto Security Audit)')),
+            h('span',{className:'pt-extmgr-tag','data-tone':'info'},text('复用宿主机护栏','Host-guard powered'))),
+          h('div',{className:'pt-extmgr-install-row'},
+            h('input',{
+              type:'url',
+              className:'pt-extmgr-install-input',
+              value:installUrl,
+              placeholder:text('粘贴 https://github.com/owner/repo 或具体技能 /tree/main/skills/... 链接','Paste https://github.com/owner/repo or /tree/main/skills/... URL'),
+              'aria-label':text('GitHub 技能仓库链接','GitHub skill repository URL'),
+              'data-testid':'agy-extmgr-install-url',
+              disabled:Boolean(busyKey),
+              onChange:e=>setInstallUrl(e?.target?.value??'')
+            }),
+            h('select',{
+              className:'pt-extmgr-install-select',
+              value:installScope,
+              'aria-label':text('安装作用域','Install scope'),
+              'data-testid':'agy-extmgr-install-scope',
+              disabled:Boolean(busyKey),
+              onChange:e=>setInstallScope(e?.target?.value==='workspace'?'workspace':'user')
+            },
+              h('option',{value:'user'},text('用户全局','Global user')),
+              h('option',{value:'workspace',disabled:!data?.workspace},text('当前工作区','Current workspace'))),
+            h('label',{className:'inline-flex items-center gap-1.5 text-xs text-muted-foreground select-none cursor-pointer'},
+              h('input',{
+                type:'checkbox',
+                checked:installOverwrite,
+                disabled:Boolean(busyKey),
+                onChange:e=>setInstallOverwrite(Boolean(e?.target?.checked))
+              }),
+              text('覆盖同名','Overwrite')),
+            h(Uy,{
+              variant:'secondary',
+              size:'sm',
+              type:'button',
+              disabled:!installUrl.trim()||Boolean(busyKey),
+              'data-testid':'agy-extmgr-install-btn',
+              onClick:()=>{void installFromGitHub();}
+            },busyKey==='install-skill'?text('拉取体检中…','Auditing…'):text('体检并安装','Audit & Install'))),
+          installAuditBlock&&h('div',{className:'pt-extmgr-audit-box','data-level':'danger','data-testid':'agy-extmgr-install-blocked'},
+            h('div',{className:'flex items-center justify-between gap-2'},
+              h('strong',null,text(`安全拦截：${installAuditBlock.skillName} 命中 ${installAuditBlock.audit?.dangerCount||0} 项高危规则（已取消落盘）`,`Blocked: ${installAuditBlock.skillName} triggered ${installAuditBlock.audit?.dangerCount||0} high-risk rule(s)`)),
+              h(Uy,{variant:'ghost',size:'sm',type:'button',onClick:()=>setInstallAuditBlock(null)},t('关闭'))),
+            ...(installAuditBlock.audit?.findings||[]).slice(0,8).map((f,idx)=>h('div',{key:`blk-${idx}`,className:'pt-extmgr-audit-item'},
+              h('span',null,`[${f.severity==='danger'?text('高危','DANGER'):text('提醒','WARN')}] ${f.title} (${f.file}:${f.line})`),
+              h('span',{className:'pt-extmgr-audit-code'},f.excerpt))))),
         data?.cliFallback&&h('div',{className:'pt-extmgr-alert','data-tone':'warn'},
           h('span',null,text('当前通过本地只读扫描加载列表，部分状态请在刷新后核对。','Loaded via local read-only fallback scan.'))),
         loading&&!data&&h('div',{className:'pt-card p-6 text-center pt-muted'},text('正在扫描已安装的插件与技能…','Scanning installed plugins and skills…')),
@@ -7867,19 +7991,46 @@
             :h('div',{className:'pt-extmgr-list','data-testid':'agy-extmgr-skill-list'},
               ...filteredSkills.map(s=>{
                 const sb=scopeBadge(s);
+                const auditRes=auditMap[s.id]||null;
+                const auditing=busyKey===`audit:${s.id}`;
                 return h('div',{key:s.id,className:'pt-extmgr-card','data-testid':`agy-ext-skill-${s.scope}-${s.dirName}`},
                   h('div',{className:'pt-extmgr-card-top'},
                     h('div',{className:'pt-extmgr-title-row'},
                       h('span',{className:'pt-extmgr-title'},s.name),
                       s.dirName&&s.dirName!==s.name&&h('span',{className:'pt-extmgr-ver'},s.dirName),
                       h('span',{className:'pt-extmgr-tag','data-tone':sb.tone},sb.label),
+                      auditRes&&h('span',{
+                        className:'pt-extmgr-tag',
+                        'data-tone':auditRes.level==='danger'?'danger':auditRes.level==='warn'?'warn':'ok',
+                        'data-testid':`agy-ext-skill-audit-badge-${s.scope}-${s.dirName}`
+                      },auditRes.level==='danger'
+                        ?text(`高危 ${auditRes.dangerCount}`,`${auditRes.dangerCount} critical`)
+                        :auditRes.level==='warn'
+                          ?text(`提醒 ${auditRes.warnCount}`,`${auditRes.warnCount} warn`)
+                          :text('体检通过','Audit clean')),
                       s.duplicateCount>1&&h('span',{className:'pt-extmgr-tag','data-tone':'warn','data-testid':`agy-ext-skill-dup-${s.dirName}`},text(`重复同名 (${s.duplicateCount})`,`Duplicate (${s.duplicateCount})`)),
                       s.isSymlink&&h('span',{className:'pt-extmgr-tag','data-tone':'info'},text('符号链接','Symlink')),
                       s.fileCount>0&&h('span',{className:'pt-extmgr-tag'},text(`${s.fileCount} 个文件`,`${s.fileCount} files`)))),
                   s.description&&h('div',{className:'pt-extmgr-desc'},s.description),
+                  auditRes&&Array.isArray(auditRes.findings)&&auditRes.findings.length>0&&h('div',{
+                    className:'pt-extmgr-audit-box',
+                    'data-level':auditRes.level,
+                    'data-testid':`agy-ext-skill-audit-detail-${s.scope}-${s.dirName}`
+                  },
+                    ...auditRes.findings.slice(0,6).map((f,idx)=>h('div',{key:`aud-${idx}`,className:'pt-extmgr-audit-item'},
+                      h('span',null,`[${f.severity==='danger'?text('高危','DANGER'):text('提醒','WARN')}] ${f.title} (${f.file}:${f.line})`),
+                      h('span',{className:'pt-extmgr-audit-code'},f.excerpt)))),
                   h('div',{className:'pt-extmgr-card-foot'},
                     h('span',{className:'pt-extmgr-path',title:s.path||''},s.path||'-'),
                     h('div',{className:'pt-extmgr-actions'},
+                      s.path&&h(Uy,{
+                        variant:'secondary',
+                        size:'sm',
+                        type:'button',
+                        disabled:Boolean(busyKey),
+                        'data-testid':`agy-ext-skill-audit-${s.scope}-${s.dirName}`,
+                        onClick:()=>{void runSkillAudit(s);}
+                      },auditing?text('体检中…','Auditing…'):text('安全体检','Security audit')),
                       s.path&&h(Uy,{
                         variant:'ghost',
                         size:'sm',
@@ -8344,6 +8495,37 @@
                 toggle('userBubbleTint',text('用户消息气泡着色','Tint user message bubbles'),text('默认关闭。开启后为用户发出的消息气泡添加低饱和底色与细边框，便于在长对话中快速区分提问与回复。','Disabled by default. Adds a subtle low-saturation tint and hairline border to user message bubbles.')),
                 options.userBubbleTint&&renderUserBubblePanel()
               ]
+            },
+            {
+              id:'uiThemePreset',
+              search:[text('护眼阅读主题预设','Eye-care theme preset'),text('内置暖纸护眼、北欧暮蓝与森系柔绿纯 CSS 变量预设，零 GPU 负担，随时可一键还原官方默认。','Built-in Warm Paper, Nord Dusk, and Everforest pure CSS presets with zero GPU overhead.'),'theme','preset','warm-paper','nord-dusk','everforest','主题','护眼','配色','暖纸','北欧','森系'],
+              render:()=>[h(UP,{
+                key:'uiThemePreset',
+                label:text('护眼阅读主题预设','Eye-care theme preset'),
+                description:text('零 GPU 负担纯 CSS 变量叠加，随时可切回官方默认；若启用自定义 CSS，自定义规则优先。','Zero-GPU pure CSS variable overlay; reversible anytime and overridden by Custom CSS if enabled.'),
+                'data-testid':'agy-setting-row-uiThemePreset',
+                rightElement:h('div',{className:'pt-theme-preset-grid',role:'group','aria-label':text('选择护眼主题预设','Select eye-care theme preset')},
+                  ...(Array.isArray(globalThis.__agyThemePresets?.meta)?globalThis.__agyThemePresets.meta:[
+                    {id:'none',zh:'官方默认',en:'Default',descZh:'保持 Antigravity 原生配色',descEn:'Keep native Antigravity palette'},
+                    {id:'warm-paper',zh:'暖纸护眼',en:'Warm Paper',descZh:'低蓝光米暖纸感，适合日间长阅读',descEn:'Soft warm paper tint for long daytime reading'},
+                    {id:'nord-dusk',zh:'北欧暮蓝',en:'Nord Dusk',descZh:'低刺眼冷灰蓝暗调，适合夜间编码',descEn:'Calm polar-slate dark palette for night coding'},
+                    {id:'everforest',zh:'森系柔绿',en:'Everforest',descZh:'低饱和温暖苔绿暗调，层次柔和耐看',descEn:'Low-saturation mossy forest palette for eye comfort'}
+                  ]).map(preset=>{
+                    const active=(options.uiThemePreset||'none')===preset.id;
+                    const swatch=preset.id==='warm-paper'?'#f2ece0':preset.id==='nord-dusk'?'#232834':preset.id==='everforest'?'#272e2b':'transparent';
+                    return h('button',{
+                      key:preset.id,
+                      type:'button',
+                      className:'pt-theme-preset-btn',
+                      'aria-pressed':active,
+                      'data-testid':`agy-theme-preset-${preset.id}`,
+                      title:text(preset.descZh||preset.zh,preset.descEn||preset.en),
+                      onClick:()=>{void env.change({uiThemePreset:preset.id});}
+                    },
+                    h('span',{className:'pt-theme-preset-swatch','data-preset':preset.id,style:{background:swatch}}),
+                    h('span',null,text(preset.zh,preset.en)));
+                  }))
+              })]
             },
             {
               id:'customCss',
@@ -9348,7 +9530,7 @@
       const dashboard=env.dashboard();
       return h('div',{ref:pageRef,className:'pt-page','data-agy-management-page':'','data-testid':'agy-management-page','data-page-tab':enabled?tab:'settings','data-sticky-filter':hasStickyFilter?'true':undefined},
         h('div',{ref:headerWrapRef,className:'pt-header-wrap','data-testid':'agy-management-header'},
-          h('header',{className:'pt-header'},h('div',{className:'pt-forge-brand','data-testid':'agy-forge-brand'},h('h1',null,h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(20,{},true)),'AG Forge',h('span',{className:'pt-forge-ver','data-testid':'agy-forge-version-pill'},`v${env.version||'2.2.1'}`)),h('p',{className:'pt-forge-subtitle','data-testid':'agy-forge-subtitle'},text('全能原生工作台 | 概览额度 / 强度滑块 / 插件管理 / 图谱 / 免 TUN / 澎湃荧光','All-in-one native workbench | Overview & Quota / Effort Slider / Extensions / Graph / No-TUN / HyperOS Aura'))),enabled&&h('div',{className:'pt-toolbar'},
+          h('header',{className:'pt-header'},h('div',{className:'pt-forge-brand','data-testid':'agy-forge-brand'},h('h1',null,h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(20,{},true)),'AG Forge',h('span',{className:'pt-forge-ver','data-testid':'agy-forge-version-pill'},`v${env.version||'2.3.0'}`)),h('p',{className:'pt-forge-subtitle','data-testid':'agy-forge-subtitle'},text('全能原生工作台 | 概览额度 / 缓存保鲜 / 技能体检 / 护眼主题 / 图谱 / 免 TUN','All-in-one native workbench | Quota / Cache TTL / Skill Audit / Themes / Graph / No-TUN'))),enabled&&h('div',{className:'pt-toolbar'},
             h(Tabs,{value:tab,onChange:handleTabChange,testId:'agy-page-tabs',items:pageTabs}),
             h(Refresh,{onClick:()=>{void load(true);},busy,testId:'agy-refresh-dashboard'})))),
         h('div',{ref:contentRef,className:'pt-content'},

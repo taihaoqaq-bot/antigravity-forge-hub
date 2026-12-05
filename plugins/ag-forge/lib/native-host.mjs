@@ -39,7 +39,8 @@ import { createThinkingTranslator } from './translator.mjs';
 import { createConversationTitleAutoRenamer } from './conversation-title-translator.mjs';
 import { createIntentPredictor } from './intent-predictor.mjs';
 import { getForgeStatus, runForgeAction, saveForgeWorkflowSettings, syncForgeWorkflowSettings } from './forge-toolchain.mjs';
-import { listInstalledExtensions, removeInstalledSkill, toggleInstalledPlugin, uninstallInstalledPlugin } from './extensions-manager.mjs';
+import { auditInstalledSkill, installSkillFromGitHub, listInstalledExtensions, removeInstalledSkill, toggleInstalledPlugin, uninstallInstalledPlugin } from './extensions-manager.mjs';
+import { buildThemePresetCss, THEME_PRESET_META, UI_THEME_PRESETS } from './theme-presets.mjs';
 import { sanitizeAutoAllowLogEntry } from './native-auto-allow.mjs';
 export { sanitizeAutoAllowLogEntry };
 
@@ -376,6 +377,7 @@ function loadNativeBundle() {
   const dir = dirname(scriptPath);
   const dashboard = readFileSync(join(dir, 'dashboard.mjs'), 'utf8').replaceAll('export function', 'function');
   const cache = readFileSync(join(dir, 'cache.mjs'), 'utf8').replaceAll('export function', 'function');
+  const cacheTtl = readFileSync(join(dir, 'cache-ttl.mjs'), 'utf8').replaceAll('export const ', 'const ').replaceAll('export function ', 'function ');
   const accountHelpers = readFileSync(join(dir, 'account-helpers.mjs'), 'utf8').replaceAll('export function', 'function');
   const zhTw = readFileSync(join(dir, 'zh-tw.mjs'), 'utf8').replaceAll('export function', 'function');
   const bindings = readFileSync(join(dir, 'native-bindings.js'), 'utf8');
@@ -383,9 +385,13 @@ function loadNativeBundle() {
   const sidebarDrop = readFileSync(join(dir, 'native-sidebar-drop.mjs'), 'utf8').replaceAll('export function', 'function');
   const composerDrop = readFileSync(join(dir, 'native-composer-drop.mjs'), 'utf8').replaceAll('export function', 'function');
   const autoAllow = readFileSync(join(dir, 'native-auto-allow.mjs'), 'utf8').replaceAll('export function', 'function');
+  const themePresetPayload = JSON.stringify({
+    meta: THEME_PRESET_META,
+    css: Object.fromEntries(UI_THEME_PRESETS.map(id => [id, buildThemePresetCss(id)]))
+  });
   const scripts = [sshPaste, sidebarDrop, composerDrop, autoAllow, ...['native-client.js', 'native-i18n.js', 'calendar-vendor.js', 'native-fonts.js', 'native-panels.js', 'native-sidebar-monitor.js', 'native-ui.js'].map(name => readFileSync(join(dir, name), 'utf8'))].join('\n');
-  const bundleHash = createHash('sha256').update([pluginVersion, dashboard, cache, accountHelpers, zhTw, bindings, scripts].join('\n')).digest('hex').slice(0, 16);
-  return { dashboard, cache, accountHelpers, zhTw, bindings, scripts, bundleHash };
+  const bundleHash = createHash('sha256').update([pluginVersion, dashboard, cache, cacheTtl, accountHelpers, zhTw, themePresetPayload, bindings, scripts].join('\n')).digest('hex').slice(0, 16);
+  return { dashboard, cache, cacheTtl, accountHelpers, zhTw, themePresetPayload, bindings, scripts, bundleHash };
 }
 
 export function nativeBundleHash() {
@@ -393,7 +399,7 @@ export function nativeBundleHash() {
 }
 
 export function nativeSource(origin,declaredNames=[],{dataDir=join(homedir(),'.gemini','antigravity','plugin_data','ag-forge'), settingsObj=createSettingsStore(dataDir).get(), fxRate, fxRates, customCss, customCssRevision=0}={}) {
-  const { dashboard, cache, accountHelpers, zhTw, bindings, scripts, bundleHash } = loadNativeBundle();
+  const { dashboard, cache, cacheTtl, accountHelpers, zhTw, themePresetPayload, bindings, scripts, bundleHash } = loadNativeBundle();
   const aliases=['B','HC','IC','JC','KC','GC','Uy','XP','UP','TP','VP','dq','k0','Sy','kT','lT','mT','nT','um','HU','I','tc','Wb','IJ','LN','VD','Wz','YF','MUa','Gy','Shd','createProjectMsg','convActions'];
   const customI18n=loadCustomI18n(dataDir,settingsObj.language);
   const resolvedCustomCss=typeof customCss==='string'?customCss:(customCssActive(settingsObj)?loadCustomCss(dataDir):'');
@@ -418,7 +424,8 @@ globalThis.__agyLocalePack=${JSON.stringify(getLocalePack(settingsObj.language))
 globalThis.__agyCustomI18n=${JSON.stringify(customI18n)};
 globalThis.__agyCustomCss=${JSON.stringify(resolvedCustomCss)};
 globalThis.__agyCustomCssRevision=${JSON.stringify(customCssRevision)};
-globalThis.__agyProject=${JSON.stringify(projectInfo())};\nglobalThis.__agyPlatform=${JSON.stringify(process.platform)};\n(()=>{${dashboard}\n${cache}\n${accountHelpers}\n${zhTw}\nglobalThis.__agyToZhTw=toZhTw;\nglobalThis.__agyDashboard={modelIdentity,timestampToMs,resolveWeeklyQuotaWindow,dateRange,summarizeRequests,subscriptionIdentity,cacheObservation,distributionModels,summarizeDevices,distributionDevices,projectIdentity,summarizeProjects,distributionProjects,annotateCacheAnomalies,isBufferedTailFlush,resolveRequestSpeed,robustPeakTps};\nglobalThis.__agyAccounts={resolveCurrentAccount,quotaGroupMeta,resolveModelQuotaGroup,accountBucketStatus,summarizeAccountQuota,formatRelativeTime,formatResetCountdown,formatCompactCountdown,accountInitials,selectAutoSwitchCandidate};})();\n${bindings}\nglobalThis.__agyNativeBootPending=true;\n(function boot(){if(!document.head||!document.body||!globalThis.ReactDOM?.createRoot||!globalThis.createFileRoute){setTimeout(boot,100);return;}try{globalThis.__agyPowertools?.dispose();const resolved=globalThis.__agyResolveNativeBindings(${JSON.stringify(declaredNames)});globalThis.__agyNativeBindings=resolved.bindings;globalThis.__agyNativeBindingNames=resolved.names;delete globalThis.__agyCompatibilityError;(function({${aliases.join(',')}}){\n${scripts}\n})(resolved.bindings);}catch(error){globalThis.__agyCompatibilityError=error.message;console.error(error);}finally{delete globalThis.__agyNativeBootPending;}})();\n}`;
+globalThis.__agyThemePresets=${themePresetPayload};
+globalThis.__agyProject=${JSON.stringify(projectInfo())};\nglobalThis.__agyPlatform=${JSON.stringify(process.platform)};\n(()=>{${dashboard}\n${cache}\n${cacheTtl}\n${accountHelpers}\n${zhTw}\nglobalThis.__agyToZhTw=toZhTw;\nglobalThis.__agyCacheTtl={DEFAULT_CACHE_TTL_MS,CACHE_COOLING_THRESHOLD_MS,formatCountdownMmSs,computeCacheTtlState,estimateSessionQuotaShare};\nglobalThis.__agyDashboard={modelIdentity,timestampToMs,resolveWeeklyQuotaWindow,dateRange,summarizeRequests,subscriptionIdentity,cacheObservation,distributionModels,summarizeDevices,distributionDevices,projectIdentity,summarizeProjects,distributionProjects,annotateCacheAnomalies,isBufferedTailFlush,resolveRequestSpeed,robustPeakTps};\nglobalThis.__agyAccounts={resolveCurrentAccount,quotaGroupMeta,resolveModelQuotaGroup,accountBucketStatus,summarizeAccountQuota,formatRelativeTime,formatResetCountdown,formatCompactCountdown,accountInitials,selectAutoSwitchCandidate};})();\n${bindings}\nglobalThis.__agyNativeBootPending=true;\n(function boot(){if(!document.head||!document.body||!globalThis.ReactDOM?.createRoot||!globalThis.createFileRoute){setTimeout(boot,100);return;}try{globalThis.__agyPowertools?.dispose();const resolved=globalThis.__agyResolveNativeBindings(${JSON.stringify(declaredNames)});globalThis.__agyNativeBindings=resolved.bindings;globalThis.__agyNativeBindingNames=resolved.names;delete globalThis.__agyCompatibilityError;(function({${aliases.join(',')}}){\n${scripts}\n})(resolved.bindings);}catch(error){globalThis.__agyCompatibilityError=error.message;console.error(error);}finally{delete globalThis.__agyNativeBootPending;}})();\n}`;
 }
 
 export function swarmI18nSource(settingsObj, { dataDir = join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'ag-forge'), customCss, customCssRevision = 0 } = {}) {
@@ -1122,7 +1129,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
       try {
         const currentSettings = settings.get();
         const updateChannel = currentSettings?.updateChannel === 'beta' ? 'beta' : 'stable';
-        if(!currentSettings.enabled&&!['i18n.pack','customCss.get','customCss.set','settings.get','settings.set','settings.reset','settings.export','settings.import','update.check','update.autoCheck','update.dismiss','update.install','update.status','update.localizeNotes','forge.status','forge.saveSettings','forge.action','extensions.list','extensions.togglePlugin','extensions.uninstallPlugin','extensions.removeSkill'].includes(request.method))throw new Error('AG Forge 已关闭');
+        if(!currentSettings.enabled&&!['i18n.pack','customCss.get','customCss.set','settings.get','settings.set','settings.reset','settings.export','settings.import','update.check','update.autoCheck','update.dismiss','update.install','update.status','update.localizeNotes','forge.status','forge.saveSettings','forge.action','extensions.list','extensions.togglePlugin','extensions.uninstallPlugin','extensions.removeSkill','extensions.auditSkill','extensions.installSkill'].includes(request.method))throw new Error('AG Forge 已关闭');
         if (request.method === 'state') {
           const sshHost = await resolveHost();
           if (!sshHost && client.sshKind === 'ssh') throw new Error('正在识别 SSH 远端主机，请稍候重试');
@@ -2399,6 +2406,24 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
             scope: request.scope,
             home: resolvedHome,
             workspace: targetWs
+          });
+        }
+        else if (request.method === 'extensions.auditSkill') {
+          reply = auditInstalledSkill({
+            skillPath: request.path
+          });
+        }
+        else if (request.method === 'extensions.installSkill') {
+          const targetWs = resolveRequestWorkspace(request);
+          reply = await installSkillFromGitHub({
+            repoUrl: request.repoUrl,
+            subdir: request.subdir || '',
+            scope: request.scope || 'user',
+            home: resolvedHome,
+            workspace: targetWs,
+            forceDanger: Boolean(request.forceDanger),
+            overwrite: Boolean(request.overwrite),
+            env
           });
         }
         else if (request.method === 'autoAllow.history') {
