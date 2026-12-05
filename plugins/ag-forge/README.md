@@ -1,6 +1,6 @@
 # AG Forge（Antigravity 全能原生工作台与图谱研发套件）
 
-面向 **Windows Antigravity Desktop / CLI** 的一体式原生研发工作台插件。将 **CodeGraph / Graphify 双轨知识图谱工程套件**、基于 MIT 开源项目 [**INK-Q/agy-fast**](https://github.com/INK-Q/agy-fast)（`v0.3.4`）深度融合的 **本地批处理加速 MCP 与极速工作区快照**，以及基于 MIT 开源项目 [**Agy Powertools**](https://github.com/WhiteBr1ck/agy-powertools) 深度融合重构的**原生界面增强、13 语本地化、概览额度/价格整合看板、速率弹窗推理强度拉伸条、插件与技能管理、小米澎湃 OS 4 状态荧光与免 TUN 零黑窗直启代理**合而为一，支持纯插件市场一键跨机安装即用，免去多插件并行配置与冲突隐患。
+面向 **Windows Antigravity Desktop / CLI** 的一体式原生研发工作台插件（**v2.2.0**）。将 **CodeGraph / Graphify 双轨知识图谱工程套件**、基于 MIT 开源项目 [**INK-Q/agy-fast**](https://github.com/INK-Q/agy-fast)（`v0.3.4`）深度融合的 **本地批处理加速 MCP 与单进程极速工作区快照**，以及基于 MIT 开源项目 [**Agy Powertools**](https://github.com/WhiteBr1ck/agy-powertools) 深度融合重构的**原生界面增强、13 语本地化、概览额度/价格整合看板、速率弹窗推理强度拉伸条、插件与技能管理、小米澎湃 OS 4 状态荧光与免 TUN 零黑窗直启代理**合而为一，通过单一跨机运行时总线（`scripts/ag-run.cmd`）与纯 Node 核心链路实现零 Python 依赖开箱即用，免去多插件并行配置与冲突隐患。
 
 ---
 
@@ -30,13 +30,13 @@
 | **Skills** | `3` | `ag-dev-forge`（五阶段工作流 + Graphify CLI + `agy-fast` 路由）、`branch-session`（原生会话分支）、`ag-host-bridge`（只读宿主诊断桥） |
 | **Custom Agents** | **`0`** | 零自定义 Agent，严守 `1x` 标准额度费率 |
 | **Rule** | `1` | `rules/AGENTS.md`（`<= 1,024` UTF-8 字节）：图谱与批处理路由、上下文预算、干净遥测排版、原生分支与宿主红线 |
-| **Hooks** | `3` | `SessionStart` 极轻启动探针 + `SessionStart` 极速工作区快照（内置 `agy-fast`）+ `PreToolUse` 防误杀客户端/防改宿主护栏（同步覆盖批量编辑与并发检查） |
+| **Hooks** | `2` | 纯 Node 单进程二合一 `SessionStart`（工作区极速快照 + 健康探针合并输出，冷启动提速 ~38%）+ 纯 Node `PreToolUse` 安全护栏（零 Python 依赖，同步覆盖内置工具与 `apply_edits` / `run_checks`） |
 
 ---
 
 ## 从旧版 `Agy Powertools` 平滑迁移
 
-`AG Forge v2.1.1` 已将原独立插件 **Agy Powertools** 的核心能力完整融合，**无需继续同时开启两套插件**：
+`AG Forge v2.2.0` 已将原独立插件 **Agy Powertools** 与 **agy-fast** 的核心能力完整融合，**无需继续同时开启多套插件**：
 
 1. **防冲突自动礼让机制**：若本机仍启用旧版 `agy-powertools`，`AG Forge` 启动时会自动让出 CDP 页面注入与代理启动循环（仅运行安全的工具链 Sidecar，并在辅助侧栏给出明确提示），确保零双注入冲突。
 2. **零配置迁移与 3 秒自动接管**：

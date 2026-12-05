@@ -6,7 +6,8 @@
         "/d",
         "/s",
         "/c",
-        "scripts\\run-codegraph-mcp.cmd"
+        "scripts\\ag-run.cmd",
+        "codegraph-mcp"
       ],
       "env": {
         "CODEGRAPH_TELEMETRY": "0"
@@ -18,7 +19,8 @@
         "/d",
         "/s",
         "/c",
-        "scripts\\run-fast-mcp.cmd"
+        "scripts\\ag-run.cmd",
+        "fast-mcp"
       ],
       "env": {
         "AGY_FAST_AUTO_UPDATE": "off",

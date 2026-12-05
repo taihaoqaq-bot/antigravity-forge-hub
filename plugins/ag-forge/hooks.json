@@ -1,18 +1,9 @@
 {
-  "ag-forge-session-probe": {
+  "ag-forge-session": {
     "SessionStart": [
       {
         "type": "command",
-        "command": "cmd.exe /d /s /c scripts\\run-python-hook.cmd hook_session_probe.py empty",
-        "timeout": 5
-      }
-    ]
-  },
-  "ag-forge-fast-snapshot": {
-    "SessionStart": [
-      {
-        "type": "command",
-        "command": "cmd.exe /d /s /c scripts\\run-fast-session.cmd",
+        "command": "cmd.exe /d /s /c scripts\\ag-run.cmd hook-session",
         "timeout": 5
       }
     ]
@@ -24,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "cmd.exe /d /s /c scripts\\run-python-hook.cmd hook_host_guard.py allow",
+            "command": "cmd.exe /d /s /c scripts\\ag-run.cmd hook-guard",
             "timeout": 5
           }
         ]

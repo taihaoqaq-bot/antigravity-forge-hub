@@ -3,6 +3,8 @@ import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync, rmdirSy
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { readJsonSafe } from './forge-paths.mjs';
+import { matchProtectedPath } from './host-guard.mjs';
 
 const PLUGIN_NAME_RE = /^[a-zA-Z0-9][a-zA-Z0-9._-]*$/;
 
@@ -17,15 +19,6 @@ function safePathToFileUri(rawPath) {
     return pathToFileURL(resolve(String(rawPath))).href;
   } catch {
     return '';
-  }
-}
-
-function readJsonSafe(filePath, fallback = null) {
-  try {
-    if (!existsSync(filePath)) return fallback;
-    return JSON.parse(readFileSync(filePath, 'utf8'));
-  } catch {
-    return fallback;
   }
 }
 
@@ -504,6 +497,9 @@ export function removeInstalledSkill({ skillPath, scope, home = homedir(), works
   }
 
   const target = resolve(rawPath);
+  if (matchProtectedPath(target, { home })) {
+    throw new Error('目标命中受保护的宿主机核心路径，已由共享安全护栏拦截');
+  }
   const allowedRoots = scope === 'user'
     ? [resolve(home, '.gemini', 'config', 'skills'), resolve(home, '.gemini', 'antigravity', 'skills')]
     : (() => {

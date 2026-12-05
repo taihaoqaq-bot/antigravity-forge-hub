@@ -2,11 +2,11 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6.svg)](#环境要求)
-[![Version: v2.1.1](https://img.shields.io/badge/Version-v2.1.1-brightgreen.svg)](./CHANGELOG.md)
+[![Version: v2.2.0](https://img.shields.io/badge/Version-v2.2.0-brightgreen.svg)](./CHANGELOG.md)
 
-面向 **Windows Antigravity Desktop / CLI** 的开源一体式维护与全能原生 AI 研发工作台套件（**AG Forge v2.1.1**）：
+面向 **Windows Antigravity Desktop / CLI** 的开源一体式维护与全能原生 AI 研发工作台套件（**AG Forge v2.2.0**）：
 
-- **一体式原生 5 标签工作台（`ag-forge` v2.1.1）**：将图谱驱动研发套件与基于 MIT 开源项目 [`WhiteBr1ck/agy-powertools`](https://github.com/WhiteBr1ck/agy-powertools) 深度融合重构的客户端增强引擎合二为一，在左侧栏原位提供 **`概览` / `图谱与工作区` / `请求` / `错误` / `设置`** 五大精简页签——**概览首页集成订阅额度（热力图上方）与模型价格参考（页面底部）**、**13 种界面语言原生汉化**、**5h/周限额同心双环与对话累计 Token（`SessionTokensIcon`）**、**保留 100% 原生模型菜单并在 Token 速率弹层「近期吞吐趋势」下方内置可拖动推理强度拉伸条（含 Orchestrator 混合编排切档）**、**设置页「插件与技能」全作用域安全管理**、**小米澎湃 OS 4 输入框状态荧光（`ComposerStatusAura`）**、**免 TUN 独立代理与零黑窗标准快捷方式直启托管**、**无损会话分支（`branch-session`）**、**`CodeGraph` 单工具 MCP（`codegraph_explore`）**、**`Graphify` 跨模态文档/SQL/PDF 图谱**、**主会话 1x 五轴对抗自检（`agents: 0`）**与内置 **`ag-host-bridge` 宿主健康体检**（跨机零硬编码，通过插件市场直装即可在任意 Windows 电脑开箱运行）。
+- **一体式原生 5 标签工作台（`ag-forge` v2.2.0）**：将图谱驱动研发套件、基于 MIT 开源项目 [`INK-Q/agy-fast`](https://github.com/INK-Q/agy-fast) 融合的本地批处理加速引擎与基于 MIT 开源项目 [`WhiteBr1ck/agy-powertools`](https://github.com/WhiteBr1ck/agy-powertools) 深度重构的客户端增强引擎合三为一，通过**单一跨机运行时总线（`scripts/ag-run.cmd`）与纯 Node 核心链路**（核心常驻功能零 Python 依赖）一站提供：**内置 `ag-forge_fast` 5 工具批处理加速 MCP 与单进程融合快照**、**`概览` / `图谱与工作区` / `请求` / `错误` / `设置` 五大精简页签**、**概览首页集成订阅额度与模型价格参考**、**13 种界面语言原生汉化**、**5h/周限额同心双环与对话累计 Token（`SessionTokensIcon`）**、**保留 100% 原生模型菜单并在 Token 速率弹层内置可拖动推理强度拉伸条**、**设置页「插件与技能」全作用域安全管理**、**小米澎湃 OS 4 输入框状态荧光（`ComposerStatusAura`）**、**免 TUN 独立代理与零黑窗标准快捷方式直启托管**、**无损会话分支（`branch-session`）**、**`CodeGraph` 单工具 MCP（`codegraph_explore`）**、**`Graphify` 跨模态文档/SQL/PDF 图谱**、**主会话 1x 五轴对抗自检（`agents: 0`）**与纯 Node 共享安全护栏。
 - **客户端长效运维中心**：桌面 `Antigravity汉化维护.bat`（菜单 `1`–`9` + `0`），联动社区汉化去重、`antigravity-context-viewer` 顶部表盘与压缩复水、双层免 TUN 代理同步、工具链部署与开机守护。
 
 ---
@@ -22,19 +22,22 @@ flowchart TD
 
     LWIN --> AGY["Antigravity.exe + language_server.exe (首毫秒免 TUN 直进, 保留 100% 原生模型菜单)"]
 
-    subgraph PLUGIN["2. 一体式原生插件: plugins/ag-forge/ v2.1.1 (插件市场直装即可独立运行)"]
-        BOOT["跨机零硬编码引导层 (run-sidecar / run-fast-mcp / run-fast-session / run-codegraph-mcp / run-python-hook)"]
+    subgraph PLUGIN["2. 一体式原生插件: plugins/ag-forge/ v2.2.0 (插件市场直装即可零 Python 依赖运行)"]
+        BOOT["唯一跨机运行时总线: scripts/ag-run.cmd (单点探测 Node / agy-node / Electron)"]
         SC["forge-panel Sidecar (辅助侧栏 + CDP 桥 + 快捷方式自愈 + 旧版 Powertools 礼让)"]
         UI["原生 5 标签工作台 (概览额度与价格 / 图谱与工作区 / 请求 / 错误 / 设置插件与技能安全管理)"]
         COMP["输入框原生微件 (速率弹窗推理强度拉伸条 / 5h 与周额度双环 / 对话累计 Token / 澎湃 OS 4 状态荧光)"]
-        FAST["内置 agy-fast 加速层 (batch_search / quick_outline / read_slices / apply_edits / run_checks + SessionStart 极速快照)"]
-        KG["图谱与工程纪律 (CodeGraph MCP 单工具 + Graphify CLI + 3 内置 Skills + 3 窄门禁 Hook + 1x 费率)"]
+        FAST["内置 fast MCP (5 个 eager 批处理工具: batch_search / quick_outline / read_slices / apply_edits / run_checks)"]
+        HOOKS["纯 Node 双 Hook 内核 (lib/session-hook.mjs 单进程融合快照探针 + lib/host-guard.mjs 共享安全护栏)"]
+        KG["图谱与工程纪律 (CodeGraph MCP 独立故障隔离 + Graphify CLI + 3 内置 Skills + 1x 费率)"]
 
-        BOOT --> SC
+        BOOT -->|"sidecar"| SC
         SC --> UI
         SC --> COMP
-        BOOT --> FAST
-        BOOT --> KG
+        BOOT -->|"fast-mcp"| FAST
+        BOOT -->|"hook-session / hook-guard"| HOOKS
+        BOOT -->|"codegraph-mcp"| KG
+        HOOKS -. "共享受保护路径红线" .-> UI
     end
 
     AGY --> BOOT
@@ -74,7 +77,7 @@ flowchart TD
 2. 安装器会自动完成：
    - 部署 `maintain.ps1`、`guard-supervisor.ps1`、`stage-localize.js` 至 `%LOCALAPPDATA%\Antigravity-maintenance\`（旧脚本自动备份为 `*.pre-install.bak`）；
    - 生成桌面的 CP936/GBK `Antigravity汉化维护.bat` 与开机守护快捷方式；
-   - 部署一体式插件 `ag-forge`（v2.1.1）至 `%USERPROFILE%\.gemini\config\plugins\ag-forge\`（内置跨机运行时自动发现脚本，自动适配自定义 `AG_TOOLS_ROOT`、系统 Node 或 Antigravity 内置运行时）；由于 `ag-host-bridge` 已内置进 `plugins/ag-forge/skills/ag-host-bridge/`，安装器会自动跳过并清理旧版独立冗余副本；
+   - 部署一体式插件 `ag-forge`（v2.2.0）至 `%USERPROFILE%\.gemini\config\plugins\ag-forge\`（通过单一跨机总线 `scripts/ag-run.cmd` 自动适配自定义 `AG_TOOLS_ROOT`、系统 Node 或 Antigravity 内置运行时）；由于 `ag-host-bridge` 已内置进 `plugins/ag-forge/skills/ag-host-bridge/`，安装器会自动跳过并清理旧版独立冗余副本；
    - 自动下载部署 `CodeGraph` 与 `Graphify` 并运行 `agy plugin validate --strict` 严格校验。
 
 ### 方式二：通过 Antigravity CLI / `marketplace.json` 安装
@@ -85,8 +88,8 @@ flowchart TD
   ```
 - **通过仓库级 `marketplace.json` 目录清单与发布打包**：
   - 仓库根目录提供符合 Antigravity 官方 `archive` 规范的 [marketplace.json](./marketplace.json)；
-  - 执行 `py -X utf8 .\scripts\build_release_zip.py` 可自动将 `plugins/ag-forge/` 打包为根目录直含 `plugin.json` 的 `dist/ag-forge-v2.1.1.zip` 并原子回填真实 SHA-256；
-  - 将代码推送并发布 `v2.1.1` GitHub Release（上传 `dist/ag-forge-v2.1.1.zip`）后，即可触发 `agy plugin validate --strict marketplace.json` 在线市场校验与 `agy plugin install` 直接安装；本地开发阶段可先校验插件目录或构建包：
+  - 执行 `py -X utf8 .\scripts\build_release_zip.py` 可自动将 `plugins/ag-forge/` 打包为根目录直含 `plugin.json` 的 `dist/ag-forge-v2.2.0.zip` 并原子回填真实 SHA-256；
+  - 将代码推送并发布 `v2.2.0` GitHub Release（上传 `dist/ag-forge-v2.2.0.zip`）后，即可触发 `agy plugin validate --strict marketplace.json` 在线市场校验与 `agy plugin install` 直接安装；本地开发阶段可先校验插件目录或构建包：
     ```powershell
     agy plugin validate --strict .\plugins\ag-forge
     ```
@@ -95,9 +98,9 @@ flowchart TD
 
 ## 从旧版 `Agy Powertools` 平滑迁移
 
-`AG Forge v2.1.1` 已完整内嵌原 **Agy Powertools** 的原生汉化、用量看板、5h/周额度双环、累计 Token、澎湃状态荧光、免 TUN 零黑窗直启代理与无损会话分支，升级后**不再需要同时保留两个插件**：
+`AG Forge v2.2.0` 已完整内嵌原 **Agy Powertools** 与 **agy-fast** 的核心能力，升级后**不再需要同时保留多套独立插件**：
 
-1. **防冲突自动礼让**：安装并启动 `AG Forge v2.1.1` 后，若检测到本机仍启用旧版 `agy-powertools`，AG Forge 会主动让出 CDP 页面注入与代理启动循环（仅安全启动图谱工具链中枢并在 Sidecar 展示横幅提醒），杜绝双注入冲突。
+1. **防冲突自动礼让**：安装并启动 `AG Forge v2.2.0` 后，若检测到本机仍启用旧版 `agy-powertools` 或独立版 `agy-fast`，AG Forge 会自动让出对应注入/快照（并在工作台与辅助侧栏给出提醒），杜绝双注入冲突与重复工具 Schema 税。
 2. **自动配置迁移与 3 秒自动接管**：
    - 首次启动自动将 `%USERPROFILE%\.gemini\antigravity\plugin_data\agy-powertools\settings.json` 及历史 `sidecar_data` 中的代理（`proxyEnabled` / `proxyUrl`）、澎湃状态荧光（`composerStatusAura`）、双环额度（`composerQuotaWindow`）、语言与工作流设置无损迁移到 `plugin_data/ag-forge/settings.json`（同时锁定 `autoCheckUpdates: false` 与 `autoInstallUpdates: false`，防止上游自动覆盖）；
    - 前往 Antigravity **「自定义 → 插件 → Agy Powertools」** 关闭或卸载旧版插件后，AG Forge 将在 **3 秒内自动无缝接管**全部原生面板与工作区图谱能力。
@@ -185,20 +188,21 @@ antigravity-forge-hub/
 │   │   └── LICENSE
 │   ├── rules/AGENTS.md
 │   ├── lib/
-│   │   ├── extensions-manager.mjs   # 全作用域插件与技能盘点、启停及多重护栏安全移除引擎
-│   │   ├── forge-toolchain.mjs      # CodeGraph/Graphify 状态、动作、旧版 Powertools 检测与配置迁移
+│   │   ├── extensions-manager.mjs   # 全作用域插件与技能盘点、启停及共享护栏安全移除引擎
+│   │   ├── forge-paths.mjs          # 零依赖叶模块（供 SessionStart 与工具链共享，避免冷启动解析多语包）
+│   │   ├── forge-toolchain.mjs      # CodeGraph/Graphify/Fast 状态、动作、旧版共存检测与配置迁移
+│   │   ├── host-guard.mjs           # 纯 Node 零依赖 PreToolUse 宿主安全护栏与共享受保护路径核心
+│   │   ├── session-hook.mjs         # 纯 Node 单进程二合一 SessionStart（极速快照 + 轻探针合并输出）
 │   │   ├── native-host.mjs / native-client.js / native-ui.js / native-panels.js
 │   │   ├── sidecar-ui.mjs           # AG Forge 辅助侧栏快捷中枢 UI
 │   │   ├── locales/                 # 13 种界面语言本地化词库
 │   │   └── vendor/                  # 日历等 MIT 第三方前端依赖许可
 │   ├── sidecars/forge-panel/
 │   │   ├── sidecar.json
-│   │   ├── run-sidecar.cmd          # 跨机零依赖 Node/Antigravity 运行时自动引导
 │   │   └── main.mjs
 │   ├── scripts/
-│   │   ├── hook_host_guard.py / hook_session_probe.py / run-python-hook.cmd
-│   │   ├── run-fast-mcp.cmd / run-fast-session.cmd / fast-session-entry.mjs
-│   │   ├── run-codegraph-mcp.cmd    # 跨机 CodeGraph MCP 自动发现引导
+│   │   ├── ag-run.cmd               # 唯一跨机零硬编码运行时总线（sidecar / fast-mcp / hook-* / codegraph-mcp）
+│   │   ├── run-python-hook.cmd      # 热升级向后兼容极简转发垫片（转发至 ag-run.cmd）
 │   │   ├── update_policy.json
 │   │   ├── fork-session.mjs / launch-windows.mjs / launch-windows-silent.vbs / launch-macos.mjs
 │   │   └── relaunch-worker.mjs / sync.mjs / external-agent-mcp.mjs / telemetry-hook.mjs

@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "ag-forge",
   "displayName": "AG Forge",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "logo": "assets/logo.svg",
   "description": "一体化 Antigravity 原生工作台与极速图谱研发套件：深度融合 agy-fast 批处理加速 MCP 与极速快照、13 语原生汉化、概览额度/热力图/模型价格看板、5h/周额度双环与对话累计 Token、速率弹窗可拖动推理强度拉伸条、设置页插件与技能安全管理、小米澎湃 OS 4 状态荧光、免 TUN 零黑窗直启代理、CodeGraph/Graphify 双轨图谱、无损分支会话与宿主安全防护。",
   "author": {

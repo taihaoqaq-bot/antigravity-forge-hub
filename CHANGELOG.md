@@ -2,6 +2,15 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
+## [v2.2.0] - 2026-12-05
+
+### 内置融合 `INK-Q/agy-fast` 与单一总线 / 纯 Node 内嵌架构重构
+- **原生内置融合 `INK-Q/agy-fast`（`v0.3.4`，MIT）**：在 `plugins/ag-forge/fast/` 内置零依赖批处理加速 MCP 服务器与极速工作区快照，`mcp_config.json` 新增 `"fast"` 服务器（5 个高频工具 `batch_search`、`quick_outline`、`read_slices`、`apply_edits`、`run_checks` 默认 `eager: true`），显著减少多文件查改回合与 Token 消耗；支持旧版独立 `agy-fast` 共存检测与自动礼让，并禁用上游自动更新覆盖。
+- **跨机引导层 5 合 1（`scripts/ag-run.cmd`）**：将原先分散的 5 份引导脚本收敛为单一跨机运行时总线 `scripts/ag-run.cmd`（支持 `sidecar` / `fast-mcp` / `hook-session` / `hook-guard` / `codegraph-mcp` 统一调度），自动适配 `%AG_TOOLS_ROOT%`、系统 `PATH`、官方 `agy-node` 与 `Antigravity.exe`（`ELECTRON_RUN_AS_NODE=1`），并保留 6 行向后兼容垫片 `run-python-hook.cmd` 保证老会话热升级平滑不中断。
+- **`SessionStart` 二合一单进程融合（冷启动提速 ~38%）**：新增纯 Node 单进程引擎 `lib/session-hook.mjs` 并抽离零依赖叶模块 `lib/forge-paths.mjs` 避免拉起多语词库，单次进程内合并生成「工作区极速快照 + AG Forge 图谱/维护探针」1 条紧凑系统消息，实测冷启动耗时从双进程 `~303 ms` 降至 **`~186 ms`**。
+- **`PreToolUse` 安全护栏纯 Node 化并复用到全插件（`lib/host-guard.mjs`）**：将宿主防误杀与防篡改护栏重写为零依赖纯 Node 模块 `lib/host-guard.mjs`，彻底消除核心常驻链路对 Python 的依赖（无 Python 的陌生电脑亦可 100% 运行安全护栏），同步覆盖 `apply_edits`、`run_checks` 与 `call_mcp_tool` 转发调用，并复用到 `extensions-manager.mjs` 形成单一安全真相源。
+- **规则与工作台升级**：精炼更新 `rules/AGENTS.md`（`925` 字节 <= 1,024）并新增 `skills/ag-dev-forge/references/05-agy-fast-routing.md` 路由速查；工作台概览引擎条与「图谱与工作区」新增 **Fast 批处理加速** 状态指示与完整 MIT 第三方许可致谢。
+
 ## [v2.1.1] - 2026-12-05
 
 ### 免 TUN 零黑窗直启托管与全场景跨机环境零依赖适配

@@ -1,6 +1,6 @@
 {
   "name": "antigravity-forge-hub",
-  "description": "AG Forge all-in-one native Antigravity workbench: 13-language localization, unified overview quota/pricing dashboard, speed-popover reasoning effort slider, plugins & skills manager, HyperOS 4 aura, no-TUN proxy, and CodeGraph/Graphify engineering suite.",
+  "description": "AG Forge all-in-one native Antigravity workbench: built-in agy-fast batch accelerator, unified runtime bus, pure-Node hooks, 13-language localization, overview quota/pricing dashboard, speed-popover effort slider, plugins & skills manager, HyperOS 4 aura, no-TUN direct launch, and CodeGraph/Graphify suite.",
   "owner": {
     "name": "taihaoqaq-bot",
     "url": "https://github.com/taihaoqaq-bot"
@@ -9,13 +9,13 @@
     {
       "name": "ag-forge",
       "displayName": "AG Forge",
-      "version": "2.1.1",
-      "description": "一体化 Antigravity 原生工作台与图谱研发套件：集成 13 语原生汉化、概览额度/热力图/模型价格看板、5h/周额度双环与对话累计 Token、速率弹窗可拖动推理强度拉伸条、设置页插件与技能安全管理、小米澎湃 OS 4 状态荧光、免 TUN 独立代理、CodeGraph/Graphify 双轨图谱、无损分支会话与宿主安全防护。",
+      "version": "2.2.0",
+      "description": "一体化 Antigravity 原生工作台与极速图谱研发套件：深度融合 agy-fast 批处理加速 MCP 与极速快照、13 语原生汉化、概览额度/热力图/模型价格看板、5h/周额度双环与对话累计 Token、速率弹窗可拖动推理强度拉伸条、设置页插件与技能安全管理、小米澎湃 OS 4 状态荧光、免 TUN 零黑窗直启代理、CodeGraph/Graphify 双轨图谱、无损分支会话与宿主安全防护。",
       "logo": "https://raw.githubusercontent.com/taihaoqaq-bot/antigravity-forge-hub/main/plugins/ag-forge/assets/logo.svg",
       "source": {
         "type": "archive",
-        "url": "https://github.com/taihaoqaq-bot/antigravity-forge-hub/releases/download/v2.1.1/ag-forge-v2.1.1.zip",
-        "sha256": "ade0f4753aa3bc203a85967489f704859e00b278917162f3f211990c892f4b32"
+        "url": "https://github.com/taihaoqaq-bot/antigravity-forge-hub/releases/download/v2.2.0/ag-forge-v2.2.0.zip",
+        "sha256": "2f816074e58090eee4a2404e5f0d0a882276c03884800348ff1bebb6ac1616d5"
       },
       "author": {
         "name": "taihaoqaq-bot",
@@ -26,10 +26,12 @@
       "license": "MIT",
       "keywords": [
         "ag-forge",
+        "agy-fast",
         "antigravity",
         "codegraph",
         "graphify",
         "knowledge-graph",
+        "batch-accelerator",
         "telemetry",
         "quota",
         "effort-slider",

@@ -1,9 +1,15 @@
 import { execFile } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { atomicWriteJson } from './atomic-fs.mjs';
+import {
+  isLegacyFastEnabled,
+  isLegacyPowertoolsEnabled,
+  readJsonSafe,
+  resolveForgeDataLayout
+} from './forge-paths.mjs';
 import {
   createSettingsStore,
   DEFAULT_SETTINGS,
@@ -11,6 +17,8 @@ import {
   FORGE_WORKFLOW_MODES,
   normalizeSettings
 } from './settings.mjs';
+
+export { isLegacyFastEnabled, isLegacyPowertoolsEnabled, readJsonSafe, resolveForgeDataLayout };
 
 const DEFAULT_PLUGIN_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const CG_FLAGS = Object.freeze(['--liftoff-only', '--disable-warning=ExperimentalWarning', '--max-semi-space-size=16']);
@@ -26,16 +34,6 @@ export const DEFAULT_WORKFLOW_SETTINGS = Object.freeze({
 
 let actionInFlight = false;
 
-export function readJsonSafe(filePath, fallback = null) {
-  try {
-    if (!filePath || !existsSync(filePath)) return fallback;
-    const raw = readFileSync(filePath, 'utf8').replace(/^\uFEFF/, '');
-    return JSON.parse(raw);
-  } catch {
-    return fallback;
-  }
-}
-
 function getToolsPaths(env = process.env) {
   const toolsRoot = String(env?.AG_TOOLS_ROOT || 'C:\\Tools').trim().replace(/[\\/]+$/, '');
   return {
@@ -45,61 +43,6 @@ function getToolsPaths(env = process.env) {
     cgPkgJson: join(toolsRoot, 'codegraph', 'current', 'lib', 'package.json'),
     graphifyExe: join(toolsRoot, 'uv-tools', 'graphifyy', 'Scripts', 'graphify.exe')
   };
-}
-
-function isInsideOrSameDir(parentDir, candidateDir) {
-  if (!parentDir || !candidateDir) return false;
-  const p = resolve(parentDir);
-  const c = resolve(candidateDir);
-  const rel = relative(process.platform === 'win32' ? p.toLowerCase() : p, process.platform === 'win32' ? c.toLowerCase() : c);
-  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
-}
-
-export function resolveForgeDataLayout({ home = homedir(), env = process.env, dataDir = '', sidecarDataDir = '' } = {}) {
-  const resolvedHome = resolve(home);
-  const defaultPluginData = join(resolvedHome, '.gemini', 'antigravity', 'plugin_data', 'ag-forge');
-  const sidecarBase = join(resolvedHome, '.gemini', 'antigravity', 'sidecar_data');
-  const defaultSidecarData = join(sidecarBase, 'ag-forge', 'forge-panel', 'data');
-  const execDataEnv = String(env?.ANTIGRAVITY_EXECUTABLE_DATA_DIR || '').trim();
-  const explicitPluginEnv = String(env?.AG_FORGE_DATA_DIR || '').trim();
-
-  if (dataDir || sidecarDataDir) {
-    return {
-      pluginDataDir: resolve(dataDir || explicitPluginEnv || defaultPluginData),
-      sidecarDataDir: resolve(sidecarDataDir || (execDataEnv || defaultSidecarData))
-    };
-  }
-
-  if (execDataEnv && !isInsideOrSameDir(sidecarBase, execDataEnv)) {
-    const isolatedRoot = resolve(execDataEnv);
-    return {
-      pluginDataDir: explicitPluginEnv ? resolve(explicitPluginEnv) : isolatedRoot,
-      sidecarDataDir: join(isolatedRoot, 'forge-panel-data')
-    };
-  }
-
-  return {
-    pluginDataDir: explicitPluginEnv ? resolve(explicitPluginEnv) : defaultPluginData,
-    sidecarDataDir: execDataEnv ? resolve(execDataEnv) : defaultSidecarData
-  };
-}
-
-export function isLegacyPowertoolsEnabled(home = homedir()) {
-  const resolvedHome = resolve(home);
-  const configDir = join(resolvedHome, '.gemini', 'config');
-  const ptManifest = join(configDir, 'plugins', 'agy-powertools', 'plugin.json');
-  if (!existsSync(ptManifest)) return false;
-  const config = readJsonSafe(join(configDir, 'config.json'), {});
-  return config?.plugins?.['agy-powertools']?.enabled !== false;
-}
-
-export function isLegacyFastEnabled(home = homedir()) {
-  const resolvedHome = resolve(home);
-  const configDir = join(resolvedHome, '.gemini', 'config');
-  const fastManifest = join(configDir, 'plugins', 'agy-fast', 'plugin.json');
-  if (!existsSync(fastManifest)) return false;
-  const config = readJsonSafe(join(configDir, 'config.json'), {});
-  return config?.plugins?.['agy-fast']?.enabled !== false;
 }
 
 export function sanitizeWorkflowSettings(raw = {}) {
@@ -334,7 +277,7 @@ export function getForgeStatus(
   });
 
   return {
-    version: pkg?.version || manifest?.version || '2.1.1',
+    version: pkg?.version || manifest?.version || '2.2.0',
     toolsRoot,
     codegraph: {
       ready: cgNodeOk && cgCliOk,

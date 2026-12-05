@@ -4,16 +4,17 @@
     "/d",
     "/s",
     "/c",
-    "run-sidecar.cmd"
+    "..\\..\\scripts\\ag-run.cmd",
+    "sidecar"
   ],
   "env": {
-    "AG_FORGE_VERSION": "2.1.1",
+    "AG_FORGE_VERSION": "2.2.0",
     "CODEGRAPH_TELEMETRY": "0",
     "NODE_USE_ENV_PROXY": "0"
   },
   "restart_policy": "always",
   "display_name": "AG Forge",
-  "description": "AG Forge 原生图谱与极速研发工作台：内置 agy-fast 批处理加速 MCP 与极速快照、零黑窗免 TUN 启动托管、速率弹窗推理强度拉伸条、插件与技能管理、概览额度与价格看板、CodeGraph/Graphify 图谱引擎与澎湃状态荧光。",
+  "description": "AG Forge v2.2.0 原生图谱与极速研发工作台：内置 agy-fast 批处理加速 MCP 与单进程融合快照、纯 Node 零依赖宿主安全护栏、零黑窗免 TUN 启动托管、速率弹窗推理强度拉伸条、插件与技能管理、概览额度与价格看板、CodeGraph/Graphify 图谱引擎与澎湃状态荧光。",
   "has_web_ui": true,
   "agent_permissions": {
     "allows_user_interactions": false
