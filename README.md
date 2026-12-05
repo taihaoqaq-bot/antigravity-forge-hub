@@ -2,11 +2,11 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6.svg)](#环境要求)
-[![Version: v2.0.0](https://img.shields.io/badge/Version-v2.0.0-brightgreen.svg)](./CHANGELOG.md)
+[![Version: v2.1.0](https://img.shields.io/badge/Version-v2.1.0-brightgreen.svg)](./CHANGELOG.md)
 
-面向 **Windows Antigravity Desktop / CLI** 的开源一体式维护与全能原生 AI 研发工作台套件（**AG Forge v2.0.0**）：
+面向 **Windows Antigravity Desktop / CLI** 的开源一体式维护与全能原生 AI 研发工作台套件（**AG Forge v2.1.0**）：
 
-- **一体式原生工作台插件（`ag-forge` v2.0.0）**：将图谱驱动研发套件与基于 MIT 开源项目 [`WhiteBr1ck/agy-powertools`](https://github.com/WhiteBr1ck/agy-powertools) 融合重构的客户端增强引擎合二为一——单插件即可一站提供 **13 种界面语言原生汉化、本地用量看板、5h/周限额同心双环、对话累计 Token（`SessionTokensIcon`）、小米澎湃 OS 4 输入框状态荧光（`ComposerStatusAura`）、免 TUN 独立代理、无损会话分支（`branch-session`）、`CodeGraph` 单工具 MCP（`codegraph_explore`）、`Graphify` 跨模态文档/SQL/PDF 图谱、`图谱与工作区` 原生控制台、主会话 1x 五轴对抗自检（`agents: 0`）与内置 `ag-host-bridge` 宿主健康体检**。
+- **一体式原生工作台插件（`ag-forge` v2.1.0）**：将图谱驱动研发套件与基于 MIT 开源项目 [`WhiteBr1ck/agy-powertools`](https://github.com/WhiteBr1ck/agy-powertools) 融合重构的客户端增强引擎合二为一——单插件即可一站提供 **13 种界面语言原生汉化、概览一体化看板（订阅额度/热力图/模型价格）、5h/周限额同心双环、对话累计 Token（`SessionTokensIcon`）、速率弹窗内可拖动推理强度拉伸条、小米澎湃 OS 4 输入框状态荧光（`ComposerStatusAura`）、设置页「插件与技能」全作用域管理、免 TUN 独立代理、无损会话分支（`branch-session`）、`CodeGraph` 单工具 MCP（`codegraph_explore`）、`Graphify` 跨模态文档/SQL/PDF 图谱、`图谱与工作区` 原生控制台、主会话 1x 五轴对抗自检（`agents: 0`）与内置 `ag-host-bridge` 宿主健康体检**。
 - **客户端长效运维中心**：桌面 `Antigravity汉化维护.bat`（菜单 `1`–`9` + `0`），联动社区汉化去重、`antigravity-context-viewer` 顶部表盘与压缩复水、双层免 TUN 代理同步、工具链部署与开机守护。
 
 ---
@@ -18,7 +18,7 @@ flowchart TD
     BAT["桌面 Antigravity汉化维护.bat (菜单 1-9, 选项 1 与 9 联动)"] --> MPS["%LOCALAPPDATA%/Antigravity-maintenance/maintain.ps1"]
     MPS --> TOOLS["纯 ASCII 工具链 (%AG_TOOLS_ROOT%, 默认 C:/Tools)"]
     MPS --> STATE["只读状态文件 (state.json / toolchain-status.json / *-status.txt)"]
-    FORGE["一体式原生插件: plugins/ag-forge/ (v2.0.0)"] --> UI["原生 AG Forge 工作台 + 澎湃 OS 4 荧光 + 免 TUN + 汉化/额度/Token"]
+    FORGE["一体式原生插件: plugins/ag-forge/ (v2.1.0)"] --> UI["原生 AG Forge 工作台 + 澎湃 OS 4 荧光 + 免 TUN + 额度/Token/强度滑块"]
     FORGE --> SC["Sidecar 快捷中枢: forge-panel (辅助侧栏 + 旧版 Powertools 礼让检测)"]
     FORGE --> CG["CodeGraph MCP (单工具 codegraph_explore)"]
     FORGE --> GR["Graphify CLI (Docs/SQL/PDF/ADR, 0 常驻 MCP 税)"]
@@ -51,7 +51,7 @@ flowchart TD
 2. 安装器会自动完成：
    - 部署 `maintain.ps1`、`guard-supervisor.ps1`、`stage-localize.js` 至 `%LOCALAPPDATA%\Antigravity-maintenance\`（旧脚本自动备份为 `*.pre-install.bak`）；
    - 生成桌面的 CP936/GBK `Antigravity汉化维护.bat` 与开机守护快捷方式；
-   - 部署一体式插件 `ag-forge`（v2.0.0）至 `%USERPROFILE%\.gemini\config\plugins\ag-forge\`（自动将 `C:/Tools` 替换渲染至 `mcp_config.json` 与 `sidecars/forge-panel/sidecar.json`）；由于 `ag-host-bridge` 已内置进 `plugins/ag-forge/skills/ag-host-bridge/`，安装器会自动跳过并清理旧版独立冗余副本；
+   - 部署一体式插件 `ag-forge`（v2.1.0）至 `%USERPROFILE%\.gemini\config\plugins\ag-forge\`（自动将 `C:/Tools` 替换渲染至 `mcp_config.json` 与 `sidecars/forge-panel/sidecar.json`）；由于 `ag-host-bridge` 已内置进 `plugins/ag-forge/skills/ag-host-bridge/`，安装器会自动跳过并清理旧版独立冗余副本；
    - 自动下载部署 `CodeGraph` 与 `Graphify` 并运行 `agy plugin validate --strict` 严格校验。
 
 ### 方式二：通过 Antigravity CLI / `marketplace.json` 安装
@@ -62,8 +62,8 @@ flowchart TD
   ```
 - **通过仓库级 `marketplace.json` 目录清单与发布打包**：
   - 仓库根目录提供符合 Antigravity 官方 `archive` 规范的 [marketplace.json](./marketplace.json)；
-  - 执行 `py -X utf8 .\scripts\build_release_zip.py` 可自动将 `plugins/ag-forge/` 打包为根目录直含 `plugin.json` 的 `dist/ag-forge-v2.0.0.zip` 并原子回填真实 SHA-256；
-  - 将代码推送并发布 `v2.0.0` GitHub Release（上传 `dist/ag-forge-v2.0.0.zip`）后，即可触发 `agy plugin validate --strict marketplace.json` 在线市场校验与 `agy plugin install` 直接安装；本地开发阶段可先校验插件目录或构建包：
+  - 执行 `py -X utf8 .\scripts\build_release_zip.py` 可自动将 `plugins/ag-forge/` 打包为根目录直含 `plugin.json` 的 `dist/ag-forge-v2.1.0.zip` 并原子回填真实 SHA-256；
+  - 将代码推送并发布 `v2.1.0` GitHub Release（上传 `dist/ag-forge-v2.1.0.zip`）后，即可触发 `agy plugin validate --strict marketplace.json` 在线市场校验与 `agy plugin install` 直接安装；本地开发阶段可先校验插件目录或构建包：
     ```powershell
     agy plugin validate --strict .\plugins\ag-forge
     ```
@@ -72,9 +72,9 @@ flowchart TD
 
 ## 从旧版 `Agy Powertools` 平滑迁移
 
-`AG Forge v2.0.0` 已完整内嵌原 **Agy Powertools** 的原生汉化、用量看板、5h/周额度双环、累计 Token、澎湃状态荧光、免 TUN 代理与无损会话分支，升级后**不再需要同时保留两个插件**：
+`AG Forge v2.1.0` 已完整内嵌原 **Agy Powertools** 的原生汉化、用量看板、5h/周额度双环、累计 Token、澎湃状态荧光、免 TUN 代理与无损会话分支，升级后**不再需要同时保留两个插件**：
 
-1. **防冲突自动礼让**：安装并启动 `AG Forge v2.0.0` 后，若检测到本机仍启用旧版 `agy-powertools`，AG Forge 会主动让出 CDP 页面注入与代理启动循环（仅安全启动图谱工具链中枢并在 Sidecar 展示横幅提醒），杜绝双注入冲突。
+1. **防冲突自动礼让**：安装并启动 `AG Forge v2.1.0` 后，若检测到本机仍启用旧版 `agy-powertools`，AG Forge 会主动让出 CDP 页面注入与代理启动循环（仅安全启动图谱工具链中枢并在 Sidecar 展示横幅提醒），杜绝双注入冲突。
 2. **自动配置迁移与 3 秒自动接管**：
    - 首次启动自动将 `%USERPROFILE%\.gemini\antigravity\plugin_data\agy-powertools\settings.json` 及历史 `sidecar_data` 中的代理（`proxyEnabled` / `proxyUrl`）、澎湃状态荧光（`composerStatusAura`）、双环额度（`composerQuotaWindow`）、语言与工作流设置无损迁移到 `plugin_data/ag-forge/settings.json`（同时锁定 `autoCheckUpdates: false` 与 `autoInstallUpdates: false`，防止上游自动覆盖）；
    - 前往 Antigravity **「自定义 → 插件 → Agy Powertools」** 关闭或卸载旧版插件后，AG Forge 将在 **3 秒内自动无缝接管**全部原生面板与工作区图谱能力。
@@ -147,7 +147,7 @@ antigravity-forge-hub/
 │   ├── maintain.ps1
 │   └── stage-localize.js
 ├── scripts/
-│   └── build_release_zip.py         # 打包 dist/ag-forge-v2.0.0.zip 并回填 marketplace.json SHA-256
+│   └── build_release_zip.py         # 打包 dist/ag-forge-v<version>.zip 并回填 marketplace.json SHA-256
 ├── plugins/ag-forge/
 │   ├── README.md
 │   ├── THIRD_PARTY_NOTICES.md

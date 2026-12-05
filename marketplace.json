@@ -9,13 +9,13 @@
     {
       "name": "ag-forge",
       "displayName": "AG Forge",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "description": "一体化 Antigravity 原生工作台与图谱研发套件：集成原生汉化、5h/周额度双环与对话累计 Token、小米澎湃 OS 4 输入框状态荧光、免 TUN 独立代理、CodeGraph 实时代码图谱、Graphify 文档索引、无损分支会话与宿主安全防护。",
       "logo": "https://raw.githubusercontent.com/taihaoqaq-bot/antigravity-forge-hub/main/plugins/ag-forge/assets/logo.svg",
       "source": {
         "type": "archive",
-        "url": "https://github.com/taihaoqaq-bot/antigravity-forge-hub/releases/download/v2.0.0/ag-forge-v2.0.0.zip",
-        "sha256": "e743eb6b55dc16919b25e004146ed53593f2c4ae1f5f09f916b44857ca688591"
+        "url": "https://github.com/taihaoqaq-bot/antigravity-forge-hub/releases/download/v2.1.0/ag-forge-v2.1.0.zip",
+        "sha256": "5c8c746527e2ea4568ee10d8da89d09367556bca19f9ac264635a58e84e006ea"
       },
       "author": {
         "name": "taihaoqaq-bot",
