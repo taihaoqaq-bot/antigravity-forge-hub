@@ -990,6 +990,55 @@
         .pt-forge-row{padding:9px 12px}
       }
       @media (prefers-reduced-motion:reduce){.pt-forge-pill[data-tone=info] i,.pt-forge-badge[data-tone=info] i{animation:none}}
+      .pt-extmgr{display:flex;flex-direction:column;gap:12px;min-width:0}
+      .pt-extmgr-stats{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+      .pt-extmgr-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+      .pt-extmgr-filters{display:inline-flex;align-items:center;flex-wrap:wrap;gap:4px;padding:3px;border:1px solid var(--border);border-radius:10px;background:color-mix(in srgb,var(--secondary) 55%,transparent)}
+      .pt-extmgr-filter-btn{border:0;background:transparent;color:var(--muted-foreground);font:inherit;font-size:12px;line-height:1.2;padding:5px 10px;border-radius:7px;cursor:pointer;white-space:nowrap;transition:background-color 150ms ease,color 150ms ease}
+      .pt-extmgr-filter-btn:hover{color:var(--foreground)}
+      .pt-extmgr-filter-btn[aria-pressed="true"]{background:var(--background);color:var(--foreground);font-weight:var(--agy-fw-semibold,600);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+      .pt-extmgr-search-wrap{display:flex;align-items:center;gap:6px;flex:1 1 200px;max-width:340px;margin-left:auto}
+      .pt-extmgr-search-box{position:relative;display:flex;align-items:center;flex:1 1 auto;min-width:0}
+      .pt-extmgr-search-box svg{position:absolute;left:9px;color:var(--muted-foreground);pointer-events:none}
+      .pt-extmgr-search-input{width:100%;height:30px;padding:0 10px 0 28px;border:1px solid var(--border);border-radius:8px;background:var(--background);color:var(--foreground);font:inherit;font-size:12px}
+      .pt-extmgr-search-input:focus-visible{outline:2px solid var(--ring,var(--primary));outline-offset:1px}
+      .pt-extmgr-alert{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:color-mix(in srgb,var(--secondary) 48%,transparent);font-size:12.5px;line-height:1.45;color:var(--foreground)}
+      .pt-extmgr-alert[data-tone="ok"]{border-color:color-mix(in srgb,var(--success,#16a34a) 42%,var(--border));background:color-mix(in srgb,var(--success,#16a34a) 10%,transparent)}
+      .pt-extmgr-alert[data-tone="warn"]{border-color:color-mix(in srgb,var(--warning,#d97706) 45%,var(--border));background:color-mix(in srgb,var(--warning,#d97706) 10%,transparent)}
+      .pt-extmgr-alert[data-tone="error"]{border-color:color-mix(in srgb,var(--error,#dc2626) 45%,var(--border));background:color-mix(in srgb,var(--error,#dc2626) 10%,transparent)}
+      .pt-extmgr-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 2px 0;font-size:12.5px;font-weight:var(--agy-fw-semibold,600);color:var(--foreground)}
+      .pt-extmgr-group-count{font-size:11.5px;font-weight:500;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+      .pt-extmgr-list{display:flex;flex-direction:column;gap:8px;min-width:0}
+      .pt-extmgr-card{display:flex;flex-direction:column;gap:7px;padding:11px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card);min-width:0;transition:border-color 160ms ease}
+      .pt-extmgr-card:hover{border-color:color-mix(in srgb,var(--foreground) 22%,var(--border))}
+      .pt-extmgr-card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;min-width:0}
+      .pt-extmgr-title-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0;flex:1 1 220px}
+      .pt-extmgr-title{font-size:13.5px;font-weight:var(--agy-fw-semibold,600);color:var(--foreground);line-height:1.35;overflow-wrap:anywhere}
+      .pt-extmgr-ver{font-size:11px;color:var(--muted-foreground);font-family:var(--font-mono,ui-monospace,SFMono-Regular,Consolas,monospace);font-variant-numeric:tabular-nums}
+      .pt-extmgr-tag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:9999px;font-size:11px;line-height:1;white-space:nowrap;border:1px solid var(--border);color:var(--muted-foreground);background:color-mix(in srgb,var(--secondary) 46%,transparent)}
+      .pt-extmgr-tag[data-tone="ok"]{color:var(--pt-success-text,var(--foreground));border-color:color-mix(in srgb,var(--success,#16a34a) 38%,var(--border));background:color-mix(in srgb,var(--success,#16a34a) 11%,transparent)}
+      .pt-extmgr-tag[data-tone="info"]{color:var(--foreground);border-color:color-mix(in srgb,var(--primary,#6366f1) 36%,var(--border));background:color-mix(in srgb,var(--primary,#6366f1) 10%,transparent)}
+      .pt-extmgr-tag[data-tone="warn"]{color:var(--foreground);border-color:color-mix(in srgb,var(--warning,#d97706) 44%,var(--border));background:color-mix(in srgb,var(--warning,#d97706) 12%,transparent)}
+      .pt-extmgr-tag[data-tone="danger"]{color:var(--pt-error-text,var(--foreground));border-color:color-mix(in srgb,var(--error,#dc2626) 42%,var(--border));background:color-mix(in srgb,var(--error,#dc2626) 11%,transparent)}
+      .pt-extmgr-desc{font-size:12px;line-height:1.5;color:var(--muted-foreground);overflow-wrap:anywhere}
+      .pt-extmgr-chips{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+      .pt-extmgr-chip{display:inline-flex;align-items:center;height:20px;padding:0 7px;border-radius:6px;background:color-mix(in srgb,var(--foreground) 6%,transparent);color:var(--muted-foreground);font-size:11px;line-height:1;font-variant-numeric:tabular-nums}
+      .pt-extmgr-sublist{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,var(--secondary) 45%,transparent);border:1px solid color-mix(in srgb,var(--border) 70%,transparent);font-size:11.5px;color:var(--foreground)}
+      .pt-extmgr-subitem{padding:2px 6px;border-radius:5px;background:var(--background);border:1px solid var(--border);font-family:var(--font-mono,ui-monospace,SFMono-Regular,Consolas,monospace);font-size:11px}
+      .pt-extmgr-card-foot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding-top:2px;min-width:0}
+      .pt-extmgr-path{font-size:11px;color:var(--muted-foreground);font-family:var(--font-mono,ui-monospace,SFMono-Regular,Consolas,monospace);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:460px;min-width:0;flex:1 1 180px;user-select:text}
+      .pt-extmgr-actions{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;flex-shrink:0;margin-left:auto}
+      .pt-extmgr-danger-btn{border:1px solid color-mix(in srgb,var(--error,#dc2626) 36%,var(--border));background:color-mix(in srgb,var(--error,#dc2626) 8%,transparent);color:var(--pt-error-text,var(--error,#dc2626));border-radius:8px;height:28px;padding:0 10px;font:inherit;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:background-color 150ms ease,border-color 150ms ease,opacity 150ms ease}
+      .pt-extmgr-danger-btn:hover:not(:disabled){background:color-mix(in srgb,var(--error,#dc2626) 16%,transparent);border-color:color-mix(in srgb,var(--error,#dc2626) 58%,var(--border))}
+      .pt-extmgr-danger-btn:disabled{opacity:.42;cursor:not-allowed}
+      @container agy-page (max-width:640px){
+        .pt-extmgr-search-wrap{max-width:none;margin-left:0;width:100%}
+        .pt-extmgr-actions{margin-left:0}
+      }
+      @container agy-qp (max-width:520px){
+        .pt-extmgr-search-wrap{max-width:none;margin-left:0;width:100%}
+        .pt-extmgr-actions{margin-left:0}
+      }
 `;document.head.append(style);
     const activeTabTransitions=new WeakMap();
     const tabDirection=(tabs,current,next)=>Math.sign(tabs.indexOf(next)-tabs.indexOf(current));
@@ -1507,7 +1556,7 @@
         h('span',{className:'pt-dot-progress-dots','aria-hidden':true},...dots));
     };
     const QUICK_TABS=['overview','forge','requests','errors','quota','pricing','settings'];
-    const SETTINGS_CATS=['general','beams','features','accounts','system','beta'];
+    const SETTINGS_CATS=['general','beams','features','accounts','plugins','system','beta'];
     const savedUiKeys=new Map();
     const readSavedUiKey=(key,validList,fallback)=>{
       if(savedUiKeys.has(key)){
@@ -7402,6 +7451,333 @@
               onClick:()=>{env.openManagementTab('subagents');}
             },text('查看全部','View all')))));
     }
+    const toLocalFileUri=raw=>{
+      const s=String(raw||'').trim();
+      if(!s)return '';
+      if(/^file:\/\//i.test(s))return s;
+      const fwd=s.replace(/\\/g,'/');
+      const prefix=/^[A-Za-z]:\//.test(fwd)?'file:///':'file://';
+      return prefix+encodeURI(fwd);
+    };
+    function RemoveExtensionModal({target,busy,error,onConfirm,onCancel}){
+      const isPlugin=target?.kind==='plugin';
+      const item=target?.item||null;
+      const itemName=item?.displayName||item?.name||item?.dirName||'';
+      const isPowertools=Boolean(isPlugin&&item?.name==='agy-powertools');
+      const isSymlink=Boolean(!isPlugin&&item?.isSymlink);
+      const title=isPlugin?text('确认卸载插件','Confirm plugin uninstall'):text('确认删除技能','Confirm skill deletion');
+      return h(ModalFrame,{open:Boolean(target&&item),title,onClose:busy?undefined:onCancel,testId:'agy-remove-extension-dialog'},
+        item&&h('div',{className:'pt-stack',style:{gap:12}},
+          h('div',{style:{fontSize:13,lineHeight:1.6}},
+            isPlugin
+              ?text(`即将通过官方命令行卸载插件 ${itemName}。卸载后会从本地插件目录移除并失效，且不可撤销。`,`This runs agy plugin uninstall for ${itemName}. The plugin directory will be removed and cannot be undone.`)
+              :text(`即将移除技能 ${itemName}。`,`This will remove skill ${itemName}.`)),
+          isPowertools&&h('div',{className:'pt-acct-warn-box','data-testid':'agy-remove-powertools-warning'},
+            icon('warning',16,{style:{flexShrink:0,marginTop:2,color:'var(--warning)'}}),
+            h('span',null,text('卸载旧版 Agy Powertools 前，请确认你已在「设置 -> 账号与网络」生成桌面快捷方式 Antigravity (AG Forge).lnk，避免桌面上指向旧版启动脚本的快捷方式失效。','Before uninstalling legacy Agy Powertools, make sure you created Antigravity (AG Forge).lnk under Settings -> Accounts & Proxy so your desktop shortcut remains valid.'))),
+          !isPlugin&&h('div',{className:'pt-acct-warn-box'},
+            icon(isSymlink?'link':'warning',16,{style:{flexShrink:0,marginTop:2,color:isSymlink?'var(--primary)':'var(--warning)'}}),
+            h('span',null,isSymlink
+              ?text('检测到该技能为符号链接，本次仅移除链接入口本身，不会删除链接指向的原始文件夹内容。','This skill is a symbolic link. Only the link itself will be unlinked; the referenced source directory remains intact.')
+              :text('将从本地技能目录永久删除该技能文件夹及其中全部文件，请确认不再需要后继续。','This permanently deletes the skill folder and all files inside it from disk.'))),
+          item.path&&h('div',{style:{padding:'7px 10px',borderRadius:8,border:'1px solid var(--border)',background:'color-mix(in srgb,var(--secondary) 45%,transparent)',fontSize:11.5,fontFamily:'var(--font-mono,ui-monospace,SFMono-Regular,Consolas,monospace)',wordBreak:'break-all',color:'var(--muted-foreground)',userSelect:'text'}},item.path),
+          error&&h('div',{role:'alert',className:'text-error',style:{fontSize:12}},error),
+          h('div',{style:{display:'flex',justifyContent:'flex-end',gap:8,paddingTop:4}},
+            h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:busy,'data-testid':'agy-remove-ext-cancel',onClick:onCancel},t('取消')),
+            h('button',{type:'button',className:'pt-extmgr-danger-btn',disabled:busy,'data-testid':'agy-remove-ext-confirm',onClick:onConfirm},
+              busy?(isPlugin?text('卸载中…','Uninstalling…'):text('删除中…','Deleting…')):(isPlugin?text('确认卸载','Uninstall plugin'):text('确认删除','Delete skill'))))));
+    }
+    function ExtensionsManagerPanel(){
+      const [data,setData]=R.useState(null);
+      const [loading,setLoading]=R.useState(true);
+      const [busyKey,setBusyKey]=R.useState('');
+      const [filter,setFilter]=R.useState('all');
+      const [query,setQuery]=R.useState('');
+      const [expandedPlugins,setExpandedPlugins]=R.useState({});
+      const [feedback,setFeedback]=R.useState(null);
+      const [confirmTarget,setConfirmTarget]=R.useState(null);
+      const [modalBusy,setModalBusy]=R.useState(false);
+      const [modalError,setModalError]=R.useState('');
+
+      const loadList=async({silent=false}={})=>{
+        if(!silent)setLoading(true);
+        try{
+          const res=await env.request('extensions.list',{conversationId:env.currentId?.()||''});
+          setData(res);
+          if(!silent)setFeedback(prev=>prev?.tone==='error'?null:prev);
+        }catch(err){
+          setFeedback({tone:'error',text:err?.message||text('加载已安装插件与技能失败','Failed to load installed plugins and skills')});
+        }finally{
+          setLoading(false);
+        }
+      };
+
+      R.useEffect(()=>{void loadList();},[]);
+
+      const revealItem=async item=>{
+        const uri=item?.fileUri||toLocalFileUri(item?.path);
+        if(!uri)return;
+        try{
+          await env.request('file.reveal',{uri});
+        }catch(err){
+          setFeedback({tone:'error',text:err?.message||text('打开目录失败','Failed to open directory')});
+        }
+      };
+
+      const togglePlugin=async plugin=>{
+        if(!plugin||busyKey)return;
+        const key=`toggle:${plugin.name}`;
+        setBusyKey(key);
+        setFeedback(null);
+        try{
+          await env.request('extensions.togglePlugin',{name:plugin.name,enable:!plugin.enabled});
+          await loadList({silent:true});
+          setFeedback({
+            tone:'ok',
+            text:!plugin.enabled
+              ?text(`已启用插件 ${plugin.displayName||plugin.name}`,`Enabled ${plugin.displayName||plugin.name}`)
+              :text(`已停用插件 ${plugin.displayName||plugin.name}`,`Disabled ${plugin.displayName||plugin.name}`)
+          });
+        }catch(err){
+          setFeedback({tone:'error',text:err?.message||text('切换插件状态失败','Failed to toggle plugin')});
+        }finally{
+          setBusyKey('');
+        }
+      };
+
+      const executeRemoval=async()=>{
+        if(!confirmTarget?.item||modalBusy)return;
+        setModalBusy(true);
+        setModalError('');
+        try{
+          if(confirmTarget.kind==='plugin'){
+            const p=confirmTarget.item;
+            await env.request('extensions.uninstallPlugin',{name:p.name});
+            setConfirmTarget(null);
+            await loadList({silent:true});
+            setFeedback({tone:'ok',text:text(`已成功卸载插件 ${p.displayName||p.name}`,`Uninstalled plugin ${p.displayName||p.name}`)});
+          }else{
+            const s=confirmTarget.item;
+            const res=await env.request('extensions.removeSkill',{
+              path:s.path,
+              scope:s.scope,
+              workspace:data?.workspace||'',
+              conversationId:env.currentId?.()||''
+            });
+            setConfirmTarget(null);
+            await loadList({silent:true});
+            setFeedback({
+              tone:'ok',
+              text:res?.wasSymlink
+                ?text(`已移除符号链接技能 ${s.name}（源目录未受影响）`,`Unlinked symlink skill ${s.name} (source preserved)`)
+                :text(`已删除技能 ${s.name}`,`Deleted skill ${s.name}`)
+            });
+          }
+        }catch(err){
+          setModalError(err?.message||text('移除失败，请重试','Removal failed. Please try again.'));
+        }finally{
+          setModalBusy(false);
+        }
+      };
+
+      const q=query.trim().toLowerCase();
+      const matchText=(...parts)=>!q||parts.filter(Boolean).some(v=>String(v).toLowerCase().includes(q));
+      const allPlugins=Array.isArray(data?.plugins)?data.plugins:[];
+      const allSkills=Array.isArray(data?.skills)?data.skills:[];
+      const summary=data?.summary||{};
+
+      const filteredPlugins=(filter==='all'||filter==='plugins')
+        ?allPlugins.filter(p=>matchText(p.name,p.displayName,p.description,p.source,p.path,...(p.skills||[]),...(p.mcpServers||[])))
+        :[];
+      const filteredSkills=allSkills.filter(s=>{
+        if(filter==='plugins')return false;
+        if(filter==='user-skills'&&s.scope!=='user'&&s.scope!=='workspace')return false;
+        if(filter==='bundled-skills'&&s.scope!=='plugin'&&s.scope!=='builtin')return false;
+        return matchText(s.name,s.dirName,s.description,s.pluginName,s.pluginDisplayName,s.path);
+      });
+
+      const scopeBadge=s=>{
+        if(s.scope==='user')return {tone:'ok',label:text('全局独立','Global')};
+        if(s.scope==='workspace')return {tone:'info',label:text('工作区','Workspace')};
+        if(s.scope==='plugin')return {tone:s.pluginEnabled?'off':'warn',label:text(`插件: ${s.pluginDisplayName||s.pluginName}`,`Plugin: ${s.pluginDisplayName||s.pluginName}`)};
+        return {tone:'off',label:text('系统内置','Built-in')};
+      };
+
+      const showPluginsBlock=filter==='all'||filter==='plugins';
+      const showSkillsBlock=filter!=='plugins';
+
+      return h('div',{className:'pt-extmgr','data-testid':'agy-extensions-manager'},
+        h('div',{className:'pt-extmgr-stats','data-testid':'agy-extmgr-summary'},
+          h('span',{className:'pt-forge-badge','data-tone':'info'},text(`插件 ${summary.totalPlugins??allPlugins.length} (已启用 ${summary.enabledPlugins??allPlugins.filter(p=>p.enabled).length})`,`Plugins ${summary.totalPlugins??allPlugins.length} (${summary.enabledPlugins??allPlugins.filter(p=>p.enabled).length} enabled)`)),
+          h('span',{className:'pt-forge-badge','data-tone':'ok'},text(`独立技能 ${(summary.userSkills??0)+(summary.workspaceSkills??0)}`,`Standalone skills ${(summary.userSkills??0)+(summary.workspaceSkills??0)}`)),
+          h('span',{className:'pt-forge-badge'},text(`插件自带 ${summary.pluginSkills??0}`,`Plugin skills ${summary.pluginSkills??0}`)),
+          h('span',{className:'pt-forge-badge'},text(`系统内置 ${summary.builtinSkills??0}`,`Built-in ${summary.builtinSkills??0}`)),
+          (summary.duplicateSkills||0)>0&&h('span',{className:'pt-forge-badge','data-tone':'warn','data-testid':'agy-extmgr-dup-badge'},text(`发现 ${summary.duplicateSkills} 个重复同名技能`,`${summary.duplicateSkills} duplicate skill names`))),
+        h('div',{className:'pt-extmgr-toolbar'},
+          h('div',{className:'pt-extmgr-filters',role:'group','aria-label':text('筛选分类','Filter category')},
+            ...[
+              ['all',text('全部','All')],
+              ['plugins',text('插件','Plugins')],
+              ['user-skills',text('独立技能','User Skills')],
+              ['bundled-skills',text('插件与内置技能','Plugin & Built-in')]
+            ].map(([id,label])=>h('button',{
+              key:id,
+              type:'button',
+              className:'pt-extmgr-filter-btn',
+              'aria-pressed':filter===id,
+              'data-testid':`agy-extmgr-filter-${id}`,
+              onClick:()=>setFilter(id)
+            },label))),
+          h('div',{className:'pt-extmgr-search-wrap'},
+            h('div',{className:'pt-extmgr-search-box'},
+              icon('search',14,{'aria-hidden':true}),
+              h('input',{
+                type:'search',
+                className:'pt-extmgr-search-input',
+                value:query,
+                placeholder:text('筛选名称 / 描述 / 路径…','Filter name, description, or path…'),
+                'aria-label':text('筛选插件与技能','Filter plugins and skills'),
+                'data-testid':'agy-extmgr-search',
+                onChange:e=>setQuery(e?.target?.value??'')
+              })),
+            h(Uy,{
+              variant:'secondary',
+              size:'sm',
+              type:'button',
+              disabled:loading||Boolean(busyKey),
+              'data-testid':'agy-extmgr-refresh',
+              onClick:()=>{void loadList();}
+            },loading?text('刷新中…','Refreshing…'):text('刷新','Refresh')))),
+        feedback&&h('div',{className:'pt-extmgr-alert','data-tone':feedback.tone,role:feedback.tone==='error'?'alert':'status','data-testid':'agy-extmgr-feedback'},
+          h('span',null,feedback.text),
+          h(Uy,{variant:'ghost',size:'sm',type:'button',onClick:()=>setFeedback(null)},t('关闭'))),
+        data?.cliFallback&&h('div',{className:'pt-extmgr-alert','data-tone':'warn'},
+          h('span',null,text('当前通过本地只读扫描加载列表，部分状态请在刷新后核对。','Loaded via local read-only fallback scan.'))),
+        loading&&!data&&h('div',{className:'pt-card p-6 text-center pt-muted'},text('正在扫描已安装的插件与技能…','Scanning installed plugins and skills…')),
+        showPluginsBlock&&h(R.Fragment,null,
+          h('div',{className:'pt-extmgr-group-head'},
+            h('span',null,text('已安装插件','Installed Plugins')),
+            h('span',{className:'pt-extmgr-group-count'},`${filteredPlugins.length}`)),
+          filteredPlugins.length===0&&!loading
+            ?h('div',{className:'pt-card p-4 text-center pt-muted'},text('没有匹配的插件','No matching plugins'))
+            :h('div',{className:'pt-extmgr-list','data-testid':'agy-extmgr-plugin-list'},
+              ...filteredPlugins.map(p=>{
+                const expanded=Boolean(expandedPlugins[p.name]);
+                const toggling=busyKey===`toggle:${p.name}`;
+                const totalComponents=(p.skills?.length||0)+(p.rules?.length||0)+(p.mcpServers?.length||0)+(p.hooks?.length||0)+(p.agents?.length||0)+(p.sidecarCount||0);
+                return h('div',{key:`plugin:${p.name}:${p.path}`,className:'pt-extmgr-card','data-testid':`agy-ext-plugin-${p.name}`},
+                  h('div',{className:'pt-extmgr-card-top'},
+                    h('div',{className:'pt-extmgr-title-row'},
+                      h('span',{className:'pt-extmgr-title'},p.displayName||p.name),
+                      p.version&&h('span',{className:'pt-extmgr-ver'},`v${p.version}`),
+                      p.isSelf&&h('span',{className:'pt-extmgr-tag','data-tone':'info'},text('当前工作台','Current workbench')),
+                      p.isBuiltin&&h('span',{className:'pt-extmgr-tag','data-tone':'info'},text('系统内置','Built-in')),
+                      h('span',{className:'pt-extmgr-tag','data-tone':p.enabled?'ok':'off'},p.enabled?text('已启用','Enabled'):text('已停用','Disabled')),
+                      p.source==='antigravity-plugins-official'
+                        ?h('span',{className:'pt-extmgr-tag','data-tone':'info'},text('官方市场','Official Marketplace'))
+                        :h('span',{className:'pt-extmgr-tag'},text('本地插件','Local')))),
+                  p.description&&h('div',{className:'pt-extmgr-desc'},p.description),
+                  h('div',{className:'pt-extmgr-chips'},
+                    (p.skills?.length||0)>0&&h('span',{className:'pt-extmgr-chip'},text(`技能 ${p.skills.length}`,`${p.skills.length} skills`)),
+                    (p.rules?.length||0)>0&&h('span',{className:'pt-extmgr-chip'},text(`规则 ${p.rules.length}`,`${p.rules.length} rules`)),
+                    (p.mcpServers?.length||0)>0&&h('span',{className:'pt-extmgr-chip'},`MCP ${p.mcpServers.length}`),
+                    (p.hooks?.length||0)>0&&h('span',{className:'pt-extmgr-chip'},`Hook ${p.hooks.length}`),
+                    (p.agents?.length||0)>0&&h('span',{className:'pt-extmgr-chip'},text(`代理 ${p.agents.length}`,`${p.agents.length} agents`)),
+                    (p.sidecarCount||0)>0&&h('span',{className:'pt-extmgr-chip'},`Sidecar ${p.sidecarCount}`),
+                    totalComponents>0&&h(Uy,{
+                      variant:'ghost',
+                      size:'sm',
+                      type:'button',
+                      'data-testid':`agy-ext-plugin-expand-${p.name}`,
+                      onClick:()=>setExpandedPlugins(prev=>({...prev,[p.name]:!prev[p.name]}))
+                    },expanded?text('收起组件','Hide items'):text('查看组件','View items'))),
+                  expanded&&h('div',{className:'pt-extmgr-sublist'},
+                    ...(p.skills||[]).map(sk=>h('span',{key:`sk:${sk}`,className:'pt-extmgr-subitem'},`skill: ${sk}`)),
+                    ...(p.mcpServers||[]).map(m=>h('span',{key:`mcp:${m}`,className:'pt-extmgr-subitem'},`mcp: ${m}`)),
+                    ...(p.rules||[]).map(r=>h('span',{key:`rule:${r}`,className:'pt-extmgr-subitem'},`rule: ${r}`)),
+                    ...(p.hooks||[]).map(hk=>h('span',{key:`hook:${hk}`,className:'pt-extmgr-subitem'},`hook: ${hk}`)),
+                    ...(p.agents||[]).map(ag=>h('span',{key:`agent:${ag}`,className:'pt-extmgr-subitem'},`agent: ${ag}`))),
+                  h('div',{className:'pt-extmgr-card-foot'},
+                    h('span',{className:'pt-extmgr-path',title:p.path||''},p.path||'-'),
+                    h('div',{className:'pt-extmgr-actions'},
+                      !p.isSelf&&!p.isBuiltin&&h(Uy,{
+                        variant:'secondary',
+                        size:'sm',
+                        type:'button',
+                        disabled:Boolean(busyKey),
+                        'data-testid':`agy-ext-plugin-toggle-${p.name}`,
+                        onClick:()=>{void togglePlugin(p);}
+                      },toggling?text('处理中…','Working…'):(p.enabled?text('停用','Disable'):text('启用','Enable'))),
+                      p.path&&h(Uy,{
+                        variant:'ghost',
+                        size:'sm',
+                        type:'button',
+                        'data-testid':`agy-ext-plugin-reveal-${p.name}`,
+                        onClick:()=>{void revealItem(p);}
+                      },text('打开目录','Open folder')),
+                      h('button',{
+                        type:'button',
+                        className:'pt-extmgr-danger-btn',
+                        disabled:!p.removable||Boolean(busyKey),
+                        title:p.isSelf?text('请在原生自定义页面卸载正在运行中的 AG Forge','Uninstall active AG Forge from native Customizations'):p.isBuiltin?text('系统内置插件不可卸载','Built-in plugins cannot be uninstalled'):undefined,
+                        'data-testid':`agy-ext-plugin-uninstall-${p.name}`,
+                        onClick:()=>{
+                          setModalError('');
+                          setConfirmTarget({kind:'plugin',item:p});
+                        }
+                      },text('移除卸载','Uninstall')))));
+              }))),
+        showSkillsBlock&&h(R.Fragment,null,
+          h('div',{className:'pt-extmgr-group-head'},
+            h('span',null,text('已发现技能 (Skills)','Discovered Skills')),
+            h('span',{className:'pt-extmgr-group-count'},`${filteredSkills.length}`)),
+          filteredSkills.length===0&&!loading
+            ?h('div',{className:'pt-card p-4 text-center pt-muted'},text('没有匹配的技能','No matching skills'))
+            :h('div',{className:'pt-extmgr-list','data-testid':'agy-extmgr-skill-list'},
+              ...filteredSkills.map(s=>{
+                const sb=scopeBadge(s);
+                return h('div',{key:s.id,className:'pt-extmgr-card','data-testid':`agy-ext-skill-${s.scope}-${s.dirName}`},
+                  h('div',{className:'pt-extmgr-card-top'},
+                    h('div',{className:'pt-extmgr-title-row'},
+                      h('span',{className:'pt-extmgr-title'},s.name),
+                      s.dirName&&s.dirName!==s.name&&h('span',{className:'pt-extmgr-ver'},s.dirName),
+                      h('span',{className:'pt-extmgr-tag','data-tone':sb.tone},sb.label),
+                      s.duplicateCount>1&&h('span',{className:'pt-extmgr-tag','data-tone':'warn','data-testid':`agy-ext-skill-dup-${s.dirName}`},text(`重复同名 (${s.duplicateCount})`,`Duplicate (${s.duplicateCount})`)),
+                      s.isSymlink&&h('span',{className:'pt-extmgr-tag','data-tone':'info'},text('符号链接','Symlink')),
+                      s.fileCount>0&&h('span',{className:'pt-extmgr-tag'},text(`${s.fileCount} 个文件`,`${s.fileCount} files`)))),
+                  s.description&&h('div',{className:'pt-extmgr-desc'},s.description),
+                  h('div',{className:'pt-extmgr-card-foot'},
+                    h('span',{className:'pt-extmgr-path',title:s.path||''},s.path||'-'),
+                    h('div',{className:'pt-extmgr-actions'},
+                      s.path&&h(Uy,{
+                        variant:'ghost',
+                        size:'sm',
+                        type:'button',
+                        'data-testid':`agy-ext-skill-reveal-${s.scope}-${s.dirName}`,
+                        onClick:()=>{void revealItem(s);}
+                      },text('打开目录','Open folder')),
+                      s.removable
+                        ?h('button',{
+                          type:'button',
+                          className:'pt-extmgr-danger-btn',
+                          disabled:Boolean(busyKey),
+                          'data-testid':`agy-ext-skill-delete-${s.scope}-${s.dirName}`,
+                          onClick:()=>{
+                            setModalError('');
+                            setConfirmTarget({kind:'skill',item:s});
+                          }
+                        },text('删除','Delete'))
+                        :h('span',{className:'pt-extmgr-tag',title:s.scope==='plugin'?text('随所属插件卸载，不支持单独删除','Managed by parent plugin'):text('系统内置只读技能，不可删除','Built-in read-only skill')},
+                          s.scope==='plugin'?text('随插件管理','Managed by plugin'):text('系统只读','Read-only')))));
+              }))),
+        h(RemoveExtensionModal,{
+          target:confirmTarget,
+          busy:modalBusy,
+          error:modalError,
+          onConfirm:()=>{void executeRemoval();},
+          onCancel:()=>{if(!modalBusy){setConfirmTarget(null);setModalError('');}}
+        }));
+    }
     function Settings(){
       useData();
       useQuickBadgePrefs();
@@ -7799,6 +8175,7 @@
         ['beams',text('动效与侧栏','Motion & Sidebar')],
         ['features',text('统计与增强','Stats & Chat')],
         ['accounts',text('账号与网络','Accounts & Proxy')],
+        ['plugins',text('插件与技能','Plugins & Skills')],
         ['system',text('系统与维护','System')],
         ['beta',text('高级功能','Advanced')]
       ];
@@ -8281,6 +8658,13 @@
               render:()=>[h(UP,{key:'actualMaxTokens',label:t('实际记录上限'),'data-testid':'agy-setting-row-actualMaxTokens',rightElement:h('span',{className:'tabular-nums'},n(env.state()?.contextWindow.maxTokens))})]
             }
           ]
+        },
+        {
+          id:'plugins-manager',
+          category:'plugins',
+          custom:true,
+          search:[text('插件与技能','Plugins & Skills'),text('已安装插件','Installed Plugins'),text('已发现技能 (Skills)','Discovered Skills'),text('移除卸载','Uninstall'),text('独立技能','User Skills'),'plugins','plugin','skill','skills','uninstall','delete','remove','extensions','manage','插件','技能','卸载','删除','移除','停用','启用','重复同名'],
+          render:()=>h(ExtensionsManagerPanel,{key:'pluginsManager'})
         },
         {
           id:'system-sync',

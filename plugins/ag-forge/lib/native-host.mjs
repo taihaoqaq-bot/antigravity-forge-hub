@@ -39,6 +39,7 @@ import { createThinkingTranslator } from './translator.mjs';
 import { createConversationTitleAutoRenamer } from './conversation-title-translator.mjs';
 import { createIntentPredictor } from './intent-predictor.mjs';
 import { getForgeStatus, runForgeAction, saveForgeWorkflowSettings, syncForgeWorkflowSettings } from './forge-toolchain.mjs';
+import { listInstalledExtensions, removeInstalledSkill, toggleInstalledPlugin, uninstallInstalledPlugin } from './extensions-manager.mjs';
 import { sanitizeAutoAllowLogEntry } from './native-auto-allow.mjs';
 export { sanitizeAutoAllowLogEntry };
 
@@ -1077,6 +1078,18 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
       if (externalWindowContexts.delete(target.id)) flushExternalActiveContext();
       if(clients.get(target.id)===client)clients.delete(target.id);
     });
+    const resolveRequestWorkspace = req => {
+      if (typeof req?.workspace === 'string' && req.workspace.trim()) return req.workspace.trim();
+      const fallbackWs = externalWindowContexts.get(target.id)?.cwd || '';
+      if (fallbackWs) return fallbackWs;
+      const activeCid = typeof req?.conversationId === 'string' && req.conversationId.trim()
+        ? req.conversationId.trim()
+        : (externalWindowContexts.get(target.id)?.conversationId || '');
+      if (activeCid) {
+        try { return parseSessionData(activeCid, { includeSessions: false })?.workspace?.path || ''; } catch {}
+      }
+      return '';
+    };
     dispatchBinding = async event => {
       if (event.method !== 'Runtime.bindingCalled') return;
       const pasteBinding = event.params.name === PASTE_HOST_BINDING;
@@ -1092,7 +1105,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
       try {
         const currentSettings = settings.get();
         const updateChannel = currentSettings?.updateChannel === 'beta' ? 'beta' : 'stable';
-        if(!currentSettings.enabled&&!['i18n.pack','customCss.get','customCss.set','settings.get','settings.set','settings.reset','settings.export','settings.import','update.check','update.autoCheck','update.dismiss','update.install','update.status','update.localizeNotes','forge.status','forge.saveSettings','forge.action'].includes(request.method))throw new Error('AG Forge 已关闭');
+        if(!currentSettings.enabled&&!['i18n.pack','customCss.get','customCss.set','settings.get','settings.set','settings.reset','settings.export','settings.import','update.check','update.autoCheck','update.dismiss','update.install','update.status','update.localizeNotes','forge.status','forge.saveSettings','forge.action','extensions.list','extensions.togglePlugin','extensions.uninstallPlugin','extensions.removeSkill'].includes(request.method))throw new Error('AG Forge 已关闭');
         if (request.method === 'state') {
           const sshHost = await resolveHost();
           if (!sshHost && client.sshKind === 'ssh') throw new Error('正在识别 SSH 远端主机，请稍候重试');
@@ -2288,16 +2301,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
           reply = { ok: Boolean(saved), entry: saved };
         }
         else if (request.method === 'forge.status') {
-          const activeCid = typeof request.conversationId === 'string' && request.conversationId.trim()
-            ? request.conversationId.trim()
-            : (externalWindowContexts.get(target.id)?.conversationId || '');
-          let fallbackWs = externalWindowContexts.get(target.id)?.cwd || '';
-          if (!fallbackWs && activeCid) {
-            try { fallbackWs = parseSessionData(activeCid, { includeSessions: false })?.workspace?.path || ''; } catch {}
-          }
-          const targetWs = typeof request.workspace === 'string' && request.workspace.trim()
-            ? request.workspace.trim()
-            : fallbackWs;
+          const targetWs = resolveRequestWorkspace(request);
           reply = getForgeStatus(targetWs, { home: resolvedHome, dataDir, env, pluginRoot: pluginDir });
         }
         else if (request.method === 'forge.saveSettings') {
@@ -2318,6 +2322,34 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
             ? request.workspace.trim()
             : fallbackWs;
           reply = await runForgeAction({ action, workspace: targetWs, pluginRoot: pluginDir, env, home: resolvedHome });
+        }
+        else if (request.method === 'extensions.list') {
+          const targetWs = resolveRequestWorkspace(request);
+          reply = await listInstalledExtensions({ home: resolvedHome, env, workspace: targetWs });
+        }
+        else if (request.method === 'extensions.togglePlugin') {
+          reply = await toggleInstalledPlugin({
+            name: request.name,
+            enable: Boolean(request.enable),
+            home: resolvedHome,
+            env
+          });
+        }
+        else if (request.method === 'extensions.uninstallPlugin') {
+          reply = await uninstallInstalledPlugin({
+            name: request.name,
+            home: resolvedHome,
+            env
+          });
+        }
+        else if (request.method === 'extensions.removeSkill') {
+          const targetWs = resolveRequestWorkspace(request);
+          reply = removeInstalledSkill({
+            skillPath: request.path,
+            scope: request.scope,
+            home: resolvedHome,
+            workspace: targetWs
+          });
         }
         else if (request.method === 'autoAllow.history') {
           const limit = Number.isInteger(request.limit) && request.limit > 0 ? Math.min(request.limit, AUTO_ALLOW_LOG_MAX_ENTRIES) : 50;
