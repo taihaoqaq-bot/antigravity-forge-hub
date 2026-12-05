@@ -9108,11 +9108,12 @@
       const opts=env.options?.()||{};
       const fs=useForgeStatus(30000);
       R.useEffect(()=>{void Promise.resolve(env.loadProxyStatus?.()).catch(()=>{});},[]);
-      const d=fs.data,cg=d?.codegraph,gf=d?.graphify,legacyOn=Boolean(d?.coexistence?.legacyPowertoolsActive);
+      const d=fs.data,cg=d?.codegraph,gf=d?.graphify,fa=d?.fast,legacyOn=Boolean(d?.coexistence?.legacyPowertoolsActive),legacyFastOn=Boolean(d?.coexistence?.legacyFastActive);
       const probing=!d&&fs.loading;
       const unknown=!d&&!fs.loading;
       const cgTone=probing?'info':unknown?'off':cg?.ready?'ok':'warn';
       const gfTone=probing?'info':unknown?'off':gf?.ready?'ok':'warn';
+      const faTone=probing?'info':unknown?'off':fa?.ready?'ok':'warn';
       const proxy=forgeProxyState();
       const aura=Boolean(opts.composerStatusAura);
       const effortBar=Boolean(opts.composerEffortBar);
@@ -9122,12 +9123,14 @@
       return h('section',{className:'pt-forge-strip','data-testid':'agy-forge-strip','aria-label':text('AG Forge 引擎状态','AG Forge engine status')},
         h('div',{className:'pt-forge-strip-brand'},forgeGlyph(16,{},true),h('strong',null,'AG Forge'),h('span',{className:'pt-forge-strip-sub'},text('引擎状态','Engine'))),
         h('div',{className:'pt-forge-strip-pills'},
+          pill('fast',text('Fast 批处理加速','Fast batch MCP'),faTone,probing?text('检测中','Checking'):unknown?text('未知','Unknown'):fa?.ready?(fa.version?`v${String(fa.version).replace(/^v/i,'')}`:text('就绪','Ready')):text('未就绪','Not ready'),text('内置融合 agy-fast：5 个批处理工具（batch_search / quick_outline / read_slices / apply_edits / run_checks）与会话快照','Built-in agy-fast accelerator: 5 batched MCP tools and fast SessionStart workspace snapshot.')),
           pill('codegraph','CodeGraph MCP',cgTone,probing?text('检测中','Checking'):unknown?text('未知','Unknown'):cg?.ready?(cg.version?`v${String(cg.version).replace(/^v/i,'')}`:text('就绪','Ready')):text('未就绪','Not ready'),fs.error||undefined),
           pill('graphify','Graphify CLI',gfTone,probing?text('检测中','Checking'):unknown?text('未知','Unknown'):gf?.ready?text('就绪','Ready'):text('未就绪','Not ready'),fs.error||undefined),
           pill('proxy',text('免 TUN 代理','No-TUN proxy'),proxy.tone,proxy.label),
           pill('aura',text('澎湃荧光','HyperOS glow'),aura?'ok':'off',aura?text('已开启','On'):text('未开启','Off')),
           pill('effort',text('强度特效条','Effort bar'),effortBar?'ok':'off',effortBar?text('已开启','On'):text('未开启','Off')),
-          legacyOn&&pill('legacy','Powertools','warn',text('旧版仍启用','Legacy active'),text('检测到旧版 Agy Powertools 仍在启用，AG Forge 已让出输入框注入。','Legacy Agy Powertools is still enabled; AG Forge yields composer injection.'))),
+          legacyOn&&pill('legacy','Powertools','warn',text('旧版仍启用','Legacy active'),text('检测到旧版 Agy Powertools 仍在启用，AG Forge 已让出输入框注入。','Legacy Agy Powertools is still enabled; AG Forge yields composer injection.')),
+          legacyFastOn&&pill('legacy-fast','agy-fast','warn',text('独立版重复','Standalone duplicate'),text('AG Forge 已内置融合 agy-fast，建议在插件页停用或卸载独立版 agy-fast 避免工具重复。','agy-fast is built into AG Forge. Disable or uninstall standalone agy-fast to avoid duplicate MCP schemas.'))),
         h('div',{className:'pt-forge-strip-links'},
           h('button',{type:'button',className:'pt-forge-link','data-testid':'agy-forge-strip-open-forge',onClick:goForge},text('图谱与工作区','Forge & Graph'),h('span',{'aria-hidden':true},'→')),
           h('button',{type:'button',className:'pt-forge-link','data-testid':'agy-forge-strip-open-network',onClick:goNetwork},text('设置 → 账号与网络','Settings → Accounts & Proxy'),h('span',{'aria-hidden':true},'→'))));
@@ -9148,7 +9151,7 @@
         const next=d?.workspace?.input||d?.workspace?.path||'';
         if(next&&next!==wsInput)setWsInput(next);
       },[d?.workspace?.input,d?.workspace?.path]);
-      const cg=d?.codegraph||{},gf=d?.graphify||{},co=d?.coexistence||{},legacy=co.legacy||{},ws=d?.workspace||{};
+      const cg=d?.codegraph||{},gf=d?.graphify||{},fa=d?.fast||{},co=d?.coexistence||{},legacy=co.legacy||{},ws=d?.workspace||{};
       const base=d?.workflowSettings||d?.settings||{};
       const eff={sessionProbeEnabled:base.sessionProbeEnabled!==false,compactThreshold:Number(base.compactThreshold)||65,workflowMode:base.workflowMode||'balanced',...(prefs||{})};
       const refresh=()=>fs.refresh(dirtyRef.current?wsInput.trim():'');
@@ -9205,7 +9208,8 @@
         section(text('图谱工具链与宿主健康','Toolchain & host health'),h('div',{className:'pt-forge-panel','data-testid':'agy-forge-card-health'},
           h('div',{className:'pt-forge-head'},h('span',null,d?.toolsRoot?`${text('工具根目录','Tools root')}: ${d.toolsRoot}`:text('读取本机工具链状态','Reading local toolchain status')),
             h(Uy,{variant:'ghost',size:'sm',type:'button',disabled:fs.loading,'data-testid':'agy-forge-refresh',onClick:()=>{void refresh();}},fs.loading?text('检测中…','Checking…'):text('重新检测','Re-check'))),
-          row('codegraph','CodeGraph',d?`Node ${cg.nodeExists?text('正常','OK'):text('缺失','Missing')} · CLI ${cg.cliExists?text('正常','OK'):text('缺失','Missing')}${cg.version?` · v${String(cg.version).replace(/^v/i,'')}`:''}`:'',probing?forgeBadge('info',text('检测中','Checking')):forgeBadge(cg.ready?'ok':'warn',cg.ready?text('就绪','Ready'):text('未就绪','Not ready'))),
+          row('fast',text('Fast 批处理加速（内置 agy-fast）','Fast Batch Accelerator (built-in agy-fast)'),d?`MCP ${fa.mcpExists?text('就绪','Ready'):text('缺失','Missing')} / ${text('会话快照','Snapshot')} ${fa.sessionExists?text('就绪','Ready'):text('缺失','Missing')}${fa.version?` / v${String(fa.version).replace(/^v/i,'')}`:''}${co.legacyFastActive?` / ${text('检测到独立版 agy-fast 仍启用，建议关闭避免重复','Standalone agy-fast enabled; disable it to avoid duplicate tools')}`:''}`:'',probing?forgeBadge('info',text('检测中','Checking')):forgeBadge(co.legacyFastActive?'warn':fa.ready?'ok':'warn',co.legacyFastActive?text('独立版重复','Duplicate'):fa.ready?text('内置就绪','Built-in ready'):text('未就绪','Not ready'))),
+          row('codegraph','CodeGraph',d?`Node ${cg.nodeExists?text('正常','OK'):text('缺失','Missing')} / CLI ${cg.cliExists?text('正常','OK'):text('缺失','Missing')}${cg.version?` / v${String(cg.version).replace(/^v/i,'')}`:''}`:'',probing?forgeBadge('info',text('检测中','Checking')):forgeBadge(cg.ready?'ok':'warn',cg.ready?text('就绪','Ready'):text('未就绪','Not ready'))),
           row('graphify','Graphify CLI',d?`${text('可执行文件','Executable')} ${gf.exeExists?text('正常','OK'):text('缺失','Missing')}`:'',probing?forgeBadge('info',text('检测中','Checking')):forgeBadge(gf.ready?'ok':'warn',gf.ready?text('就绪','Ready'):text('未就绪','Not ready'))),
           row('rehydrate','post-compact-rehydrate',text('压缩上下文后自动回灌图谱与规则（由宿主 hooks 配置）','Re-injects graph and rules after /compact (configured via host hooks)'),probing?forgeBadge('info',text('检测中','Checking')):forgeBadge(co.rehydrateHookEnabled?'ok':'off',co.rehydrateHookEnabled?text('已启用','Enabled'):text('未启用','Disabled'))),
           row('legacy-host',text('宿主遗留文件','Legacy host files'),d?(legacyFiles.length?`${text('发现','Found')}: ${legacyFiles.join(' / ')}`:text('未发现 app.asar.bak / version.dll','No app.asar.bak / version.dll found')):'',probing?forgeBadge('info',text('检测中','Checking')):forgeBadge(legacyFiles.length?'warn':'ok',legacyFiles.length?text('需处理','Needs attention'):text('干净','Clean'))),
@@ -9225,7 +9229,7 @@
               ...actionDefs.map(([id,label,variant])=>h(Uy,{key:id,variant,size:'sm',type:'button',disabled:Boolean(running),'aria-busy':running===id||undefined,'data-testid':`agy-forge-action-${id}`,onClick:()=>{void run(id);}},running===id?text('执行中…','Running…'):label))),
             (running||result)&&h('div',{className:'pt-forge-out','data-testid':'agy-forge-output',role:'status','aria-live':'polite'},
               h('div',{className:'pt-forge-out-head'},
-                h('span',null,running?`${actionLabel(running)} · ${text('执行中…','Running…')}`:`${actionLabel(result.action)} · exit ${result.exitCode}${result.ms?` · ${(result.ms/1000).toFixed(1)}s`:''}`),
+                h('span',null,running?`${actionLabel(running)} | ${text('执行中…','Running…')}`:`${actionLabel(result.action)} | exit ${result.exitCode}${result.ms?` | ${(result.ms/1000).toFixed(1)}s`:''}`),
                 running?forgeBadge('info',text('执行中','Running')):forgeBadge(result.ok?'ok':'error',result.ok?text('成功','Success'):text('失败','Failed'))),
               h('pre',null,running?text('正在执行，请稍候（CodeGraph / Graphify 首次执行可能需要数十秒）…','Working… first CodeGraph / Graphify run can take a while.'):(stripAnsi(result.output).trim()||text('（无输出）','(no output)'))))))),
         section(text('研发工作流偏好','Workflow preferences'),h(TP,null,

@@ -11,6 +11,36 @@
       "env": {
         "CODEGRAPH_TELEMETRY": "0"
       }
+    },
+    "fast": {
+      "command": "cmd.exe",
+      "args": [
+        "/d",
+        "/s",
+        "/c",
+        "scripts\\run-fast-mcp.cmd"
+      ],
+      "env": {
+        "AGY_FAST_AUTO_UPDATE": "off",
+        "NODE_USE_ENV_PROXY": "0"
+      },
+      "tools": {
+        "batch_search": {
+          "eager": true
+        },
+        "apply_edits": {
+          "eager": true
+        },
+        "read_slices": {
+          "eager": true
+        },
+        "quick_outline": {
+          "eager": true
+        },
+        "run_checks": {
+          "eager": true
+        }
+      }
     }
   }
 }

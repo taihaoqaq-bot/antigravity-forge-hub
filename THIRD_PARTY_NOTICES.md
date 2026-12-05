@@ -1,8 +1,15 @@
 # 第三方组件与开源致谢声明
 
-本仓库仅以 [MIT 协议](./LICENSE) 分发原创整合维护脚本、Windows 安装器以及精简版 Antigravity Skill/Plugin 配置，**不打包、不二次分发**任何上游项目的二进制发行包、客户端 `app.asar` 补丁或完整外部技能库源码。
+本仓库以 [MIT 协议](./LICENSE) 开源分发维护脚本、Windows 安装器以及一体式原生插件 `plugins/ag-forge/`。插件内深度融合的 MIT 开源组件均完整保留其原始版权与许可声明（详见 [plugins/ag-forge/THIRD_PARTY_NOTICES.md](./plugins/ag-forge/THIRD_PARTY_NOTICES.md)）。
 
-## 1. 运行时按需拉取的第三方集成
+## 1. 插件内置融合的 MIT 开源项目
+
+| 组件 | 上游仓库 | 协议 | 角色与归属说明 |
+| :--- | :--- | :---: | :--- |
+| **Agy Powertools** | [`WhiteBr1ck/agy-powertools`](https://github.com/WhiteBr1ck/agy-powertools) | `MIT` | 原生界面注入引擎、13 语本地化、本地用量看板、5h/周额度双环、免 TUN 代理与无损会话分支（`Copyright (c) 2026 WhiteBr1ck and contributors`） |
+| **agy-fast** (`v0.3.4`) | [`INK-Q/agy-fast`](https://github.com/INK-Q/agy-fast) | `MIT` | 内置批处理加速 MCP 服务器（`batch_search`、`quick_outline`、`read_slices`、`apply_edits`、`run_checks`）与 `SessionStart` 极速工作区快照（`Copyright (c) 2026 agy-fast contributors`，保留完整 `plugins/ag-forge/fast/LICENSE`） |
+
+## 2. 运行时按需拉取的第三方集成
 
 安装或执行维护脚本（`host/maintain.ps1`）时，下列工具由用户本地环境直接从其官方 GitHub Release 或 PyPI 按各自开源协议下载安装：
 
@@ -13,7 +20,7 @@
 | CodeGraph CLI 与 MCP | [`colbymchenry/codegraph`](https://github.com/colbymchenry/codegraph) | `MIT` | 实时代码符号/调用链/影响面图谱与 `codegraph_explore` MCP 服务；注：`host/maintain.ps1` 中的 `Install-CodeGraphFilesSafe` rename-aside Windows 热替换升级逻辑借鉴自其 `MIT` 协议的 `install.ps1` |
 | Graphify CLI | [`Graphify-Labs/graphify`](https://github.com/Graphify-Labs/graphify)（PyPI: `graphifyy`） | `Apache-2.0` | 通过 `uv` 安装的跨模态 Markdown / ADR / SQL / PDF 知识图谱命令行工具 |
 
-## 2. 方法论与架构范式借鉴
+## 3. 方法论与架构范式借鉴
 
 下列项目的源码与技能文件未直接拷贝进本仓库；本套件的工作流与门禁由作者从零重写，特此向其开源设计理念致谢：
 

@@ -1,6 +1,6 @@
 ---
 name: ag-dev-forge
-description: 图谱驱动的五阶段研发工作流技能：协同 CodeGraph 实时代码图谱与 Graphify 跨模态文档 CLI，串联需求定义、影响面切片、TDD 排错、主会话 1x 五轴对抗自检与上下文预算控制（零自定义 Agent，不触发 4x 倍率）。
+description: 图谱与批处理双引擎驱动的五阶段研发工作流技能：协同内置 ag-forge_fast（agy-fast）批处理加速、CodeGraph 实时代码图谱与 Graphify 跨模态文档 CLI，串联需求定义、影响面切片、TDD 排错、主会话 1x 五轴对抗自检与上下文预算控制（零自定义 Agent，不触发 4x 倍率）。
 ---
 
 # AG Forge — 图谱增强工程工作流
@@ -21,13 +21,14 @@ description: 图谱驱动的五阶段研发工作流技能：协同 CodeGraph �
 
 ## 五阶段渐进式流程（按需读取对应参考）
 
-1. **侦察（Define）** — 双轨分工速查见 [04-graph-recipes.md](./references/04-graph-recipes.md)。
+1. **侦察（Define）** — 双轨分工速查见 [04-graph-recipes.md](./references/04-graph-recipes.md)，批处理路由见 [05-agy-fast-routing.md](./references/05-agy-fast-routing.md)。
+   - 先利用 `SessionStart` 注入的极速工作区快照定位目录结构；2+ 文本/正则/glob/git 查询打包用 `batch_search`，>800 行未知文件用 `quick_outline`/`read_slices`。
    - 文档/SQL/ADR 先看 `graphify-out/GRAPH_REPORT.md` 或跑 `./scripts/graphify_cli.py`（`section`/`query`/`explain`）。
    - 代码实现与动态派发路径优先查询 `codegraph_explore`。
 2. **规划（Plan）** — 详情见 [01-spec-and-plan.md](./references/01-spec-and-plan.md)。
    - 修改公共符号前必须先跑 `codegraph impact` / `graphify_cli.py affected` 评估爆炸半径，再按依赖拓扑切分垂直切片。
 3. **实现与排错（Build）** — 详情见 [02-tdd-and-debug.md](./references/02-tdd-and-debug.md)。
-   - 一次完成一个切片：先失败用例/复现 -> 最小正确实现 -> 重构去重 -> 就近测试验证。
+   - 一次完成一个切片：多处/多文件改动优先用 `apply_edits` 原子批改，多命令并发校验用 `run_checks`（`outputMode: "compact"`）。
 4. **验证与 1x 五轴对抗自检（Verify & Adversarial Self-Review）** — 详情见 [03-review-and-antiexcuse.md](./references/03-review-and-antiexcuse.md)。
    - 生成精简影响面与验证证据包：
      ```powershell

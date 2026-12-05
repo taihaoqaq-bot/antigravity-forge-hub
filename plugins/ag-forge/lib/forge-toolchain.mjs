@@ -93,6 +93,15 @@ export function isLegacyPowertoolsEnabled(home = homedir()) {
   return config?.plugins?.['agy-powertools']?.enabled !== false;
 }
 
+export function isLegacyFastEnabled(home = homedir()) {
+  const resolvedHome = resolve(home);
+  const configDir = join(resolvedHome, '.gemini', 'config');
+  const fastManifest = join(configDir, 'plugins', 'agy-fast', 'plugin.json');
+  if (!existsSync(fastManifest)) return false;
+  const config = readJsonSafe(join(configDir, 'config.json'), {});
+  return config?.plugins?.['agy-fast']?.enabled !== false;
+}
+
 export function sanitizeWorkflowSettings(raw = {}) {
   const cur = { ...DEFAULT_WORKFLOW_SETTINGS };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return cur;
@@ -301,6 +310,12 @@ export function getForgeStatus(
   const ptPureAsciiNode = Boolean(ptCmd && !/[^\x20-\x7e]/.test(ptCmd) && /node\.exe$/i.test(ptCmd));
   const legacyPowertoolsActive = isLegacyPowertoolsEnabled(resolvedHome);
 
+  const fastDir = join(configDir, 'plugins', 'agy-fast');
+  const fastManifest = readJsonSafe(join(fastDir, 'plugin.json'), null);
+  const legacyFastActive = isLegacyFastEnabled(resolvedHome);
+  const fastMcpExists = existsSync(join(pluginRoot, 'fast', 'mcp-server.mjs'));
+  const fastSessionExists = existsSync(join(pluginRoot, 'fast', 'session-start.mjs'));
+
   const legacy = {
     hasVersionDll: existsSync(join(localAppData, 'Programs', 'antigravity', 'version.dll')),
     hasAppAsarBak: existsSync(join(localAppData, 'Programs', 'antigravity', 'resources', 'app.asar.bak')),
@@ -331,6 +346,12 @@ export function getForgeStatus(
       ready: grExeOk,
       exeExists: grExeOk
     },
+    fast: {
+      ready: fastMcpExists && fastSessionExists,
+      mcpExists: fastMcpExists,
+      sessionExists: fastSessionExists,
+      version: '0.3.4'
+    },
     workspace: {
       ...ws,
       hasCodegraph,
@@ -340,6 +361,12 @@ export function getForgeStatus(
     coexistence: {
       rehydrateHookEnabled,
       legacyPowertoolsActive,
+      legacyFastActive,
+      agyFast: {
+        installed: Boolean(fastManifest),
+        enabled: legacyFastActive,
+        version: fastManifest?.version || ''
+      },
       powertools: {
         installed: Boolean(ptManifest),
         enabled: legacyPowertoolsActive,

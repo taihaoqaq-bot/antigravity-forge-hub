@@ -12,9 +12,9 @@
 - **单假设验证**：通过 `codegraph_explore` 或小段 `read_file`（控制在 150 行内）定位真实执行流并验证假设。
 - **避免盲目连环打补丁**：同一思路连续 2 次失败后，停下来重审底层前置假设（例如 Windows PATH 空壳存根、BOM 丢失、进程文件锁、参数引号拆分）。
 
-## 3. 档位 1 防膨胀三步对冲守则
+## 3. 批处理加速与上下文防膨胀守则
 
-由于档位 1 未开启 `agy-fast` 硬截断工具，日常编写时务必守住三条线：
-1. **符号窄查**：每次仅查询当前切片相关的 1–2 个核心符号，严禁输出整个模块源码。
-2. **精准分段读取**：先搜后读，只看目标函数区间。
-3. **监控表盘主动压缩**：留意顶部 `antigravity-context-viewer` 容量百分比，在 **60%–65%** 或完成单个切片验证后主动 `/compact`，由 `rehydrate_after_compact.py` 无缝衔接工作上下文。
+`AG Forge` 已原生内置融合 `ag-forge_fast`（`agy-fast`）批处理引擎（完整路由与参数见 [05-agy-fast-routing.md](./05-agy-fast-routing.md)），日常编码时请配合三条线守住上下文预算：
+1. **符号窄查与批处理合并**：语义调用链查 `codegraph_explore`（单次 1–2 个符号）；2+ 次文本/正则/glob/git 检索合并为单次 `batch_search`，多处修改合并为单次 `apply_edits`，并发验证用 `run_checks`（默认 `compact` 截断噪音日志）。
+2. **精准分段读取**：单文件 `<=800` 行直用 `read_file`；大文件或 3+ 未知文件先用 `quick_outline` / `read_slices` 取结构与片段。
+3. **监控表盘主动压缩**：留意上下文容量百分比，在 **60%–65%** 或完成单个切片验证后主动 `/compact`，由 `rehydrate_after_compact.py` 无缝衔接工作上下文。

@@ -13,7 +13,7 @@
   },
   "restart_policy": "always",
   "display_name": "AG Forge",
-  "description": "AG Forge v2.1.1 原生图谱与效率工作台：集成零黑窗免 TUN 启动托管、速率弹窗推理强度拉伸条、插件与技能管理、概览额度与价格看板、CodeGraph/Graphify 图谱引擎与澎湃状态荧光。",
+  "description": "AG Forge 原生图谱与极速研发工作台：内置 agy-fast 批处理加速 MCP 与极速快照、零黑窗免 TUN 启动托管、速率弹窗推理强度拉伸条、插件与技能管理、概览额度与价格看板、CodeGraph/Graphify 图谱引擎与澎湃状态荧光。",
   "has_web_ui": true,
   "agent_permissions": {
     "allows_user_interactions": false

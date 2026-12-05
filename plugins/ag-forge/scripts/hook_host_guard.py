@@ -168,6 +168,54 @@ def inspect_command(args: dict[str, Any]) -> str | None:
     return None
 
 
+def inspect_fast_apply_edits(args: dict[str, Any]) -> str | None:
+    cwd_raw = args.get("cwd")
+    base_dir = expand_win_vars(cwd_raw) if isinstance(cwd_raw, str) and cwd_raw.strip() else ""
+
+    raw_edits = args.get("edits")
+    if isinstance(raw_edits, str) and raw_edits.strip():
+        try:
+            raw_edits = json.loads(raw_edits)
+        except Exception:
+            raw_edits = []
+
+    if isinstance(raw_edits, list):
+        for item in raw_edits:
+            if not isinstance(item, dict):
+                continue
+            p = item.get("path")
+            if not isinstance(p, str) or not p.strip():
+                continue
+            candidate = expand_win_vars(p)
+            if base_dir and not os.path.isabs(candidate):
+                candidate = os.path.join(base_dir, candidate)
+            hit = match_protected_path(candidate)
+            if hit:
+                return f"{hit} is managed out-of-session. Blocked batched edit via ag-forge_fast apply_edits."
+
+    verify_cmd = args.get("verify")
+    if isinstance(verify_cmd, str) and verify_cmd.strip():
+        return inspect_command({"CommandLine": verify_cmd})
+    return None
+
+
+def inspect_fast_run_checks(args: dict[str, Any]) -> str | None:
+    raw_cmds = args.get("commands")
+    if isinstance(raw_cmds, str) and raw_cmds.strip():
+        try:
+            raw_cmds = json.loads(raw_cmds)
+        except Exception:
+            raw_cmds = []
+    if isinstance(raw_cmds, list):
+        for item in raw_cmds:
+            cmd_str = item if isinstance(item, str) else (item.get("command") if isinstance(item, dict) else "")
+            if isinstance(cmd_str, str) and cmd_str.strip():
+                reason = inspect_command({"CommandLine": cmd_str})
+                if reason:
+                    return reason
+    return None
+
+
 def main() -> int:
     try:
         raw = sys.stdin.read()
@@ -196,6 +244,31 @@ def main() -> int:
         reason = inspect_command(args)
         if reason:
             return deny(reason)
+    elif tool_name in ("apply_edits", "mcp_ag-forge_fast_apply_edits") or tool_name.endswith("_apply_edits"):
+        reason = inspect_fast_apply_edits(args)
+        if reason:
+            return deny(reason)
+    elif tool_name in ("run_checks", "mcp_ag-forge_fast_run_checks") or tool_name.endswith("_run_checks"):
+        reason = inspect_fast_run_checks(args)
+        if reason:
+            return deny(reason)
+    elif tool_name == "call_mcp_tool":
+        inner_tool = str(args.get("ToolName") or args.get("toolName") or "").strip()
+        inner_args = args.get("Arguments") or args.get("arguments") or {}
+        if isinstance(inner_args, str) and inner_args.strip():
+            try:
+                inner_args = json.loads(inner_args)
+            except Exception:
+                inner_args = {}
+        if isinstance(inner_args, dict):
+            if inner_tool == "apply_edits" or inner_tool.endswith("_apply_edits"):
+                reason = inspect_fast_apply_edits(inner_args)
+                if reason:
+                    return deny(reason)
+            elif inner_tool == "run_checks" or inner_tool.endswith("_run_checks"):
+                reason = inspect_fast_run_checks(inner_args)
+                if reason:
+                    return deny(reason)
 
     return allow()
 

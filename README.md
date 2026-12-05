@@ -23,15 +23,17 @@ flowchart TD
     LWIN --> AGY["Antigravity.exe + language_server.exe (首毫秒免 TUN 直进, 保留 100% 原生模型菜单)"]
 
     subgraph PLUGIN["2. 一体式原生插件: plugins/ag-forge/ v2.1.1 (插件市场直装即可独立运行)"]
-        BOOT["跨机零硬编码引导层 (run-sidecar.cmd / run-codegraph-mcp.cmd / run-python-hook.cmd)"]
+        BOOT["跨机零硬编码引导层 (run-sidecar / run-fast-mcp / run-fast-session / run-codegraph-mcp / run-python-hook)"]
         SC["forge-panel Sidecar (辅助侧栏 + CDP 桥 + 快捷方式自愈 + 旧版 Powertools 礼让)"]
         UI["原生 5 标签工作台 (概览额度与价格 / 图谱与工作区 / 请求 / 错误 / 设置插件与技能安全管理)"]
         COMP["输入框原生微件 (速率弹窗推理强度拉伸条 / 5h 与周额度双环 / 对话累计 Token / 澎湃 OS 4 状态荧光)"]
-        KG["图谱与工程纪律 (CodeGraph MCP 单工具 + Graphify CLI + 3 内置 Skills + 2 窄门禁 Hook + 1x 费率)"]
+        FAST["内置 agy-fast 加速层 (batch_search / quick_outline / read_slices / apply_edits / run_checks + SessionStart 极速快照)"]
+        KG["图谱与工程纪律 (CodeGraph MCP 单工具 + Graphify CLI + 3 内置 Skills + 3 窄门禁 Hook + 1x 费率)"]
 
         BOOT --> SC
         SC --> UI
         SC --> COMP
+        BOOT --> FAST
         BOOT --> KG
     end
 
@@ -177,6 +179,10 @@ antigravity-forge-hub/
 │   ├── mcp_config.json
 │   ├── hooks.json
 │   ├── assets/logo.svg
+│   ├── fast/                        # 内置融合 INK-Q/agy-fast v0.3.4 零依赖批处理 MCP 与会话快照（含 MIT LICENSE）
+│   │   ├── mcp-server.mjs
+│   │   ├── session-start.mjs
+│   │   └── LICENSE
 │   ├── rules/AGENTS.md
 │   ├── lib/
 │   │   ├── extensions-manager.mjs   # 全作用域插件与技能盘点、启停及多重护栏安全移除引擎
@@ -191,6 +197,7 @@ antigravity-forge-hub/
 │   │   └── main.mjs
 │   ├── scripts/
 │   │   ├── hook_host_guard.py / hook_session_probe.py / run-python-hook.cmd
+│   │   ├── run-fast-mcp.cmd / run-fast-session.cmd / fast-session-entry.mjs
 │   │   ├── run-codegraph-mcp.cmd    # 跨机 CodeGraph MCP 自动发现引导
 │   │   ├── update_policy.json
 │   │   ├── fork-session.mjs / launch-windows.mjs / launch-windows-silent.vbs / launch-macos.mjs
@@ -213,6 +220,7 @@ antigravity-forge-hub/
 | 上游项目 | 协议 | 与本项目关系 |
 | :--- | :---: | :--- |
 | [WhiteBr1ck/agy-powertools](https://github.com/WhiteBr1ck/agy-powertools) | `MIT` | **深度融合集成**：原生界面注入引擎、13 语本地化、本地用量看板、5h/周额度双环、免 TUN 代理与无损会话分支（保留完整 `Copyright (c) 2026 WhiteBr1ck and contributors` MIT 许可声明） |
+| [INK-Q/agy-fast](https://github.com/INK-Q/agy-fast) | `MIT` | **深度融合集成**：内置 `v0.3.4` 批处理加速 MCP（`batch_search`、`quick_outline`、`read_slices`、`apply_edits`、`run_checks`）与 `SessionStart` 极速工作区快照（保留完整 `Copyright (c) 2026 agy-fast contributors` 与 `fast/LICENSE`） |
 | [antigravity-cn-community/Antigravity-Chinese-Localization](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization) | `MIT` | **运行时集成**：社区最新汉化引擎 |
 | [elviscjn-cjn/antigravity-context-viewer](https://github.com/elviscjn-cjn/antigravity-context-viewer) | `MIT` | **运行时集成**：顶部容量表盘、压缩复水、免 TUN 核心与内置汉化模式 |
 | [colbymchenry/codegraph](https://github.com/colbymchenry/codegraph) | `MIT` | **运行时集成 + 逻辑借鉴**：主代码图谱 MCP；Windows rename-aside 热替换逻辑借鉴自其 `install.ps1` |

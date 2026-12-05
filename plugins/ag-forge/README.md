@@ -1,11 +1,12 @@
 # AG Forge（Antigravity 全能原生工作台与图谱研发套件）
 
-面向 **Windows Antigravity Desktop / CLI** 的一体式原生研发工作台插件（**v2.1.1**）。将 **CodeGraph / Graphify 双轨知识图谱工程套件** 与基于 MIT 开源项目 [**Agy Powertools**](https://github.com/WhiteBr1ck/agy-powertools) 深度融合重构的**原生界面增强、13 语本地化、概览额度/价格整合看板、速率弹窗推理强度拉伸条、插件与技能管理、小米澎湃 OS 4 状态荧光与免 TUN 零黑窗直启代理**合而为一，支持纯插件市场一键跨机安装即用，免去双插件并行配置与冲突隐患。
+面向 **Windows Antigravity Desktop / CLI** 的一体式原生研发工作台插件。将 **CodeGraph / Graphify 双轨知识图谱工程套件**、基于 MIT 开源项目 [**INK-Q/agy-fast**](https://github.com/INK-Q/agy-fast)（`v0.3.4`）深度融合的 **本地批处理加速 MCP 与极速工作区快照**，以及基于 MIT 开源项目 [**Agy Powertools**](https://github.com/WhiteBr1ck/agy-powertools) 深度融合重构的**原生界面增强、13 语本地化、概览额度/价格整合看板、速率弹窗推理强度拉伸条、插件与技能管理、小米澎湃 OS 4 状态荧光与免 TUN 零黑窗直启代理**合而为一，支持纯插件市场一键跨机安装即用，免去多插件并行配置与冲突隐患。
 
 ---
 
 ## 核心能力全景
 
+- **内置 `agy-fast` 批处理加速引擎（`ag-forge_fast` MCP + `SessionStart` 极速快照）**：原生融合 MIT 开源项目 [`INK-Q/agy-fast`](https://github.com/INK-Q/agy-fast)（`v0.3.4`），提供 5 个 `eager` 批处理工具（`batch_search`、`quick_outline`、`read_slices`、`apply_edits`、`run_checks`）与每会话 `<=1500B` 工作区冷启动快照，通过跨机零硬编码脚本自动运行并内置 `PreToolUse` 宿主安全红线（如检测到本机仍启用独立版 `agy-fast` 会自动提示并礼让快照防重复）。
 - **原生工作台与 13 语界面增强**：左侧栏原生 **AG Forge** 入口（`概览`、`图谱与工作区`、`请求`、`错误`、`设置`）；将订阅套餐与总额度放在概览首页热力图上方、模型价格参考放在概览底部；支持简/繁中文等 13 种界面语言翻译、紧凑排版、阶段进度汇报、全文检索与原位编辑。
 - **速率弹窗推理强度拉伸条与对话累计 Token**：保留 **100% 原生模型选择菜单不接管**；输入框旁展示上下文圆环、吞吐速率图标（点开后可在「近期吞吐趋势」下方直接拖拽、滚轮或按键调节推理强度，含 4 级极光与 6 向粒子爆发及 Orchestrator 混合模式直切）、`5 小时 + 周限额` 同心双环（`composerQuotaWindow`）以及当前会话累计 Token 按钮（`SessionTokensIcon`，独立显示累计 Token、费用与缓存明细）。
 - **设置页「插件与技能」全作用域管理**：支持一键查看全部已安装插件与多作用域技能（全局独立、工作区、插件自带、系统内置，含同名重复标记），支持组件展开、打开目录、官方 CLI 启停及带二次确认与防自删/防越界护栏的安全卸载删除。
@@ -25,11 +26,11 @@
 | 组件类型 | 数量 | 说明 |
 | :--- | :---: | :--- |
 | **Native Workbench & Sidecar** | `1` | 左侧栏完整 `AG Forge` 原生工作台 + `forge-panel` 辅助侧栏快捷中枢 |
-| **MCP Server** | `1` | `ag-forge-codegraph`：单工具 `codegraph_explore` 实时代码图谱（默认关闭遥测） |
-| **Skills** | `3` | `ag-dev-forge`（五阶段工作流 + Graphify CLI）、`branch-session`（原生会话分支）、`ag-host-bridge`（只读宿主诊断桥） |
+| **MCP Server** | `2` | `ag-forge-codegraph`（单工具 `codegraph_explore` 实时代码图谱）+ `fast`（内置 `agy-fast` 5 工具批处理加速引擎） |
+| **Skills** | `3` | `ag-dev-forge`（五阶段工作流 + Graphify CLI + `agy-fast` 路由）、`branch-session`（原生会话分支）、`ag-host-bridge`（只读宿主诊断桥） |
 | **Custom Agents** | **`0`** | 零自定义 Agent，严守 `1x` 标准额度费率 |
-| **Rule** | `1` | `rules/AGENTS.md`（`<= 1,024` UTF-8 字节）：图谱优先、上下文预算、干净遥测排版、原生分支与宿主红线 |
-| **Hooks** | `2` | `SessionStart` 极轻启动探针 + `PreToolUse` 防误杀客户端/防改宿主护栏 |
+| **Rule** | `1` | `rules/AGENTS.md`（`<= 1,024` UTF-8 字节）：图谱与批处理路由、上下文预算、干净遥测排版、原生分支与宿主红线 |
+| **Hooks** | `3` | `SessionStart` 极轻启动探针 + `SessionStart` 极速工作区快照（内置 `agy-fast`）+ `PreToolUse` 防误杀客户端/防改宿主护栏（同步覆盖批量编辑与并发检查） |
 
 ---
 
@@ -58,4 +59,4 @@
 
 ## 开源协议与致谢
 
-本插件以 **MIT License** 开源发布，内部原生运行时桥接、统计看板、本地化、代理及分支能力基于 MIT 开源项目 [**WhiteBr1ck/agy-powertools**](https://github.com/WhiteBr1ck/agy-powertools)（`Copyright (c) 2026 WhiteBr1ck and contributors`）深度融合重构；完整第三方开源许可声明见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。
+本插件以 **MIT License** 开源发布，内部原生运行时桥接、统计看板、本地化、代理及分支能力基于 MIT 开源项目 [**WhiteBr1ck/agy-powertools**](https://github.com/WhiteBr1ck/agy-powertools)（`Copyright (c) 2026 WhiteBr1ck and contributors`）深度融合重构，内置批处理 MCP 加速与极速会话快照融合自 MIT 开源项目 [**INK-Q/agy-fast**](https://github.com/INK-Q/agy-fast)（`Copyright (c) 2026 agy-fast contributors`）；完整第三方开源许可声明见 [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)。

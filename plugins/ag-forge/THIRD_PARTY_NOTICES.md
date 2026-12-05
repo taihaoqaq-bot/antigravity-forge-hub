@@ -40,7 +40,35 @@ The calendar picker bundle (`lib/calendar-vendor.js`) and localization attributi
 - **date-fns-tz**: MIT License — see `lib/vendor/DATE-FNS-TZ-LICENSE.txt`
 - **Brazilian Portuguese dictionary portions**: Copyright (c) 2026 qqxpee (MIT) — see `lib/vendor/NOTICE.txt`
 
-## 3. Graph & Workflow Ecosystem Integrations
+## 3. agy-fast (MIT License)
 
-- **CodeGraph** ([`colbymchenry/codegraph`](https://github.com/colbymchenry/codegraph)) — MIT License (invoked locally via `C:/Tools/codegraph/current/`).
-- **Graphify** ([`Graphify-Labs/graphify`](https://github.com/Graphify-Labs/graphify)) — Apache-2.0 License (invoked locally via `C:/Tools/uv-tools/graphifyy/`).
+The built-in batched MCP accelerator and fast SessionStart workspace snapshot bundles under `plugins/ag-forge/fast/` (`mcp-server.mjs`, `session-start.mjs`) are integrated from [INK-Q/agy-fast](https://github.com/INK-Q/agy-fast) (`v0.3.4`) under the MIT License (full license also preserved in `plugins/ag-forge/fast/LICENSE`):
+
+```text
+MIT License
+
+Copyright (c) 2026 agy-fast contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## 4. Graph & Workflow Ecosystem Integrations
+
+- **CodeGraph** ([`colbymchenry/codegraph`](https://github.com/colbymchenry/codegraph)) — MIT License (invoked locally via `%AG_TOOLS_ROOT%/codegraph/current/` or global PATH).
+- **Graphify** ([`Graphify-Labs/graphify`](https://github.com/Graphify-Labs/graphify)) — Apache-2.0 License (invoked locally via `%AG_TOOLS_ROOT%/uv-tools/graphifyy/`).
