@@ -15,16 +15,36 @@
 
 ```mermaid
 flowchart TD
-    BAT["桌面 Antigravity汉化维护.bat (菜单 1-9, 选项 1 与 9 联动)"] --> MPS["%LOCALAPPDATA%/Antigravity-maintenance/maintain.ps1"]
-    MPS --> TOOLS["纯 ASCII 工具链 (%AG_TOOLS_ROOT%, 默认 C:/Tools)"]
-    MPS --> STATE["只读状态文件 (state.json / toolchain-status.json / *-status.txt)"]
-    FORGE["一体式原生插件: plugins/ag-forge/ (v2.1.1)"] --> UI["原生 5 标签工作台 + 澎湃荧光 + 免 TUN 直启 + 速率强度滑块 + 插件技能管理"]
-    FORGE --> SC["Sidecar 快捷中枢: forge-panel (辅助侧栏 + 旧版 Powertools 礼让检测)"]
-    FORGE --> CG["CodeGraph MCP (单工具 codegraph_explore)"]
-    FORGE --> GR["Graphify CLI (Docs/SQL/PDF/ADR, 0 常驻 MCP 税)"]
-    FORGE --> SKILLS["内置 3 Skills: ag-dev-forge / branch-session / ag-host-bridge"]
-    FORGE --> HK["2 个极窄插件 Hook (SessionStart + PreToolUse 防护)"]
-    STATE -. "只读体检" .-> SKILLS
+    subgraph LAUNCH["1. 免 TUN 零黑窗直启链路 (Windows 自动托管标准快捷方式)"]
+        LNK["标准 Antigravity.lnk (桌面 / 开始菜单, 保留原图标与自定义参数)"] --> VBS["scripts/launch-windows-silent.vbs (零黑窗 + 多 Node / Electron 兜底)"]
+        VBS --> LWIN["scripts/launch-windows.mjs (代理端口探测 + HTTP_PROXY / NODE_USE_ENV_PROXY=1 / GODEBUG)"]
+    end
+
+    LWIN --> AGY["Antigravity.exe + language_server.exe (首毫秒免 TUN 直进, 保留 100% 原生模型菜单)"]
+
+    subgraph PLUGIN["2. 一体式原生插件: plugins/ag-forge/ v2.1.1 (插件市场直装即可独立运行)"]
+        BOOT["跨机零硬编码引导层 (run-sidecar.cmd / run-codegraph-mcp.cmd / run-python-hook.cmd)"]
+        SC["forge-panel Sidecar (辅助侧栏 + CDP 桥 + 快捷方式自愈 + 旧版 Powertools 礼让)"]
+        UI["原生 5 标签工作台 (概览额度与价格 / 图谱与工作区 / 请求 / 错误 / 设置插件与技能安全管理)"]
+        COMP["输入框原生微件 (速率弹窗推理强度拉伸条 / 5h 与周额度双环 / 对话累计 Token / 澎湃 OS 4 状态荧光)"]
+        KG["图谱与工程纪律 (CodeGraph MCP 单工具 + Graphify CLI + 3 内置 Skills + 2 窄门禁 Hook + 1x 费率)"]
+
+        BOOT --> SC
+        SC --> UI
+        SC --> COMP
+        BOOT --> KG
+    end
+
+    AGY --> BOOT
+
+    subgraph HOST["3. 可选宿主机长效运维层 (通过 install.ps1 按需部署)"]
+        BAT["桌面 Antigravity汉化维护.bat (菜单 1-9, 选项 1 与 9 联动)"] --> MPS["%LOCALAPPDATA%/Antigravity-maintenance/maintain.ps1 (放行托管快捷方式)"]
+        MPS --> TOOLS["纯 ASCII 工具链 (%AG_TOOLS_ROOT%, 默认 C:/Tools)"]
+        MPS --> STATE["只读状态文件 (state.json / toolchain-status.json / *-status.txt)"]
+    end
+
+    TOOLS -. "按需发现" .-> BOOT
+    STATE -. "ag-host-bridge 只读体检" .-> KG
 ```
 
 ---
@@ -33,10 +53,11 @@ flowchart TD
 
 - **操作系统**：Windows 10 / 11（内置 Windows PowerShell 5.1+）
 - **客户端**：已安装 **Google Antigravity Desktop / CLI**（含 `agy` CLI）
-- **运行时与工具链**：
-  - 安装 `CodeGraph` 后自动附带纯 ASCII `C:\Tools\codegraph\current\node.exe`（Node >= 22.13，无需额外配置全局 Node）；
-  - `py` 启动器（Python 3.11+）与 [`uv`](https://docs.astral.sh/uv/)（用于自动化安装 Graphify）。
-- *可选（需要网络代理时）*：本地 HTTP/SOCKS5 代理端口（例如 `http://127.0.0.1:7897`），支持动态检测与插件内独立配置。
+- **仅安装 `ag-forge` 插件（插件市场 / CLI 直装）**：**零额外运行时强依赖**——内置跨机引导脚本自动发现 `%AG_TOOLS_ROOT%`、系统 `node`、`agy-node` 或客户端自带 Electron 运行时；无 Python 环境时 Hook 也会优雅回退不阻塞。
+- **完整部署图谱工具链与运维中心（`install.ps1`）**：
+  - 安装 `CodeGraph` 后自动附带纯 ASCII `%AG_TOOLS_ROOT%\codegraph\current\node.exe`（默认 `C:\Tools`，Node >= 22.13）；
+  - `py` / `python`（Python 3.11+）与 [`uv`](https://docs.astral.sh/uv/)（用于自动化安装 Graphify）。
+- *可选（需要免 TUN 代理时）*：任意本地 HTTP/SOCKS5/HTTPS 代理软件端口（例如 Clash Verge `127.0.0.1:7897`、v2rayN `10808` 等），插件内支持一键自动检测，无需开启系统 TUN。
 
 ---
 
