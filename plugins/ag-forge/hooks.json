@@ -3,7 +3,7 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "py -X utf8 scripts/hook_session_probe.py",
+        "command": "cmd.exe /d /s /c scripts\\run-python-hook.cmd hook_session_probe.py empty",
         "timeout": 5
       }
     ]
@@ -15,7 +15,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "py -X utf8 scripts/hook_host_guard.py",
+            "command": "cmd.exe /d /s /c scripts\\run-python-hook.cmd hook_host_guard.py allow",
             "timeout": 5
           }
         ]

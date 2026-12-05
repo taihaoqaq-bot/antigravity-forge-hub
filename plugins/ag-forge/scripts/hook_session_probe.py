@@ -52,12 +52,13 @@ def main() -> int:
         notices.append("waitingHash pending (.bat [2] or restart client)")
 
     toolchain = load_json_silent(maint_dir / "toolchain-status.json")
-    cg_ok = (tools_root / "codegraph" / "current" / "node.exe").exists()
-    gr_ok = (tools_root / "uv-tools" / "graphifyy" / "Scripts" / "graphify.exe").exists()
-    if not (cg_ok and gr_ok):
-        notices.append("toolchain incomplete (.bat [9])")
-    elif toolchain and toolchain.get("agForge", {}).get("exists") and not toolchain.get("agForge", {}).get("strictValid"):
-        notices.append("ag-forge validation stale (.bat [9])")
+    if maint_dir.exists():
+        cg_ok = (tools_root / "codegraph" / "current" / "node.exe").exists()
+        gr_ok = (tools_root / "uv-tools" / "graphifyy" / "Scripts" / "graphify.exe").exists()
+        if not (cg_ok and gr_ok):
+            notices.append("toolchain incomplete (.bat [9])")
+        elif toolchain and toolchain.get("agForge", {}).get("exists") and not toolchain.get("agForge", {}).get("strictValid"):
+            notices.append("ag-forge validation stale (.bat [9])")
 
     if toolchain:
         pending_updates: list[str] = []

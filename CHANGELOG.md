@@ -2,6 +2,17 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
+## [v2.1.1] - 2026-12-05
+
+### 免 TUN 零黑窗直启托管与全场景跨机环境零依赖适配
+- **免 TUN 自动托管桌面与开始菜单标准快捷方式**：新增纯 ASCII 零黑窗封装 `scripts/launch-windows-silent.vbs` 与 `launcher.mjs` 快捷方式托管引擎（`inspectManagedWindowsShortcuts` / `syncManagedWindowsShortcuts`），开启免 TUN 时自动无感接管标准 `Antigravity.lnk`（完整备份原始属性并透传 `--disable-gpu`、`--lang=zh-CN` 等参数），电脑重启后直接双击官方图标即可一步免 TUN 进门，关闭免 TUN 或卸载时 100% 无损还原；支持设置页实时查看托管数量与一键同步。
+- **启动前代理端口探测与稳连增强**：在 `launch-windows.mjs` 中新增本地代理端口快速检测（正常毫秒直过、开机抢跑短暂等待重试、端口未开弹窗提供重试/直连/取消）；补齐主进程 `NODE_USE_ENV_PROXY=1` 注入与 `relaunch-worker.mjs` 安全参数白名单；默认 `NO_PROXY` 自动包含标准私网段（`127.0.0.0/8,10.0.0.0/8,192.168.0.0/16,172.16.0.0/12`）。
+- **彻底去除跨机路径硬编码（开箱适配任意电脑）**：
+  - `sidecars/forge-panel/sidecar.json` 改由跨机引导脚本 `run-sidecar.cmd` 自动发现运行时（依次探测 `%AG_TOOLS_ROOT%`、`C:\Tools`、系统 `PATH`、`%APPDATA%\Antigravity\bin\agy-node` 及 `Antigravity.exe` 自身 `ELECTRON_RUN_AS_NODE=1`），纯通过插件市场安装且未装全局 Node / CodeGraph 的新电脑也能即装即用；
+  - `mcp_config.json` 改由 `scripts/run-codegraph-mcp.cmd` 动态兼容自定义 `AG_TOOLS_ROOT` 与全局 `codegraph`；
+  - `hooks.json` 改由 `scripts/run-python-hook.cmd` 自动适配 `py` / `python` / `python3`（无 Python 环境亦优雅回退不阻断操作），且 `hook_session_probe.py` 在未部署宿主机维护中心的纯插件用户电脑上保持完全静默；
+  - `launcher.mjs` 与 `launch-windows.mjs` 支持读取用户自定义安装盘符下的原始 `Antigravity.exe` 路径；同步更新 `host/maintain.ps1` 的 `Repair-Shortcuts` 放行托管快捷方式并保留调试端口参数。
+
 ## [v2.1.0] - 2026-12-05
 
 ### 交互体验重构、扩展安全管理与概览首页整合精简

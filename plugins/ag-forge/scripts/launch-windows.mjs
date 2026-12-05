@@ -4,7 +4,7 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { DEBUG_FLAG, resolveAntigravityExecutable } from '../lib/launcher.mjs';
+import { DEBUG_FLAG, readRecordedWindowsSourceExe, resolveAntigravityExecutable } from '../lib/launcher.mjs';
 import { checkProxyPortOpen, chromiumProxyArgs, maskProxyUrl, proxySpecFromSettings } from '../lib/proxy.mjs';
 import { createSettingsStore } from '../lib/settings.mjs';
 
@@ -151,13 +151,14 @@ export function buildWindowsDirectLaunchPlan({
     throw new Error('This launcher requires Windows.');
   }
 
+  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'ag-forge');
   let exe = '';
   if (typeof targetExe === 'string' && targetExe.trim()) {
     exe = targetExe.trim();
   } else if (typeof resolveExecutable === 'function') {
     exe = resolveExecutable({ platform, env, home, execPath }) || '';
   } else {
-    exe = resolveAntigravityExecutable({ platform, env, home, execPath }) || '';
+    exe = readRecordedWindowsSourceExe(resolvedDataDir) || resolveAntigravityExecutable({ platform, env, home, execPath }) || '';
   }
   if (exe && /\.(?:lnk|mjs|cmd|bat|vbs|ps1)$/i.test(exe)) {
     exe = '';
@@ -166,7 +167,6 @@ export function buildWindowsDirectLaunchPlan({
     throw new Error('Antigravity.exe was not found in standard installation directories.');
   }
 
-  const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'ag-forge');
   const liveSettings = settings && typeof settings === 'object'
     ? settings
     : createSettingsStore(resolvedDataDir).get();

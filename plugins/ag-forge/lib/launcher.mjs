@@ -798,10 +798,35 @@ function findWindowsNodeExeInPath(env, exists = existsSync) {
   return '';
 }
 
+export function readRecordedWindowsSourceExe(dataDir) {
+  if (!dataDir) return '';
+  try {
+    const state = readJson(join(dataDir, 'launcher-state.json'), null);
+    if (!state || typeof state !== 'object') return '';
+    const candidates = [];
+    if (typeof state.windowsDirectLauncherSourceExe === 'string') {
+      candidates.push(state.windowsDirectLauncherSourceExe);
+    }
+    if (state.managedShortcuts && typeof state.managedShortcuts === 'object') {
+      for (const entry of Object.values(state.managedShortcuts)) {
+        if (typeof entry?.originalTarget === 'string') candidates.push(entry.originalTarget);
+      }
+    }
+    for (const raw of candidates) {
+      const clean = String(raw || '').trim();
+      if (clean && /^antigravity\.exe$/i.test(basename(clean)) && existsSync(clean)) {
+        return clean;
+      }
+    }
+  } catch {}
+  return '';
+}
+
 function resolveWindowsSourceExe({
   home = homedir(),
   env = process.env,
   execPath = process.execPath,
+  dataDir = '',
   sandbox = resolve(home) !== resolve(homedir()),
   winSourceExe
 } = {}) {
@@ -821,6 +846,8 @@ function resolveWindowsSourceExe({
     if (sandbox && !allowOutsideHome && !isInsideHome(candidate)) return false;
     return true;
   };
+  const recordedExe = readRecordedWindowsSourceExe(dataDir);
+  if (recordedExe && isUsableExe(recordedExe, { allowOutsideHome: !sandbox })) return recordedExe;
   const agentExe = (!sandbox || !isHostEnv) ? (env?.ANTIGRAVITY_AGENTAPI_EXE || '') : '';
   if (agentExe) {
     const candidate = join(dirname(dirname(dirname(agentExe))), 'Antigravity.exe');
@@ -1046,18 +1073,18 @@ export function createWindowsDirectLauncher({
   if (platform !== 'win32') {
     throw new Error('Windows direct launcher is only supported on Windows.');
   }
-  const sourceExe = resolveWindowsSourceExe({ home, env, execPath, sandbox, winSourceExe });
+  const sourceExe = resolveWindowsSourceExe({ home, env, execPath, dataDir, sandbox, winSourceExe });
   if (!sourceExe) {
     throw new Error('Antigravity.exe was not found in standard installation directories.');
   }
   const resolvedNode = resolveWindowsNodeRuntime({ home, env, execPath, nodePath, sandbox });
-  if (!resolvedNode) {
-    throw new Error('Node.js executable (node.exe) was not found.');
-  }
   const resolvedPluginDir = pluginDir || defaultPluginDirForHome(home, sandbox, 'launch-windows.mjs');
   const launchScript = join(resolvedPluginDir, 'scripts', 'launch-windows.mjs');
   const silentVbs = join(resolvedPluginDir, 'scripts', 'launch-windows-silent.vbs');
-  if (/[\x00-\x1f\x7f"]/.test(launchScript) || /[\x00-\x1f\x7f"]/.test(silentVbs) || /[\x00-\x1f\x7f]/.test(sourceExe) || /[\x00-\x1f\x7f"]/.test(resolvedNode)) {
+  if (!resolvedNode && !existsSync(silentVbs)) {
+    throw new Error('Node.js executable (node.exe) was not found.');
+  }
+  if (/[\x00-\x1f\x7f"]/.test(launchScript) || /[\x00-\x1f\x7f"]/.test(silentVbs) || /[\x00-\x1f\x7f]/.test(sourceExe) || (resolvedNode && /[\x00-\x1f\x7f"]/.test(resolvedNode))) {
     throw new Error('Invalid Windows launcher path.');
   }
 
@@ -1066,9 +1093,9 @@ export function createWindowsDirectLauncher({
   let shortcutTarget = resolvedNode;
   let shortcutArgs = `"${launchScript}"`;
   let shortcutWindowStyle = 7;
-  if (!/\.cmd$/i.test(resolvedNode) && existsSync(silentVbs)) {
+  if (existsSync(silentVbs) && (!resolvedNode || !/\.cmd$/i.test(resolvedNode))) {
     shortcutTarget = join(systemRoot, 'System32', 'wscript.exe');
-    shortcutArgs = `"${silentVbs}" "${resolvedNode}"`;
+    shortcutArgs = resolvedNode ? `"${silentVbs}" "${resolvedNode}"` : `"${silentVbs}"`;
     shortcutWindowStyle = 1;
   } else if (/\.cmd$/i.test(resolvedNode)) {
     if (resolvedNode.includes('%') || launchScript.includes('%')) {
@@ -1384,7 +1411,7 @@ export function syncManagedWindowsShortcuts({
   }
 
   if (enabled) {
-    const sourceExe = resolveWindowsSourceExe({ home, env, execPath, sandbox, winSourceExe });
+    const sourceExe = resolveWindowsSourceExe({ home, env, execPath, dataDir: resolvedDataDir, sandbox, winSourceExe });
     if (!sourceExe) {
       return { ok: false, supported: true, enabled: true, reason: 'executable-not-found', updated: [], restored: [], managedCount: 0, preservedAppArgs: preservedSet };
     }
