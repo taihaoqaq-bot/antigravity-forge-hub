@@ -6016,9 +6016,9 @@
         className: 'flex items-center justify-between w-full text-muted-foreground hover:text-foreground transition-colors cursor-pointer bg-transparent border-0 p-0',
         style: { fontSize: 12, fontWeight: 'var(--agy-fw-medium, 500)', lineHeight: 1.3 },
         'data-testid': 'agy-composer-quota-open-tab',
-        onClick: () => { openManagementTab('quota'); }
+        onClick: () => { openManagementTab('overview'); }
       },
-        h('span', null, uiText('查看账号与额度', 'View accounts & quota')),
+        h('span', null, uiText('在概览中查看完整额度', 'View full quota in Overview')),
         h('svg', { width: 12, height: 12, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', className: 'shrink-0 opacity-70', 'aria-hidden': true },
           h('path', { d: 'M9 6l6 6-6 6' })));
       return h('div', { className: 'flex flex-col', 'data-testid': 'agy-composer-quota-details' },

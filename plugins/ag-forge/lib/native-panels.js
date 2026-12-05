@@ -1039,6 +1039,25 @@
         .pt-extmgr-search-wrap{max-width:none;margin-left:0;width:100%}
         .pt-extmgr-actions{margin-left:0}
       }
+      .pt-ov-subquota-card{padding:12px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+      .pt-ov-subquota-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;min-width:0}
+      .pt-ov-subquota-title{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 200px}
+      .pt-ov-subquota-label{font-size:13.5px;font-weight:var(--agy-fw-semibold,600);color:var(--foreground);line-height:1.3}
+      .pt-ov-subquota-sub{font-size:12px;color:var(--muted-foreground);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .pt-ov-subquota-meta{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;margin-left:auto}
+      .pt-ov-subquota-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;min-width:0}
+      .pt-ov-subquota-group{border:1px solid color-mix(in srgb,var(--border) 82%,transparent);border-radius:10px;background:color-mix(in srgb,var(--secondary) 32%,transparent);padding:10px 12px;display:flex;flex-direction:column;gap:8px;min-width:0}
+      .pt-ov-subquota-group-name{font-size:12.5px;font-weight:var(--agy-fw-semibold,600);color:var(--foreground);line-height:1.3}
+      .pt-ov-subquota-buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+      .pt-ov-subquota-empty{font-size:12px;color:var(--muted-foreground);padding:4px 2px}
+      @container agy-page (max-width:640px){
+        .pt-ov-subquota-groups,.pt-ov-subquota-buckets{grid-template-columns:minmax(0,1fr)}
+        .pt-ov-subquota-meta{margin-left:0}
+      }
+      @container agy-qp (max-width:520px){
+        .pt-ov-subquota-groups,.pt-ov-subquota-buckets{grid-template-columns:minmax(0,1fr)}
+        .pt-ov-subquota-meta{margin-left:0}
+      }
 `;document.head.append(style);
     const activeTabTransitions=new WeakMap();
     const tabDirection=(tabs,current,next)=>Math.sign(tabs.indexOf(next)-tabs.indexOf(current));
@@ -1555,7 +1574,7 @@
           p<100&&h('span',{className:'pt-dot-progress-edge','aria-hidden':true})),
         h('span',{className:'pt-dot-progress-dots','aria-hidden':true},...dots));
     };
-    const QUICK_TABS=['overview','forge','requests','errors','quota','pricing','settings'];
+    const QUICK_TABS=['overview','forge','requests','errors','pricing','settings'];
     const SETTINGS_CATS=['general','beams','features','accounts','plugins','system','beta'];
     const savedUiKeys=new Map();
     const readSavedUiKey=(key,validList,fallback)=>{
@@ -1825,7 +1844,7 @@
       const children=rows.map(({group,idx,ordered})=>h('button',{
         key:group.displayName||idx,type:'button',className:'pt-ov-quota-row',
         'data-testid':`agy-overview-quota-row-${idx}`,
-        onClick:()=>{env.openManagementTab?.('quota');}
+        onClick:()=>{env.openManagementTab?.('overview');}
       },
         h('span',{className:'pt-label',style:{fontWeight:'var(--agy-fw-medium,500)'}},shortLabel(group)),
         renderPills(ordered)));
@@ -4610,6 +4629,7 @@
           h(Metric,{label:'请求次数',value:n(summary.requests.length),detail:requestDetail,values:summary.points.map(p=>p.requests),iconName:'swap_horiz'}),
           h(Metric,{label:'累计 Token',value:n(summary.tokens),detail:h('div',{style:{display:'flex',flexDirection:'column',gap:2}},h('span',null,`${n(totalIn)} ${t('输入')} / ${n(summary.outputTokens)} ${t('输出')}`),summary.cacheHitPercent!=null&&h('span',{'data-pt-tip':text(`缓存读取 ${n(summary.cacheReadTokens)} / 总输入 ${n(totalIn)}`,`Cache read ${n(summary.cacheReadTokens)} / Total input ${n(totalIn)}`)},text('缓存命中 ','Cache hit '),h('span',{className:'pt-cache-hit','data-tone':cacheTone(summary.cacheHitPercent,false),'data-testid':'agy-overview-cache-hit'},`${summary.cacheHitPercent.toFixed(1)}%`),` (${n(summary.cacheReadTokens)})`)),values:summary.points.map(p=>p.tokens),iconName:'token'}),
           h(Metric,{label:'费用',value:money(summary.cost),detail:costDetail,values:summary.points.map(p=>p.cost),iconName:'payments'})),
+        h(Quotas,{embedded:true}),
         h(Heatmap,{requests:summary.requests,range,metric:viewState.heatmapMetric||'tokens',onMetricChange:next=>updateViewState({heatmapMetric:next})}),
         h(Health,{summary}),
         h(Distribution,{summary,selectedModelId:effectiveModelFilter,onSelectModel:toggleModelFilter}),
@@ -5033,7 +5053,7 @@
         })),
         h('div',{className:'pt-acct-pop-foot'},
           !sshReadOnly&&h('button',{type:'button',className:'pt-acct-pop-action','data-testid':'agy-account-add-quick',onClick:()=>{setOpen(false);setError('');setAddOpen(true);}},icon('add',15),h('span',null,text('添加账号','Add account'))),
-          h('button',{type:'button',className:'pt-acct-pop-action','data-testid':'agy-account-open-manager',onClick:()=>{setOpen(false);env.openManagementTab?.('quota');}},h(AccountsManageIcon),h('span',null,text('管理全部账号与额度','Manage all accounts & quota'))),
+          h('button',{type:'button',className:'pt-acct-pop-action','data-testid':'agy-account-open-manager',onClick:()=>{setOpen(false);env.openManagementTab?.('overview');}},h(AccountsManageIcon),h('span',null,text('管理全部账号与额度','Manage all accounts & quota'))),
           h('button',{type:'button',className:'pt-acct-pop-action','data-testid':'agy-account-open-settings',onClick:()=>{setOpen(false);env.openNativeSettings?.();}},icon('settings',15),h('span',null,t('设置')))));
       const triggerButton=h('button',{type:'button',className:'pt-acct-trigger','data-testid':'agy-account-switcher-trigger','aria-label':text('账号与设置','Account & settings'),'aria-expanded':open,onClick:typeof HC==='function'?undefined:()=>setOpen(v=>{if(v)setError('');return !v;})},
         active?h(AccountAvatar,{account:active,size:'sm'}):h('span',{className:'pt-acct-avatar','aria-hidden':true},icon('person',15)),
@@ -5051,7 +5071,7 @@
         h(SwitchConfirmModal,{target:switchTarget,active,runningTurn:!!env.isTurnRunning?.(),busy,error,isRemoteSsh,sshHost,onConfirm:()=>{void doSwitch();},onCancel:()=>{setSwitchTarget(null);setError('');}}),
         h(AddAccountModal,{open:addOpen,runningTurn:!!env.isTurnRunning?.(),busy,error,isRemoteSsh,sshHost,onSubmit:alias=>{void doAdd(alias);},onClose:()=>{setAddOpen(false);setError('');}}));
     }
-    function Quotas(){
+    function Quotas({embedded=false}={}){
       useData();
       const H=helpers(),store=env.accounts?.(),opts=env.options(),lang=opts.language,now=Date.now();
       const [switchTarget,setSwitchTarget]=R.useState(null),[addOpen,setAddOpen]=R.useState(false),[editingId,setEditingId]=R.useState(''),[editingAlias,setEditingAlias]=R.useState(''),[busy,setBusy]=R.useState(false),[busyAction,setBusyAction]=R.useState(''),[error,setError]=R.useState(''),[notice,setNotice]=R.useState('');
@@ -5077,6 +5097,19 @@
       const doToggleDisabled=async acct=>{if(busy)return;setBusy(true);setError('');try{await env.setAccountDisabled?.(acct.id,!acct.disabled);}catch(e){setError(e.message);}finally{setBusy(false);}};
       const doRemove=async id=>{if(busy)return;setBusy(true);setError('');try{await env.removeAccount?.(id);}catch(e){setError(e.message);}finally{setBusy(false);}};
       const doRefreshQuotas=async(accountId='')=>{if(busy||busyAction)return;setBusyAction(`quota:${accountId||'all'}`);setError('');try{const res=await env.refreshAccountQuotas?.(accountId);if(res?.credentialMismatch)setError(text('检测到系统凭据与当前显示账号不一致，已跳过同步以保护本地凭据','Credential mismatch detected; skipped sync to protect local credentials'));}catch(e){setError(e.message);}finally{setBusyAction('');}};
+      const doRefreshOverviewQuota=async()=>{
+        if(busy||busyAction)return;
+        if(opts.multiAccount&&activeAcct?.id){await doRefreshQuotas(activeAcct.id);return;}
+        setBusyAction('quota:card');setError('');
+        try{
+          if(typeof env.refreshAccountQuotas==='function'){
+            const res=await env.refreshAccountQuotas('');
+            if(res?.credentialMismatch)setError(text('检测到系统凭据与当前显示账号不一致，已跳过同步以保护本地凭据','Credential mismatch detected; skipped sync to protect local credentials'));
+          }else{
+            await env.loadDashboard?.(true,{refreshQuota:true});
+          }
+        }catch(e){setError(e.message);}finally{setBusyAction('');}
+      };
       const switchButton=(acct,isActive,needsRelogin)=>{
         if(acct.disabled||(isActive&&!canReselect))return null;
         const label=needsRelogin?text('需先重新登录该账号','Re-login required'):isActive?text('重新应用登录凭据','Reapply saved credentials'):text('切换到此账号','Switch to this account');
@@ -5114,11 +5147,18 @@
         if(!q)return true;
         return `${a.name||''} ${a.email||''} ${a.alias||''}`.toLowerCase().includes(q);
       });
-      const currentLabel=opts.multiAccount&&activeAcct?h('div',{style:{display:'flex',alignItems:'center',gap:10,minWidth:0}},
-        h(AccountAvatar,{account:activeAcct,size:'sm'}),
-        h('div',{style:{minWidth:0}},
-          h('div',{style:{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}},h('span',{style:{fontWeight:'var(--agy-fw-medium,500)'}},displayAccountName(activeAcct)),h(AliasTag,{alias:activeAcct.alias})),
-          h('div',{className:'pt-muted'},activeAcct.email))):text('订阅方案','Plan');
+      const currentLabel=opts.multiAccount&&activeAcct
+        ?h('div',{className:'pt-ov-subquota-title'},
+          h(AccountAvatar,{account:activeAcct,size:'sm'}),
+          h('div',{style:{minWidth:0}},
+            h('div',{style:{display:'flex',alignItems:'center',gap:6,flexWrap:'wrap'}},
+              h('span',{className:'pt-ov-subquota-label'},displayAccountName(activeAcct)),
+              h(AliasTag,{alias:activeAcct.alias})),
+            activeAcct.email&&h('div',{className:'pt-ov-subquota-sub'},activeAcct.email)))
+        :h('div',{className:'pt-ov-subquota-title'},
+          h('div',{style:{minWidth:0}},
+            h('div',{className:'pt-ov-subquota-label'},text('订阅套餐与总额度','Subscription & quota')),
+            cap.email&&h('div',{className:'pt-ov-subquota-sub'},cap.email)));
       const formatLastUsed=ts=>{
         if(!Number.isFinite(ts))return '-';
         const d=new Date(ts),pad=v=>String(v).padStart(2,'0');
@@ -5141,9 +5181,48 @@
       const autoSwitchTip=activeAutoSwitchGroupLabel
         ?`${autoSwitchBaseTip} (${text('触发额度分组','Trigger quota group')}: ${activeAutoSwitchGroupLabel})`
         :autoSwitchBaseTip;
+      const visibleGroups=groups
+        .map((group,gIdx)=>{
+          const visibleBuckets=(Array.isArray(group?.buckets)?group.buckets:[]).filter(b=>b&&b.disabled!==true);
+          return visibleBuckets.length?{group,gIdx,visibleBuckets}:null;
+        })
+        .filter(Boolean);
+      const renderQuotaBucket=(bucket,key)=>{
+        const fraction=readBucketFraction(bucket),reset=readBucketResetMs(bucket,fraction),isWeekly=bucket.window==='weekly'||/weekly/i.test(bucket.bucketId||''),estimate=env.estimates()?.find(e=>e.bucketId===bucket.bucketId);
+        return h('div',{key,className:'pt-quota'},
+          h('div',{className:'pt-row'},h('span',null,t(isWeekly?'周限额':'5 小时限额')),h('span',{className:'font-medium tabular-nums'},fraction==null?'-':`${(fraction*100).toFixed(1)}%`)),
+          h('div',{className:'pt-bar'},h('div',{className:'pt-fill',style:{width:`${Math.max(0,Math.min(1,fraction||0))*100}%`,background:fraction!=null&&fraction<.1?'var(--error)':fraction!=null&&fraction<.25?'var(--warning)':undefined}})),
+          h('div',{className:'pt-row'},
+            h('span',{className:'pt-estimate'},
+              h(Tip,{label:estimate?.estimateTokens==null?text('按本周期消耗推算100%的额度（消耗满 1% 后显示）','Estimated 100% quota from current cycle usage (shown after 1% use)'):text(`按本周期消耗推算100%的额度：${n(estimate.estimateTokens)} Token`,`Estimated 100% quota from current cycle usage: ${n(estimate.estimateTokens)} tokens`)},h('span',{className:'inline-flex items-center gap-1'},icon('token',14),n(estimate?.estimateTokens))),
+              h(Tip,{label:estimate?.estimateUsd==null?text('按本周期消耗推算100%的额度（消耗满 1% 后显示）','Estimated 100% quota from current cycle usage (shown after 1% use)'):text(`按本周期消耗推算100%的额度：${money(estimate.estimateUsd)}`,`Estimated 100% quota from current cycle usage: ${money(estimate.estimateUsd)}`)},h('span',{className:'inline-flex items-center gap-1'},icon('payments',14),estimate?.estimateUsd==null?'-':money(estimate.estimateUsd)))),
+            h('span',{className:'pt-muted'},reset?new Date(reset).toLocaleString(env.options().language,{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'')));
+      };
+      const refreshingCard=Boolean(busyAction&&(busyAction==='quota:card'||busyAction===`quota:${activeAcct?.id||'all'}`));
       return h('div',{className:'pt-stack'},
-        section(opts.multiAccount?text('当前账号额度','Current account quota'):text('订阅','Subscription'),h(TP,null,h(UP,{label:currentLabel,'data-testid':'agy-setting-row-current-plan',rightElement:h(PlanBadge)}))),
-        ...groups.map((group,gIdx)=>{const visibleBuckets=(Array.isArray(group?.buckets)?group.buckets:[]).filter(b=>b&&b.disabled!==true);if(!visibleBuckets.length)return null;return card(group.displayName,h('div',{className:'pt-grid2'},...visibleBuckets.map((bucket,bIdx)=>{const fraction=readBucketFraction(bucket),reset=readBucketResetMs(bucket,fraction),isWeekly=bucket.window==='weekly'||/weekly/i.test(bucket.bucketId||''),estimate=env.estimates()?.find(e=>e.bucketId===bucket.bucketId);return h('div',{key:bucket.bucketId||`${gIdx}-${bIdx}`,className:'pt-quota'},h('div',{className:'pt-row'},h('span',null,t(isWeekly?'周限额':'5 小时限额')),h('span',{className:'font-medium tabular-nums'},fraction==null?'-':`${(fraction*100).toFixed(1)}%`)),h('div',{className:'pt-bar'},h('div',{className:'pt-fill',style:{width:`${Math.max(0,Math.min(1,fraction||0))*100}%`,background:fraction!=null&&fraction<.1?'var(--error)':fraction!=null&&fraction<.25?'var(--warning)':undefined}})),h('div',{className:'pt-row'},h('span',{className:'pt-estimate'},h(Tip,{label:estimate?.estimateTokens==null?text('按本周期消耗推算100%的额度（消耗满 1% 后显示）','Estimated 100% quota from current cycle usage (shown after 1% use)'):text(`按本周期消耗推算100%的额度：${n(estimate.estimateTokens)} Token`,`Estimated 100% quota from current cycle usage: ${n(estimate.estimateTokens)} tokens`)},h('span',{className:'inline-flex items-center gap-1'},icon('token',14),n(estimate?.estimateTokens))),h(Tip,{label:estimate?.estimateUsd==null?text('按本周期消耗推算100%的额度（消耗满 1% 后显示）','Estimated 100% quota from current cycle usage (shown after 1% use)'):text(`按本周期消耗推算100%的额度：${money(estimate.estimateUsd)}`,`Estimated 100% quota from current cycle usage: ${money(estimate.estimateUsd)}`)},h('span',{className:'inline-flex items-center gap-1'},icon('payments',14),estimate?.estimateUsd==null?'-':money(estimate.estimateUsd)))),h('span',{className:'pt-muted'},reset?new Date(reset).toLocaleString(env.options().language,{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'')));})));}),
+        h('section',{className:'pt-card pt-ov-subquota-card','data-embedded':embedded?'true':undefined,'data-testid':'agy-overview-subscription-quota'},
+          h('div',{className:'pt-ov-subquota-head','data-testid':'agy-setting-row-current-plan'},
+            currentLabel,
+            h('div',{className:'pt-ov-subquota-meta'},
+              h(PlanBadge),
+              h(Uy,{
+                variant:'ghost',
+                size:'icon',
+                type:'button',
+                className:'h-7 w-7',
+                disabled:busy||Boolean(busyAction),
+                tooltip:text('刷新当前账号额度','Refresh current account quota'),
+                'aria-label':text('刷新当前账号额度','Refresh current account quota'),
+                'data-testid':'agy-ov-subquota-refresh',
+                onClick:()=>{void doRefreshOverviewQuota();}
+              },icon('refresh',15,{className:refreshingCard?'animate-spin':''})))),
+          error&&!opts.multiAccount&&h('div',{role:'alert',className:'text-error',style:{fontSize:12}},error),
+          visibleGroups.length
+            ?h('div',{className:'pt-ov-subquota-groups'},
+              ...visibleGroups.map(({group,gIdx,visibleBuckets})=>h('div',{key:group.displayName||gIdx,className:'pt-ov-subquota-group'},
+                h('div',{className:'pt-ov-subquota-group-name'},group.displayName),
+                h('div',{className:'pt-ov-subquota-buckets'},...visibleBuckets.map((bucket,bIdx)=>renderQuotaBucket(bucket,bucket.bucketId||`${gIdx}-${bIdx}`))))))
+            :h('div',{className:'pt-ov-subquota-empty','data-testid':'agy-ov-subquota-empty'},text('暂无实时额度数据，点击右上角刷新获取。','No live quota data yet. Click refresh above to sync.'))),
         H&&opts.multiAccount&&sshReadOnly&&h('div',{className:'pt-acct-warn-box',role:'status','data-testid':'agy-accounts-ssh-notice'},icon('info',15,{style:{flexShrink:0,marginTop:2,color:'var(--primary)'}}),h('span',null,store?.vaultReason||text('当前 SSH 远端主机不支持文件型凭据切换，上方仅展示当前远端登录账号的实时额度。','Remote multi-account switching is unavailable on this SSH host; only the active remote account quota is shown above.'))),
         H&&opts.multiAccount&&!sshReadOnly&&h('section',{className:'pt-stack',style:{gap:12},'data-testid':'agy-accounts-overview'},
           h('div',{className:'pt-row',style:{minHeight:34}},
@@ -9166,7 +9245,6 @@
         ['forge',text('图谱与工作区','Forge & Graph')],
         ['requests','请求事件'],
         ['errors','错误事件'],
-        ['quota',opts.multiAccount?text('账号与额度','Accounts & Quota'):'额度'],
         ['pricing','价格'],
         ['settings','设置']
       ];
@@ -9226,7 +9304,6 @@
               :tab==='forge'?h(ForgeWorkspaceTab)
               :tab==='requests'?h(EventTable,{key:drillFilter?.tab==='requests'&&drillFilter?.seq?`requests:${drillFilter.seq}`:'requests',dashboard,initialFilter:drillFilter?.tab==='requests'?drillFilter:null})
               :tab==='errors'?h(EventTable,{key:drillFilter?.tab==='errors'&&drillFilter?.seq?`errors:${drillFilter.seq}`:'errors',dashboard,errors:true,initialFilter:drillFilter?.tab==='errors'?drillFilter:null})
-              :tab==='quota'?h(Quotas)
               :tab==='pricing'?h(Pricing,{dashboard})
               :h(Settings))));
     }
@@ -9531,7 +9608,6 @@
         ['forge',text('图谱与工作区','Forge & Graph')],
         ['requests',text('请求事件','Requests')],
         ['errors',text('错误事件','Errors')],
-        ['quota',opts.multiAccount?text('账号与额度','Accounts & Quota'):text('额度','Quota')],
         ['pricing',text('价格','Pricing')],
         ['settings',text('设置','Settings')]
       ];
@@ -9541,7 +9617,6 @@
           :tab==='forge'?h(ForgeWorkspaceTab)
           :tab==='requests'?h(EventTable,{key:drillFilter?.tab==='requests'&&drillFilter?.seq?`qp-requests:${drillFilter.seq}`:'qp-requests',dashboard,initialFilter:drillFilter?.tab==='requests'?drillFilter:null})
           :tab==='errors'?h(EventTable,{key:drillFilter?.tab==='errors'&&drillFilter?.seq?`qp-errors:${drillFilter.seq}`:'qp-errors',dashboard,errors:true,initialFilter:drillFilter?.tab==='errors'?drillFilter:null})
-          :tab==='quota'?h(Quotas)
           :tab==='pricing'?h(Pricing,{dashboard})
           :h(Settings);
         return h('div',{ref:setResponsivePane,className:'pt-qp'},
