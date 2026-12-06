@@ -5724,7 +5724,7 @@
         h('div',{className:'pt-forge-about','data-testid':'agy-forge-about'},
           h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(22,{},true)),
           h('div',{className:'pt-forge-about-body'},
-            h('strong',{'data-testid':'agy-forge-about-title'},`AG Forge v${env.version||'2.3.0'}`),
+            h('strong',{'data-testid':'agy-forge-about-title'},`AG Forge v${env.version||'2.3.1'}`),
             h('span',null,text('全能原生研发工作台：13 语汉化、概览额度与价格看板、累计 Token、速率弹窗推理强度拉伸条、插件与技能管理、免 TUN 代理、澎湃状态荧光、CodeGraph 与 Graphify 图谱、无损分支会话与宿主防护。','All-in-one native dev workbench: 13-language localization, unified quota & pricing overview, session tokens, speed-popover effort slider, plugins & skills manager, no-TUN proxy, HyperOS 4 aura, CodeGraph & Graphify, branch sessions, and host guards.')),
             h('span',null,text('基于 MIT 开源项目 Agy Powertools 与 AG Forge 融合构建 | ','Built on the MIT-licensed Agy Powertools merged with AG Forge | '),h('a',{href:FORGE_REPO_URL,target:'_blank',rel:'noopener noreferrer','data-testid':'agy-forge-about-repo'},'taihaoqaq-bot/antigravity-forge-hub'),' / ',h('a',{href:FORGE_UPSTREAM_URL,target:'_blank',rel:'noopener noreferrer','data-testid':'agy-forge-about-upstream'},'WhiteBr1ck/agy-powertools')))),
         h(UP,{label:labelNode,description:descriptionNode,'data-testid':'agy-setting-row-project',rightElement:h('div',{className:'pt-about-actions'},actionButton)}),
@@ -9530,7 +9530,7 @@
       const dashboard=env.dashboard();
       return h('div',{ref:pageRef,className:'pt-page','data-agy-management-page':'','data-testid':'agy-management-page','data-page-tab':enabled?tab:'settings','data-sticky-filter':hasStickyFilter?'true':undefined},
         h('div',{ref:headerWrapRef,className:'pt-header-wrap','data-testid':'agy-management-header'},
-          h('header',{className:'pt-header'},h('div',{className:'pt-forge-brand','data-testid':'agy-forge-brand'},h('h1',null,h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(20,{},true)),'AG Forge',h('span',{className:'pt-forge-ver','data-testid':'agy-forge-version-pill'},`v${env.version||'2.3.0'}`)),h('p',{className:'pt-forge-subtitle','data-testid':'agy-forge-subtitle'},text('全能原生工作台 | 概览额度 / 缓存保鲜 / 技能体检 / 护眼主题 / 图谱 / 免 TUN','All-in-one native workbench | Quota / Cache TTL / Skill Audit / Themes / Graph / No-TUN'))),enabled&&h('div',{className:'pt-toolbar'},
+          h('header',{className:'pt-header'},h('div',{className:'pt-forge-brand','data-testid':'agy-forge-brand'},h('h1',null,h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(20,{},true)),'AG Forge',h('span',{className:'pt-forge-ver','data-testid':'agy-forge-version-pill'},`v${env.version||'2.3.1'}`)),h('p',{className:'pt-forge-subtitle','data-testid':'agy-forge-subtitle'},text('全能原生工作台 | 概览额度 / 缓存保鲜 / 技能体检 / 护眼主题 / 图谱 / 免 TUN','All-in-one native workbench | Quota / Cache TTL / Skill Audit / Themes / Graph / No-TUN'))),enabled&&h('div',{className:'pt-toolbar'},
             h(Tabs,{value:tab,onChange:handleTabChange,testId:'agy-page-tabs',items:pageTabs}),
             h(Refresh,{onClick:()=>{void load(true);},busy,testId:'agy-refresh-dashboard'})))),
         h('div',{ref:contentRef,className:'pt-content'},

@@ -2,6 +2,13 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
+## [v2.3.1] - 2026-12-06
+
+### Changed（免 TUN 启动体验优化与溯源诊断增强）
+- **免 TUN 启动器按开机周期记忆直连选择（`scripts/launch-windows.mjs`）**：坚持开机零自启、代理端口已就绪时静默毫秒直进；仅在用户主动打开客户端且本地代理端口未监听时弹窗提醒一次，并更新中文提示说明各按钮后果与设置页关闭路径。选择「否（直连）」后按 Windows 本次开机周期（`bootEpochMs` + `uptime`）持久化脱敏状态至 `proxy-boot-choice.json`，同一次开机周期内再次启动自动跳过 3.5 秒等待与弹窗直接直连；若中途开启代理软件则自动无感恢复免 TUN 并清除记忆，重启电脑后自动重置恢复默认免 TUN 检测。
+- **轻量启动溯源日志与 `doctor` 诊断集成（`scripts/launch-windows.mjs` + `lib/forge-doctor.mjs`）**：非 `--dry-run` 启动自动滚动记录最近 30 条脱敏 JSONL 溯源日志至 `plugin_data/ag-forge/launcher-trace.log`（含时间、`pid` / `ppid`、`uptimeSec` 与决策结果）；`scripts/ag-run.cmd doctor [--json]` 同步展示当前开机周期直连覆盖状态与最近一次启动记录。
+- **单元测试扩充（`tests/notun-launcher.test.mjs`）**：新增 3 组测试完整覆盖开机周期判定、同周期免弹窗直连、换端口失效、打开代理自动切回、重启重置、取消不落盘与溯源日志脱敏裁剪（全套单测扩充至 28 项）。
+
 ## [v2.3.0] - 2026-12-05
 
 ### Added（原创自研高价值增强与阅读体验升级）

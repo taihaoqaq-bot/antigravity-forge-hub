@@ -1,12 +1,18 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { homedir, uptime } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { atomicWriteJson } from '../lib/atomic-fs.mjs';
 import { DEBUG_FLAG, readRecordedWindowsSourceExe, resolveAntigravityExecutable } from '../lib/launcher.mjs';
 import { checkProxyPortOpen, chromiumProxyArgs, maskProxyUrl, proxySpecFromSettings } from '../lib/proxy.mjs';
 import { createSettingsStore } from '../lib/settings.mjs';
+
+export const BOOT_CHOICE_FILENAME = 'proxy-boot-choice.json';
+export const LAUNCHER_TRACE_FILENAME = 'launcher-trace.log';
+export const BOOT_EPOCH_TOLERANCE_MS = 15_000;
+const LAUNCHER_TRACE_MAX_LINES = 30;
 
 const SCRUB_ENV_EXACT = new Set([
   'ELECTRON_RUN_AS_NODE',
@@ -317,16 +323,147 @@ function sleepMs(ms) {
   return new Promise(resolvePromise => setTimeout(resolvePromise, Math.max(0, ms)));
 }
 
+function resolveNowMs(nowMs) {
+  if (typeof nowMs === 'function') return Number(nowMs());
+  if (typeof nowMs === 'number' && Number.isFinite(nowMs)) return nowMs;
+  return Date.now();
+}
+
+function resolveUptimeSec(getUptimeSec) {
+  const raw = typeof getUptimeSec === 'function' ? getUptimeSec() : getUptimeSec;
+  const num = Number(raw);
+  return Number.isFinite(num) && num >= 0 ? num : 0;
+}
+
+export function estimateBootEpochMs({ nowMs = Date.now(), uptimeSec = uptime() } = {}) {
+  const now = resolveNowMs(nowMs);
+  const up = resolveUptimeSec(uptimeSec);
+  return Math.round(now - up * 1000);
+}
+
+export function isSameBootCycle(savedRecord, {
+  nowMs = Date.now(),
+  uptimeSec = uptime(),
+  toleranceMs = BOOT_EPOCH_TOLERANCE_MS
+} = {}) {
+  if (!savedRecord || typeof savedRecord !== 'object') return false;
+  const savedBoot = Number(savedRecord.bootEpochMs);
+  if (!Number.isFinite(savedBoot) || savedBoot <= 0) return false;
+  const currentUp = resolveUptimeSec(uptimeSec);
+  const currentBoot = estimateBootEpochMs({ nowMs, uptimeSec: currentUp });
+  if (Math.abs(currentBoot - savedBoot) > toleranceMs) return false;
+  if (typeof savedRecord.uptimeSec === 'number' && Number.isFinite(savedRecord.uptimeSec)) {
+    if (currentUp + 2 < savedRecord.uptimeSec) return false;
+  }
+  return true;
+}
+
+export function readBootProxyChoice(dataDir, {
+  nowMs = Date.now(),
+  uptimeSec = uptime(),
+  proxyUrl = '',
+  toleranceMs = BOOT_EPOCH_TOLERANCE_MS
+} = {}) {
+  if (!dataDir) return null;
+  try {
+    const filePath = join(dataDir, BOOT_CHOICE_FILENAME);
+    if (!existsSync(filePath)) return null;
+    const parsed = JSON.parse(readFileSync(filePath, 'utf8'));
+    if (!parsed || parsed.mode !== 'direct') return null;
+    if (!isSameBootCycle(parsed, { nowMs, uptimeSec, toleranceMs })) return null;
+    const maskedTarget = proxyUrl ? maskProxyUrl(proxyUrl) : '';
+    if (maskedTarget && parsed.proxyUrl && parsed.proxyUrl !== maskedTarget) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function writeBootProxyChoice(dataDir, {
+  mode = 'direct',
+  proxyUrl = '',
+  nowMs = Date.now(),
+  uptimeSec = uptime()
+} = {}) {
+  if (!dataDir) return null;
+  try {
+    const now = resolveNowMs(nowMs);
+    const up = Math.round(resolveUptimeSec(uptimeSec));
+    const record = {
+      mode,
+      bootEpochMs: estimateBootEpochMs({ nowMs: now, uptimeSec: up }),
+      uptimeSec: up,
+      proxyUrl: proxyUrl ? maskProxyUrl(proxyUrl) : '',
+      decidedAt: new Date(now).toISOString()
+    };
+    mkdirSync(dataDir, { recursive: true });
+    atomicWriteJson(join(dataDir, BOOT_CHOICE_FILENAME), record, { mode: 0o600 });
+    return record;
+  } catch {
+    return null;
+  }
+}
+
+export function clearBootProxyChoice(dataDir) {
+  if (!dataDir) return false;
+  try {
+    const filePath = join(dataDir, BOOT_CHOICE_FILENAME);
+    if (!existsSync(filePath)) return false;
+    rmSync(filePath, { force: true });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function appendLauncherTrace(dataDir, entry, { maxLines = LAUNCHER_TRACE_MAX_LINES } = {}) {
+  if (!dataDir || !entry || typeof entry !== 'object') return false;
+  try {
+    mkdirSync(dataDir, { recursive: true });
+    const tracePath = join(dataDir, LAUNCHER_TRACE_FILENAME);
+    const lines = existsSync(tracePath)
+      ? readFileSync(tracePath, 'utf8').split(/\r?\n/).filter(Boolean)
+      : [];
+    lines.push(JSON.stringify(entry));
+    const kept = lines.slice(-Math.max(1, maxLines));
+    writeFileSync(tracePath, `${kept.join('\n')}\n`, 'utf8');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function readRecentLauncherTraces(dataDir, limit = 5) {
+  if (!dataDir) return [];
+  try {
+    const tracePath = join(dataDir, LAUNCHER_TRACE_FILENAME);
+    if (!existsSync(tracePath)) return [];
+    const lines = readFileSync(tracePath, 'utf8').split(/\r?\n/).filter(Boolean);
+    const out = [];
+    for (const line of lines.slice(-Math.max(1, limit))) {
+      try {
+        const parsed = JSON.parse(line);
+        if (parsed && typeof parsed === 'object') out.push(parsed);
+      } catch {}
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
 function defaultPromptProxyUnavailable(spec, { env = process.env } = {}) {
   const display = spec?.displayUrl || spec?.url || 'local proxy';
   const msg = [
-    `AG Forge 检测到本地代理端口未监听：${display}`,
+    `AG Forge 在启动 Antigravity 时检测到本地代理端口未监听：${display}`,
     '',
-    '如果电脑刚重启，请先打开本地代理软件（如 Clash Verge，无需开启 TUN 模式），等待端口就绪后点击「是」重试。',
+    '请先打开本地代理软件（如 Clash Verge，无需开启 TUN 模式），等待端口就绪后点击「是」重试。',
     '',
     '- 点击「是 (Yes)」：重新检测代理并带免 TUN 启动',
-    '- 点击「否 (No)」：本次不使用代理，直连启动 Antigravity',
-    '- 点击「取消 (Cancel)」：暂不启动'
+    '- 点击「否 (No)」：本次开机周期暂用直连启动（重启前不再弹窗；打开代理后将自动恢复免 TUN）',
+    '- 点击「取消 (Cancel)」：暂不启动',
+    '',
+    '提示：如需彻底关闭免 TUN，可在客户端「AG Forge -> 设置 -> 账号与网络」关闭。'
   ].join('\n');
   try {
     const res = spawnSync('powershell.exe', [
@@ -356,6 +493,9 @@ export async function ensureProxyReadyBeforeLaunch(spec, {
   probeTimeoutMs = 350,
   maxPromptRounds = 5,
   interactive = true,
+  dataDir = '',
+  nowMs = Date.now,
+  getUptimeSec = uptime,
   env = process.env
 } = {}) {
   if (!spec?.enabled || !spec?.url) {
@@ -372,13 +512,32 @@ export async function ensureProxyReadyBeforeLaunch(spec, {
   };
 
   if (await probeOnce()) {
+    if (dataDir) clearBootProxyChoice(dataDir);
     return { action: 'launch', useProxy: true, reason: 'proxy-ready', waitedMs: 0 };
+  }
+
+  if (dataDir) {
+    const remembered = readBootProxyChoice(dataDir, {
+      nowMs: resolveNowMs(nowMs),
+      uptimeSec: resolveUptimeSec(getUptimeSec),
+      proxyUrl: spec.url
+    });
+    if (remembered?.mode === 'direct') {
+      return {
+        action: 'launch',
+        useProxy: false,
+        reason: 'boot-direct-remembered',
+        waitedMs: 0,
+        bootChoice: remembered
+      };
+    }
   }
 
   const startedAt = Date.now();
   while (Date.now() - startedAt < maxWaitMs) {
     await sleep(pollMs);
     if (await probeOnce()) {
+      if (dataDir) clearBootProxyChoice(dataDir);
       return { action: 'launch', useProxy: true, reason: 'proxy-ready-after-wait', waitedMs: Date.now() - startedAt };
     }
   }
@@ -393,16 +552,31 @@ export async function ensureProxyReadyBeforeLaunch(spec, {
       return { action: 'cancel', useProxy: false, reason: 'user-cancelled' };
     }
     if (choice === 'direct') {
-      return { action: 'launch', useProxy: false, reason: 'user-direct-fallback' };
+      const saved = dataDir
+        ? writeBootProxyChoice(dataDir, {
+          mode: 'direct',
+          proxyUrl: spec.url,
+          nowMs: resolveNowMs(nowMs),
+          uptimeSec: resolveUptimeSec(getUptimeSec)
+        })
+        : null;
+      return {
+        action: 'launch',
+        useProxy: false,
+        reason: 'user-direct-fallback',
+        ...(saved ? { bootChoice: saved } : {})
+      };
     }
     // choice === 'retry'
     if (await probeOnce()) {
+      if (dataDir) clearBootProxyChoice(dataDir);
       return { action: 'launch', useProxy: true, reason: 'proxy-ready-after-retry' };
     }
     const retryStart = Date.now();
     while (Date.now() - retryStart < Math.min(2000, maxWaitMs)) {
       await sleep(pollMs);
       if (await probeOnce()) {
+        if (dataDir) clearBootProxyChoice(dataDir);
         return { action: 'launch', useProxy: true, reason: 'proxy-ready-after-retry' };
       }
     }
@@ -428,6 +602,9 @@ export async function launchWindowsDirectAsync({
   sleep = sleepMs,
   maxWaitMs = 3500,
   pollMs = 500,
+  nowMs = Date.now,
+  getUptimeSec = uptime,
+  recordTrace = true,
   spawnProcess = spawn
 } = {}) {
   const resolvedDataDir = dataDir || join(home, '.gemini', 'antigravity', 'plugin_data', 'ag-forge');
@@ -438,6 +615,25 @@ export async function launchWindowsDirectAsync({
   let effectiveSettings = liveSettings;
   let proxyProbe = { action: 'launch', useProxy: Boolean(liveSettings?.proxyEnabled && liveSettings?.proxyUrl), reason: 'skipped' };
 
+  const writeTrace = ({ launched, decision, useProxy }) => {
+    if (dryRun || !recordTrace) return;
+    const now = resolveNowMs(nowMs);
+    const up = Math.round(resolveUptimeSec(getUptimeSec));
+    appendLauncherTrace(resolvedDataDir, {
+      at: new Date(now).toISOString(),
+      pid: process.pid,
+      ppid: process.ppid,
+      uptimeSec: up,
+      bootEpochMs: estimateBootEpochMs({ nowMs: now, uptimeSec: up }),
+      proxyEnabled: Boolean(liveSettings?.proxyEnabled),
+      proxyUrl: liveSettings?.proxyUrl ? maskProxyUrl(liveSettings.proxyUrl) : '',
+      useProxy: Boolean(useProxy),
+      decision: String(decision || 'unknown'),
+      launched: Boolean(launched),
+      extraArgsCount: Array.isArray(extraArgs) ? extraArgs.length : 0
+    });
+  };
+
   if (!dryRun && waitProxy && liveSettings?.proxyEnabled && liveSettings?.proxyUrl) {
     const spec = proxySpecFromSettings(liveSettings);
     proxyProbe = await ensureProxyReadyBeforeLaunch(spec, {
@@ -446,9 +642,13 @@ export async function launchWindowsDirectAsync({
       sleep,
       maxWaitMs,
       pollMs,
+      dataDir: resolvedDataDir,
+      nowMs,
+      getUptimeSec,
       env
     });
     if (proxyProbe.action === 'cancel') {
+      writeTrace({ launched: false, decision: proxyProbe.reason, useProxy: false });
       return {
         ok: true,
         dryRun: false,
@@ -478,6 +678,7 @@ export async function launchWindowsDirectAsync({
     dryRun,
     spawnProcess
   });
+  writeTrace({ launched: outcome.launched, decision: proxyProbe.reason, useProxy: proxyProbe.useProxy });
   return { ...outcome, proxyProbe };
 }
 

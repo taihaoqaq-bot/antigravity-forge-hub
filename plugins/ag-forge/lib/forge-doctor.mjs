@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { isNodeVersionSupported, MIN_NODE_VERSION, readJsonSafe, resolveForgeDataLayout } from './forge-paths.mjs';
 import { inspectManagedWindowsShortcuts } from './launcher.mjs';
 import { checkProxyPortOpen } from './proxy.mjs';
+import { readBootProxyChoice, readRecentLauncherTraces } from '../scripts/launch-windows.mjs';
 
 export async function runForgeDoctor({
   home = homedir(),
@@ -42,6 +43,10 @@ export async function runForgeDoctor({
     ? inspectManagedWindowsShortcuts({ home, env, dataDir: layout.pluginDataDir })
     : { supported: false, managedCount: 0, totalStandardCount: 0, preservedAppArgs: [] };
 
+  const bootDirectChoice = readBootProxyChoice(layout.pluginDataDir, { proxyUrl: settings.proxyUrl || '' });
+  const recentTraces = readRecentLauncherTraces(layout.pluginDataDir, 3);
+  const lastLaunchTrace = recentTraces.length ? recentTraces[recentTraces.length - 1] : null;
+
   const nodeVer = process.versions?.node || '';
   const nodeOk = isNodeVersionSupported(nodeVer);
 
@@ -68,7 +73,11 @@ export async function runForgeDoctor({
       forceHttp1: Boolean(settings.proxyForceHttp1),
       manageShortcuts: settings.proxyManageShortcuts !== false,
       portReachable: proxyProbe ? Boolean(proxyProbe.ok) : null,
-      latencyMs: proxyProbe?.latencyMs ?? null
+      latencyMs: proxyProbe?.latencyMs ?? null,
+      bootDirectOverride: bootDirectChoice
+        ? { active: true, decidedAt: bootDirectChoice.decidedAt, proxyUrl: bootDirectChoice.proxyUrl }
+        : { active: false },
+      lastLaunchTrace
     },
     managedShortcuts: {
       managedCount: managedShortcuts.managedCount || 0,
@@ -103,7 +112,11 @@ if (isDirectEntry()) {
       console.log(`- Node Runtime : v${report.node.version} (>= ${report.node.minRequired}: ${report.node.supported ? 'OK' : 'UNSUPPORTED'})`);
       console.log(`- Runtime Cache: ${report.node.runtimeCacheExists ? report.node.runtimeCache : 'not cached yet'}`);
       console.log(`- Core Modules : fastMCP=${report.coreModules.fastMcpReady} sessionHook=${report.coreModules.sessionHookReady} hostGuard=${report.coreModules.hostGuardReady}`);
-      console.log(`- No-TUN Proxy : enabled=${report.proxy.enabled} portOK=${report.proxy.portReachable ?? 'n/a'} managedShortcuts=${report.managedShortcuts.managedCount}/${report.managedShortcuts.totalStandardCount}`);
+      const bootNote = report.proxy.bootDirectOverride?.active ? ' bootOverride=direct' : '';
+      const traceNote = report.proxy.lastLaunchTrace
+        ? ` lastLaunch=${report.proxy.lastLaunchTrace.decision}(up=${report.proxy.lastLaunchTrace.uptimeSec}s)`
+        : '';
+      console.log(`- No-TUN Proxy : enabled=${report.proxy.enabled} portOK=${report.proxy.portReachable ?? 'n/a'} managedShortcuts=${report.managedShortcuts.managedCount}/${report.managedShortcuts.totalStandardCount}${bootNote}${traceNote}`);
       console.log(`- Optional KG  : CodeGraph=${report.optionalToolchain.codegraphReady} Graphify=${report.optionalToolchain.graphifyReady} (root=${report.optionalToolchain.toolsRoot})`);
       process.exitCode = report.ok ? 0 : 1;
     })
