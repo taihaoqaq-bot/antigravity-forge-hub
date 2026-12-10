@@ -1680,12 +1680,18 @@
       const titleTip=retryTip&&retryTip!==String(headline||'').trim()?retryTip:undefined;
       const stallSubText=isStallSuspected?`${text('疑似静默断流','Possible stream stall')} (${formatClock(liveSilentMs)})`:'';
       const stallTip=isStallSuspected?text('超过 90 秒未检测到新输出或步骤推进，可能是长思考或上游代理静默断流；插件不会自动中断原生请求，可按需手动停止重试。','No new output or step progress detected for over 90s; may be long thinking or an upstream stream drop. AG Forge never auto-cancels native requests; stop and retry manually if needed.'):'';
-      const subText=status==='running'&&p.phase==='retrying'&&retryReason?retryReason:stallSubText;
-      const subTip=status==='running'&&p.phase==='retrying'&&retryReason?(p.retryError||subText):(stallTip||subText);
+      const focusText=status==='running'&&!p.stale&&typeof p.focus==='string'?p.focus.trim():'';
+      const showFocusSub=Boolean(focusText&&focusText!==String(headline||'').trim());
+      const subText=status==='running'&&p.phase==='retrying'&&retryReason
+        ?retryReason
+        :(stallSubText||(showFocusSub?focusText:''));
+      const subTip=status==='running'&&p.phase==='retrying'&&retryReason
+        ?(p.retryError||subText)
+        :(stallTip||(showFocusSub?focusText:subText));
       const shortLive=p.phase==='waiting'?text('等待确认','Approval'):p.phase==='retrying'?text('重试中','Retrying'):isStallSuspected?text('疑似断流','Possible stall'):p.phase==='subagent'?text('子智能体','Subagent'):p.phase==='background'?text('后台任务','Background'):stateLabel;
       const badgeTone=isWarning?'warning':isLive?'active':status==='error'?'critical':undefined;
       const badge=open
-        ?(tasks.length>0?`${done}/${tasks.length}`:p.toolCount>0?String(p.toolCount):'')
+        ?(tasks.length>0?`${done}/${tasks.length}`:'')
         :(tasks.length>0?`${done}/${tasks.length}`:(elapsedText?`${shortLive} ${elapsedText}`:shortLive));
       const barState=isWarning?'warning':isLive?'running':status==='error'?'error':status==='stopped'?'stopped':(status==='complete'&&percent===100?'complete':'running');
       const hasTrail=Boolean(p.recentActivity?.length>0);
@@ -5205,6 +5211,13 @@
           return visibleBuckets.length?{group,gIdx,visibleBuckets}:null;
         })
         .filter(Boolean);
+      const quotaEstimateCostLabel=estimate=>{
+        if(estimate?.estimateUsd==null)return text('按本周期消耗推算100%的额度（消耗满 1% 后显示）','Estimated 100% quota from current cycle usage (shown after 1% use)');
+        const amount=money(estimate.estimateUsd);
+        const label=text(`按本周期消耗推算100%的额度：${amount}`,`Estimated 100% quota from current cycle usage: ${amount}`);
+        if(!estimate.partialPricing)return label;
+        return `${label}\n${text('金额估算已排除少量未定价的请求。','The estimate excludes a few unpriced requests.')}`;
+      };
       const renderQuotaBucket=(bucket,key)=>{
         const fraction=readBucketFraction(bucket),reset=readBucketResetMs(bucket,fraction),isWeekly=bucket.window==='weekly'||/weekly/i.test(bucket.bucketId||''),estimate=env.estimates()?.find(e=>e.bucketId===bucket.bucketId);
         return h('div',{key,className:'pt-quota'},
@@ -5213,7 +5226,7 @@
           h('div',{className:'pt-row'},
             h('span',{className:'pt-estimate'},
               h(Tip,{label:estimate?.estimateTokens==null?text('按本周期消耗推算100%的额度（消耗满 1% 后显示）','Estimated 100% quota from current cycle usage (shown after 1% use)'):text(`按本周期消耗推算100%的额度：${n(estimate.estimateTokens)} Token`,`Estimated 100% quota from current cycle usage: ${n(estimate.estimateTokens)} tokens`)},h('span',{className:'inline-flex items-center gap-1'},icon('token',14),n(estimate?.estimateTokens))),
-              h(Tip,{label:estimate?.estimateUsd==null?text('按本周期消耗推算100%的额度（消耗满 1% 后显示）','Estimated 100% quota from current cycle usage (shown after 1% use)'):text(`按本周期消耗推算100%的额度：${money(estimate.estimateUsd)}`,`Estimated 100% quota from current cycle usage: ${money(estimate.estimateUsd)}`)},h('span',{className:'inline-flex items-center gap-1'},icon('payments',14),estimate?.estimateUsd==null?'-':money(estimate.estimateUsd)))),
+              h(Tip,{label:quotaEstimateCostLabel(estimate)},h('span',{className:'inline-flex items-center gap-1'},icon('payments',14),estimate?.estimateUsd==null?'-':money(estimate.estimateUsd)))),
             h('span',{className:'pt-muted'},reset?new Date(reset).toLocaleString(env.options().language,{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}):'')));
       };
       const refreshingCard=Boolean(busyAction&&(busyAction==='quota:card'||busyAction===`quota:${activeAcct?.id||'all'}`));
@@ -5724,7 +5737,7 @@
         h('div',{className:'pt-forge-about','data-testid':'agy-forge-about'},
           h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(22,{},true)),
           h('div',{className:'pt-forge-about-body'},
-            h('strong',{'data-testid':'agy-forge-about-title'},`AG Forge v${env.version||'2.3.2'}`),
+            h('strong',{'data-testid':'agy-forge-about-title'},`AG Forge v${env.version||'2.3.3'}`),
             h('span',null,text('全能原生研发工作台：13 语汉化、概览额度与价格看板、累计 Token、速率弹窗推理强度拉伸条、插件与技能管理、免 TUN 代理、澎湃状态荧光、CodeGraph 与 Graphify 图谱、无损分支会话与宿主防护。','All-in-one native dev workbench: 13-language localization, unified quota & pricing overview, session tokens, speed-popover effort slider, plugins & skills manager, no-TUN proxy, HyperOS 4 aura, CodeGraph & Graphify, branch sessions, and host guards.')),
             h('span',null,text('基于 MIT 开源项目 Agy Powertools 与 AG Forge 融合构建 | ','Built on the MIT-licensed Agy Powertools merged with AG Forge | '),h('a',{href:FORGE_REPO_URL,target:'_blank',rel:'noopener noreferrer','data-testid':'agy-forge-about-repo'},'taihaoqaq-bot/antigravity-forge-hub'),' / ',h('a',{href:FORGE_UPSTREAM_URL,target:'_blank',rel:'noopener noreferrer','data-testid':'agy-forge-about-upstream'},'WhiteBr1ck/agy-powertools')))),
         h(UP,{label:labelNode,description:descriptionNode,'data-testid':'agy-setting-row-project',rightElement:h('div',{className:'pt-about-actions'},actionButton)}),
@@ -9530,7 +9543,7 @@
       const dashboard=env.dashboard();
       return h('div',{ref:pageRef,className:'pt-page','data-agy-management-page':'','data-testid':'agy-management-page','data-page-tab':enabled?tab:'settings','data-sticky-filter':hasStickyFilter?'true':undefined},
         h('div',{ref:headerWrapRef,className:'pt-header-wrap','data-testid':'agy-management-header'},
-          h('header',{className:'pt-header'},h('div',{className:'pt-forge-brand','data-testid':'agy-forge-brand'},h('h1',null,h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(20,{},true)),'AG Forge',h('span',{className:'pt-forge-ver','data-testid':'agy-forge-version-pill'},`v${env.version||'2.3.2'}`)),h('p',{className:'pt-forge-subtitle','data-testid':'agy-forge-subtitle'},text('全能原生工作台 | 概览额度 / 缓存保鲜 / 技能体检 / 护眼主题 / 图谱 / 免 TUN','All-in-one native workbench | Quota / Cache TTL / Skill Audit / Themes / Graph / No-TUN'))),enabled&&h('div',{className:'pt-toolbar'},
+          h('header',{className:'pt-header'},h('div',{className:'pt-forge-brand','data-testid':'agy-forge-brand'},h('h1',null,h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(20,{},true)),'AG Forge',h('span',{className:'pt-forge-ver','data-testid':'agy-forge-version-pill'},`v${env.version||'2.3.3'}`)),h('p',{className:'pt-forge-subtitle','data-testid':'agy-forge-subtitle'},text('全能原生工作台 | 概览额度 / 缓存保鲜 / 技能体检 / 护眼主题 / 图谱 / 免 TUN','All-in-one native workbench | Quota / Cache TTL / Skill Audit / Themes / Graph / No-TUN'))),enabled&&h('div',{className:'pt-toolbar'},
             h(Tabs,{value:tab,onChange:handleTabChange,testId:'agy-page-tabs',items:pageTabs}),
             h(Refresh,{onClick:()=>{void load(true);},busy,testId:'agy-refresh-dashboard'})))),
         h('div',{ref:contentRef,className:'pt-content'},

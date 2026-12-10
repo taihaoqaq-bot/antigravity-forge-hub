@@ -195,11 +195,11 @@ function buildLocalizedCopy() {
   return { 'zh-CN': zh, 'zh-TW': tw, en };
 }
 
-export function renderAuxPaneHtml({ version = '2.3.2', language = 'zh-CN' } = {}) {
+export function renderAuxPaneHtml({ version = '2.3.3', language = 'zh-CN' } = {}) {
   const initialLang = SUPPORTED_LANGUAGES.includes(language) ? language : 'zh-CN';
   const copyMap = buildLocalizedCopy();
   const safeCopyJson = JSON.stringify(copyMap).replace(/</g, '\\u003c');
-  const safeVerJson = JSON.stringify(String(version || '2.3.2')).replace(/</g, '\\u003c');
+  const safeVerJson = JSON.stringify(String(version || '2.3.3')).replace(/</g, '\\u003c');
   const safeLangJson = JSON.stringify(initialLang).replace(/</g, '\\u003c');
   return `<!doctype html>
 <html lang="${initialLang}">
@@ -443,6 +443,13 @@ export function renderAuxPaneHtml({ version = '2.3.2', language = 'zh-CN' } = {}
       let checkingUpdate = false;
       let keepRelaunchNotice = false;
       let relaunchTimer = null;
+      const statusPollInterval = 3000;
+      const statusPollErrorLimit = 6;
+      let nextStatusRequest = 0;
+      let lastAppliedStatusRequest = 0;
+      let lastStatusPollResult = 0;
+      let consecutivePollErrors = 0;
+      let statusPollInFlight = 0;
 
       function tr() { return copy[currentLang] || copy['zh-CN']; }
       function authUrl(path) { return path + (token ? '?token=' + encodeURIComponent(token) : ''); }
@@ -586,19 +593,45 @@ export function renderAuxPaneHtml({ version = '2.3.2', language = 'zh-CN' } = {}
         );
       }
 
-      async function poll() {
+      async function poll(force = false) {
+        if (!force && (document.hidden || consecutivePollErrors >= statusPollErrorLimit)) return;
+        const requestId = ++nextStatusRequest;
+        statusPollInFlight++;
         try {
           const ws = wsInput.value.trim();
           const qs = ws ? '&workspace=' + encodeURIComponent(ws) : '';
           const url = authUrl('/api/status') + (qs ? (token ? qs : '?' + qs.slice(1)) : '');
           const res = await fetch(url, { headers: authHeaders(false) });
-          if (res.ok) applyStatus(await res.json());
-        } catch {}
+          if (!res.ok) throw new Error();
+          const data = await res.json();
+          if (requestId > lastStatusPollResult) {
+            lastStatusPollResult = requestId;
+            consecutivePollErrors = 0;
+          }
+          if (requestId < lastAppliedStatusRequest) return;
+          lastAppliedStatusRequest = requestId;
+          applyStatus(data);
+        } catch {
+          if (requestId > lastStatusPollResult) {
+            lastStatusPollResult = requestId;
+            consecutivePollErrors++;
+          }
+        } finally {
+          statusPollInFlight--;
+        }
+      }
+
+      function resumePolling(refresh = false) {
+        const statusWasPaused = consecutivePollErrors >= statusPollErrorLimit;
+        consecutivePollErrors = 0;
+        lastStatusPollResult = nextStatusRequest;
+        if (refresh || statusWasPaused) void poll(true);
       }
 
       document.querySelectorAll('button[data-forge-action]').forEach(el => {
         el.addEventListener('click', async () => {
           if (actionBusy) return;
+          resumePolling();
           actionBusy = true;
           const t = tr();
           const act = el.getAttribute('data-forge-action');
@@ -618,13 +651,14 @@ export function renderAuxPaneHtml({ version = '2.3.2', language = 'zh-CN' } = {}
           } finally {
             actionBusy = false;
             document.querySelectorAll('button[data-forge-action]').forEach(b => { b.disabled = false; });
-            void poll();
+            void poll(true);
           }
         });
       });
 
       checkBtn.addEventListener('click', async () => {
         if (checkingUpdate) return;
+        resumePolling();
         checkingUpdate = true;
         syncLabels();
         updateFeedback.hidden = false;
@@ -675,6 +709,7 @@ export function renderAuxPaneHtml({ version = '2.3.2', language = 'zh-CN' } = {}
 
       btn.addEventListener('click', async () => {
         if (busy) return;
+        resumePolling();
         busy = true;
         keepRelaunchNotice = false;
         const t = tr();
@@ -720,8 +755,13 @@ export function renderAuxPaneHtml({ version = '2.3.2', language = 'zh-CN' } = {}
 
       syncLabels();
       applyStatus({ healthy: false, enabled: true, language: currentLang });
-      void poll();
-      setInterval(poll, 3000);
+      function refreshVisiblePolling() {
+        if (!document.hidden) resumePolling(true);
+      }
+      document.addEventListener('visibilitychange', refreshVisiblePolling);
+      window.addEventListener('focus', refreshVisiblePolling);
+      void poll(true);
+      setInterval(() => poll(), statusPollInterval);
     })();
   </script>
 </body>
@@ -736,7 +776,7 @@ function sendJson(res, statusCode, payload) {
 export function startSidecarWebUi({
   port = Number(process.env.ANTIGRAVITY_SIDECAR_WEB_PORT || 0),
   token = process.env.ANTIGRAVITY_SIDECAR_UI_TOKEN || '',
-  version = '2.3.2',
+  version = '2.3.3',
   getStatus,
   onRelaunch,
   onSetSettings,

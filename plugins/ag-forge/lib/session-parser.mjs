@@ -128,12 +128,45 @@ function countSessionErrors(requests, generations, errors, generationOwners, own
   return failedRequests.length + remaining.length - duplicates;
 }
 
+function toolResultsAfter(steps, plannerIndex, callCount) {
+  const stepIndex = steps[plannerIndex].step_index;
+  const results = [];
+  for (let offset = 1; offset <= callCount; offset++) {
+    const result = steps[plannerIndex + offset];
+    if (!result || result.step_index !== stepIndex + offset || !['GENERIC', 'ERROR_MESSAGE'].includes(result.type)) break;
+    results.push(result);
+  }
+  return results;
+}
+
+function buildToolCallTiming(result, database, plannerStepIndex, callIndex, call) {
+  const callId = call?.id || call?.toolCallId || call?.tool_call_id || database?.plannerToolCallIds?.get(plannerStepIndex)?.[callIndex];
+  const stepIndex = result?.step_index ?? plannerStepIndex + 1 + callIndex;
+  const storedTiming = Number.isInteger(stepIndex) ? database?.times?.get(stepIndex) : null;
+  const sameCall = Boolean(callId && callId === storedTiming?.toolCallId);
+  if (callId && storedTiming?.toolCallId && !sameCall) result = null;
+  const resultTiming = sameCall || (!callId && result?.type === 'GENERIC') ? storedTiming : null;
+  const content = result?.type === 'GENERIC' ? result.content || '' : '';
+  const matchTime = label => { const m = content.match(new RegExp(`${label}:\\s*([^\\r\\n]+)`)); return m ? Date.parse(m[1]) : null; };
+  const start = resultTiming?.startedMs ?? matchTime('Created At');
+  const end = resultTiming?.completedMs ?? matchTime('Completed At');
+  return { result, content, start, end, callId: sameCall ? callId : '', durationMs: elapsed(start, end) };
+}
+
 export function parseSessionData(requestedId, { includeSessions = true, strict = false, execution = null, appDataDir } = {}) {
   const dir = appDataDir || getAppDataDir();
   const conversationId = strict && !requestedId ? '' : resolveConversationId(requestedId, { appDataDir: dir });
   const sessions = includeSessions ? listRecentConversations({ appDataDir: dir }) : [];
   const steps = conversationId ? readLines(transcriptPath(conversationId, dir)) : [];
-  const database = conversationId ? readDatabase(dir, conversationId) : null;
+  const toolCallOwnerStepIndices = [];
+  for (let i = steps.length - 1; i >= 0 && toolCallOwnerStepIndices.length < 4; i--) {
+    const step = steps[i];
+    if (step.type === 'USER_INPUT') break;
+    if (step.type === 'PLANNER_RESPONSE' && step.tool_calls?.length && Number.isInteger(step.step_index)) {
+      toolCallOwnerStepIndices.push(step.step_index);
+    }
+  }
+  const database = conversationId ? readDatabase(dir, conversationId, { toolCallOwnerStepIndices }) : null;
   const generations = database?.generations || [];
   const hookEvents = conversationId ? ['telemetry.jsonl', 'powertools-telemetry.jsonl'].flatMap(name => readLines(join(dir, 'brain', conversationId, '.system_generated', 'logs', name))) : [];
   const turns = [];
@@ -195,19 +228,17 @@ export function parseSessionData(requestedId, { includeSessions = true, strict =
         }
       }
       const calls = Array.isArray(step.tool_calls) ? step.tool_calls : [];
+      const results = toolResultsAfter(steps, i, calls.length);
       for (let c = 0; c < calls.length; c++) {
-        const result = steps[i + 1 + c];
-        const content = result?.type === 'GENERIC' ? result.content || '' : '';
-        const resultTiming = database?.times.get(result?.step_index);
-        const matchTime = label => { const m = content.match(new RegExp(`${label}:\\s*([^\\r\\n]+)`)); return m ? Date.parse(m[1]) : null; };
-        const start = resultTiming?.startedMs ?? matchTime('Created At');
-        const end = resultTiming?.completedMs ?? matchTime('Completed At');
-        const durationMs = elapsed(start, end);
+        const toolTiming = buildToolCallTiming(results[c], database, step.step_index, c, calls[c]);
+        const { content, start, end, callId, durationMs } = toolTiming;
         if (durationMs !== null) toolIntervals.push([start, end]);
         if (turn) {
           if (Number.isFinite(end) && end > (turn.completedAtMs || 0)) turn.completedAtMs = end;
           turn.toolCalls.push({
-            id: `step-${step.step_index}-tool-${c}`, stepIndex: step.step_index, ...classify(calls[c]),
+            id: `step-${step.step_index}-tool-${c}`, stepIndex: step.step_index,
+            ...(callId ? { callId } : {}),
+            ...classify(calls[c]),
             startedAtIso: iso(start), completedAtIso: iso(end), durationMs,
             outputPreview: content.replace(/^(Created At|Completed At):[^\r\n]*[\r\n]+/gm, '').slice(0, 1600)
           });

@@ -1,5 +1,5 @@
 (() => {
-  const version = '2.3.2';
+  const version = '2.3.3';
   const bundleHash = typeof globalThis.__agyBundleHash === 'string' ? globalThis.__agyBundleHash : '';
   if (globalThis.__agyPowertools?.version === version && (!bundleHash || globalThis.__agyPowertools?.bundleHash === bundleHash)) return;
   globalThis.__agyPowertools?.dispose();
@@ -21,6 +21,7 @@
     const h = R.createElement;
     const adapter = globalThis.__agyNativeAdapter;
     if (!adapter) return;
+    const scopeHookFailure = globalThis.__agyScopeHookFailure;
     const roots = new Map(), pending = new Map(), changedLabels = new Map(), haloKeys = new WeakMap(), subagentExpandKeys = new WeakMap(), proxiedSubagentNodes = new Set(), subagentTipTargets = new Set(), modelFlexAnchors = new WeakMap(), responseDoneCache = new WeakMap();
     let sequence = 0, state = null, lastId = '', busy = false, disposed = false, lastDocStyleKey = '';
     let notify = null;
@@ -1757,6 +1758,7 @@
       const autoSwitchQuotaGroup = normalizedAutoSwitchQuotaGroup();
       const rawActiveModel = currentActiveModelLabel();
       const owner = currentQuota();
+      if (owner?.cached) return;
       const liveGroups = serializeQuotaGroups(owner?.response?.groups);
       let effectiveGroupKey = depletedGroupKey || '';
       let activeModel = rawActiveModel;
@@ -1900,7 +1902,7 @@
       return Boolean(current && snapshot && current.email === snapshot.email && current.scope === snapshot.scope);
     }
     async function observeQuota(snapshot) {
-      if (!snapshot?.response?.groups?.length || snapshot !== currentQuota()) return;
+      if (snapshot?.cached || !snapshot?.response?.groups?.length || snapshot !== currentQuota()) return;
       const groups = serializeQuotaGroups(snapshot.response.groups);
       const reply = await request('quota.observe', { groups, accountKey: snapshot.accountKey });
       if (reply?.estimates && !disposed && snapshot === currentQuota()) {
@@ -1909,7 +1911,7 @@
       }
     }
     function refreshAccount(force = false, { allowAutoSwitch = true, forceSource = 'manual', preferredAutoSwitchGroup = '' } = {}){
-      if(disposed || switchingInProgress || (options.multiAccount && accountsState?.switchPending) || (typeof adapter.service !== 'function' && typeof adapter.retrieveUserQuotaSummary !== 'function' && typeof adapter.cloudCodeService !== 'function'))return Promise.resolve({ ok: false, skipped: true, synced: false, credentialMismatch: false });
+      if(disposed || switchingInProgress || (options.multiAccount && accountsState?.switchPending) || (typeof adapter.service !== 'function' && typeof adapter.retrieveUserQuotaSummary !== 'function' && typeof adapter.cloudCodeService !== 'function' && typeof adapter.store !== 'function'))return Promise.resolve({ ok: false, skipped: true, synced: false, credentialMismatch: false });
       if (options.multiAccount && !accountsState && loadingAccounts) {
         return loadingAccounts.then(() => refreshAccount(force, { allowAutoSwitch, forceSource, preferredAutoSwitchGroup }));
       }
@@ -1945,17 +1947,31 @@
           if (typeof ccs?.retrieveUserQuotaSummary === 'function') {
             return ccs.retrieveUserQuotaSummary(Boolean(isForce));
           }
-          const mqData = adapter.store?.()?.getState?.()?.modelQuotaApi?.queries?.all?.data;
-          if (mqData && Array.isArray(mqData.groups) && mqData.groups.length) {
-            return { response: mqData };
+          if (typeof readCachedNativeQuotaSummary === 'function') {
+            return readCachedNativeQuotaSummary(adapter.store?.()?.getState?.(), isForce);
           }
           throw new Error('Antigravity quota service is unavailable');
         })
         .then(async reply => {
           if (stale()) return staleResult;
+          const response = reply?.response;
+          if (!Array.isArray(response?.groups)) throw new Error(uiText('暂无可用额度数据', 'No quota data available'));
+          if (reply.cached === true) {
+            lastAccountFailAt = Date.now();
+            const current = currentQuota();
+            if (!force && !quotaCredentialMismatch && (!current || (current.cached && reply.fetchedAt > current.fetchedAt))) {
+              quotaSnapshot = { response, cached: true, fetchedAt: reply.fetchedAt, email, multiAccount, scope: scope || accountScope(accountsState), accountKey: email, estimates: [] };
+              sidebarMonitor?.sync?.();
+              if (options.enabled && options.composerQuota) {
+                if (isUserInteracting()) pendingDeferredMount = true;
+                else mount();
+              }
+              emit();
+            }
+            return { ok: false, synced: false, cached: true, credentialMismatch: false };
+          }
           const fetchedAt = Date.now();
-          const response = reply?.response || null;
-          const groups = serializeQuotaGroups(response?.groups);
+          const groups = serializeQuotaGroups(response.groups);
           let credentialMismatch = false;
           let credentialMismatchInfo = null;
           let pendingSwitchIgnored = false;
@@ -7995,11 +8011,54 @@
       else if (navContainer && panels) renderRoot('management-nav', navContainer, null, navContainer, h(SidebarEntry), 'management', location.pathname);
       if(!options.enabled)return;
       const mgmtMount = roots.get('management-nav')?.mount;
-      const runningParent = mgmtMount?.parentElement || customizations?.parentElement || navContainer || null;
-      const runningBefore = mgmtMount?.isConnected ? mgmtMount.nextSibling : (customizations?.nextSibling || null);
-      const runningSource = customizations || navContainer || null;
-      if (sidebarMonitor && options.sidebarRunningGroup && runningParent && runningSource) {
-        renderRoot('sidebar-running-group', runningParent, runningBefore, runningSource, h(sidebarMonitor.RunningGroup), 'sidebar-running-group', 'mounted');
+      const resolveRunningTarget = () => {
+        const navParent = customizations?.parentElement || navContainer || null;
+        const navSource = customizations || navContainer || null;
+        const fallback = {
+          parent: mgmtMount?.parentElement || navParent,
+          before: mgmtMount?.isConnected ? mgmtMount.nextSibling : (customizations?.nextSibling || null),
+          source: navSource,
+          inSectionSlot: false
+        };
+        const convList = document.querySelector?.('[data-testid="conversation-list-sidebar"]') || null;
+        if (!convList || !navParent || !navSource) return fallback;
+        let sidebarRoot = navParent;
+        while (sidebarRoot && sidebarRoot !== document.body && sidebarRoot !== document.documentElement && !sidebarRoot.contains?.(convList)) {
+          sidebarRoot = sidebarRoot.parentElement;
+        }
+        if (!sidebarRoot || sidebarRoot === document.body || sidebarRoot === document.documentElement || !sidebarRoot.contains?.(convList)) {
+          return fallback;
+        }
+        let sectionContainer = convList;
+        let convWrapper = null;
+        while (sectionContainer?.parentElement && sectionContainer.parentElement !== sidebarRoot) {
+          convWrapper = sectionContainer;
+          sectionContainer = sectionContainer.parentElement;
+        }
+        if (!sectionContainer || !convWrapper || sectionContainer === convList || sectionContainer.contains?.(navParent)) {
+          return fallback;
+        }
+        const cls = String(sectionContainer.className || '');
+        const isFlexCol = /\bflex-col\b/.test(cls)
+          || (typeof getComputedStyle === 'function' && getComputedStyle(sectionContainer)?.flexDirection === 'column');
+        if (!isFlexCol) return fallback;
+        return { parent: sectionContainer, before: convWrapper, source: navSource, inSectionSlot: true };
+      };
+      const runningTarget = resolveRunningTarget();
+      if (sidebarMonitor && options.sidebarRunningGroup && runningTarget.parent && runningTarget.source) {
+        const prevSlot = roots.get('sidebar-running-group')?.mount?.dataset?.agySidebarSectionSlot === 'true';
+        renderRoot('sidebar-running-group', runningTarget.parent, runningTarget.before, runningTarget.source, h(sidebarMonitor.RunningGroup), 'sidebar-running-group', 'mounted');
+        const runningMount = roots.get('sidebar-running-group')?.mount;
+        if (runningMount) {
+          if (runningTarget.inSectionSlot) {
+            runningMount.className = 'block w-full shrink-0';
+            runningMount.dataset.agySidebarSectionSlot = 'true';
+          } else {
+            runningMount.className = 'block w-full';
+            delete runningMount.dataset.agySidebarSectionSlot;
+          }
+          if (prevSlot !== runningTarget.inSectionSlot) sidebarMonitor.sync?.();
+        }
       } else {
         const staleRunning = roots.get('sidebar-running-group');
         if (staleRunning) { staleRunning.root.unmount(); staleRunning.mount.remove(); roots.delete('sidebar-running-group'); }
@@ -8494,6 +8553,48 @@
       return [...items.slice(0, index < 0 ? 3 : index), entry, ...items.slice(index < 0 ? 3 : index)];
     };
     if (typeof originalMenu === 'function') writeNativeHook(menuName, extendedMenu);
+    const nativeContextMenuName = globalThis.__agyNativeBindings?.names?.nativeContextMenu || '';
+    const originalNativeContextMenu = readNativeHook(nativeContextMenuName);
+    const localizeNativeMenuItems = (list, translate, language, depth = 0) => {
+      if (depth > 8 || !Array.isArray(list) || !list.length) return list;
+      let changed = false;
+      const mapped = list.map(entry => {
+        if (!entry || typeof entry !== 'object') return entry;
+        let next = entry;
+        const label = entry.label;
+        if (typeof label === 'string' && label) {
+          const tr = translate(label, language);
+          if (typeof tr === 'string' && tr && tr !== label) {
+            const safeLabel = (!label.includes('&') && tr.includes('&')) ? tr.replaceAll('&', '&&') : tr;
+            next = { ...next, label: safeLabel };
+          }
+        }
+        for (const key of ['items', 'submenu', 'subItems']) {
+          const children = entry[key];
+          const localized = localizeNativeMenuItems(children, translate, language, depth + 1);
+          if (localized !== children) {
+            next = { ...next, [key]: localized };
+          }
+        }
+        if (next !== entry) changed = true;
+        return next;
+      });
+      return changed ? mapped : list;
+    };
+    const localizedNativeContextMenu = function (items, ...rest) {
+      let localized = items;
+      try {
+        const { enabled, localizeHostUi, language } = options;
+        if (enabled && localizeHostUi !== false && language !== 'en') {
+          const translate = globalThis.__agyI18n?.t;
+          if (typeof translate === 'function') localized = localizeNativeMenuItems(items, translate, language);
+        }
+      } catch {
+        // Forward the original descriptors when any translation fails.
+      }
+      return originalNativeContextMenu.call(this, localized, ...rest);
+    };
+    if (typeof originalNativeContextMenu === 'function') writeNativeHook(nativeContextMenuName, localizedNativeContextMenu);
     let activeFileMenuCleanup = null;
     let activeConvMenuCleanup = null;
     let activeConvRenameCleanup = null;
@@ -9183,6 +9284,15 @@
           render() { return this.state.failed ? this.props.fallback() : this.props.children; }
         }
       : ({ children }) => children;
+    const localizeConvMenuLabel = label => {
+      if (typeof label !== 'string' || !label) return label;
+      if (!options.enabled || options.localizeHostUi === false || options.language === 'en') return label;
+      if (typeof globalThis.__agyI18n?.t === 'function') {
+        const tr = globalThis.__agyI18n.t(label, options.language);
+        if (typeof tr === 'string' && tr) return tr;
+      }
+      return t(label);
+    };
     function ConversationMenuList({ items, onClose, onOpenSub, onCloseSub, activeSubKey, afterAction }) {
       const rendered = [];
       for (let i = 0; i < items.length; i++) {
@@ -9203,7 +9313,7 @@
             key: entry.id || `label-${i}`,
             'data-testid': entry.testId,
             style: { padding: '4px 8px', fontSize: 12, color: 'var(--muted-foreground)', userSelect: 'none', pointerEvents: 'none' }
-          }, entry.label));
+          }, localizeConvMenuLabel(entry.label)));
           continue;
         }
         const subItems = Array.isArray(entry.items) ? entry.items : (Array.isArray(entry.subItems) ? entry.subItems : null);
@@ -9222,7 +9332,7 @@
             'data-testid': entry.testId || `agy-conv-sub-${itemKey}`,
             onClick: e => { e.preventDefault?.(); e.stopPropagation?.(); onOpenSub(itemKey, subItems, e.currentTarget); }
           }, h('span', { style: { display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 12 } },
-            h('span', null, entry.label),
+            h('span', null, localizeConvMenuLabel(entry.label)),
             h(dq, { name: 'chevron_right', size: 14, className: 'shrink-0 text-muted-foreground' })))));
           continue;
         }
@@ -9243,7 +9353,7 @@
             afterAction();
           }
         }, h('span', { style: { display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 12 } },
-          h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, entry.label),
+          h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, localizeConvMenuLabel(entry.label)),
           typeof entry.accelerator === 'string' && entry.accelerator && h('span', { style: { fontSize: 11.5, color: 'var(--muted-foreground)', flexShrink: 0 } }, entry.accelerator)))));
       }
       while (rendered.length > 0 && rendered[rendered.length - 1]?.props?.['data-agy-sep'] === 'true') rendered.pop();
@@ -9264,7 +9374,7 @@
         onRenameClick: () => { onClose(); onOpenRename(nativeActions?.handleRename || null); },
         onPinClick: e => { void onTogglePin(nativeActions, e); },
         onMarkAsReadClick: e => { void onToggleUnread(!isUnread, nativeActions, e); },
-        onArchiveClick: (!isArchived && !isRunning) ? (e => { void onArchiveToggle(true, nativeActions, e); }) : undefined,
+        onArchiveClick: !isArchived ? (e => { void onArchiveToggle(true, nativeActions, e); }) : undefined,
         onRestoreClick: isArchived ? (e => { void onArchiveToggle(false, nativeActions, e); }) : undefined,
         onStopClick: isRunning ? (e => { void onStop(nativeActions, e); }) : undefined,
         onDeleteClick: () => { onClose(); onOpenDelete(nativeActions?.handleDelete || null); },
@@ -9285,6 +9395,7 @@
       const [subState, setSubState] = R.useState(null);
       const subTimerRef = R.useRef(null);
       const subHoverRef = R.useRef(false);
+      const subActionStartedRef = R.useRef(false);
       R.useLayoutEffect(() => { setOpen(true); }, []);
       R.useEffect(() => () => clearTimeout(subTimerRef.current), []);
       const summary = adapter.conversationSummary?.(conversationId, currentId(), isWindowFocused(), unfocusedFinishedIds) || null;
@@ -9384,10 +9495,25 @@
         }
       };
       const copyText = async value => {
+        let copied = false;
         try {
           await navigator.clipboard.writeText(value);
-          notify?.({ title: uiText('已复制', 'Copied'), message: value, tag: 'agy-conv-copy-ok' });
-        } catch {}
+          copied = true;
+        } catch {
+          let ta;
+          try {
+            ta = document.createElement('textarea');
+            ta.value = String(value ?? '');
+            ta.setAttribute('readonly', '');
+            ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
+            document.body?.appendChild(ta);
+            ta.select();
+            copied = Boolean(document.execCommand?.('copy'));
+          } catch {} finally {
+            ta?.remove();
+          }
+        }
+        if (copied) notify?.({ title: uiText('已复制', 'Copied'), message: value, tag: 'agy-conv-copy-ok' });
       };
       const renderFallback = () => {
         const fbItems = isArchived
@@ -9406,9 +9532,8 @@
               { id: 'copy-name', label: uiText('复制会话名称', 'Copy conversation name'), icon: h(dq, { name: 'content_copy', size: 16, className: 'shrink-0 text-secondary-foreground' }), onClick: () => { void copyText(title); } },
               { id: 'copy-id', label: uiText('复制会话 ID', 'Copy conversation ID'), icon: h(dq, { name: 'content_copy', size: 16, className: 'shrink-0 text-secondary-foreground' }), onClick: () => { void copyText(conversationId); } },
               { type: 'separator' },
-              isRunning
-                ? { id: 'stop', label: uiText('停止', 'Stop'), icon: h(dq, { name: 'stop_circle', size: 16, className: 'shrink-0 text-secondary-foreground' }), onClick: () => { void onStop(null); } }
-                : { id: 'archive', label: uiText('归档', 'Archive'), icon: h(dq, { name: 'archive', size: 16, className: 'shrink-0 text-secondary-foreground' }), onClick: () => { void onArchiveToggle(true, null); } },
+              ...(isRunning ? [{ id: 'stop', label: uiText('停止', 'Stop'), icon: h(dq, { name: 'stop_circle', size: 16, className: 'shrink-0 text-secondary-foreground' }), onClick: () => { void onStop(null); } }] : []),
+              { id: 'archive', label: uiText('归档', 'Archive'), icon: h(dq, { name: 'archive', size: 16, className: 'shrink-0 text-secondary-foreground' }), onClick: () => { void onArchiveToggle(true, null); } },
               { id: 'delete', label: uiText('删除', 'Delete'), icon: h(dq, { name: 'delete', size: 16, className: 'shrink-0 text-destructive' }), destructive: true, onClick: () => { onOpenDelete(null); } }
             ];
         return h(ConversationMenuList, {
@@ -9420,8 +9545,18 @@
           afterAction
         });
       };
+      const keepSub = () => { subHoverRef.current = true; clearTimeout(subTimerRef.current); };
       return h(R.Fragment, null,
-        h(HC, { open, onOpenChange: next => { if (!next) onClose(); }, disableMobileSheet: true },
+        h(HC, {
+          open,
+          onOpenChange: (next, details) => {
+            if (!next) {
+              if (subHoverRef.current) { details?.cancel?.(); return; }
+              onClose();
+            }
+          },
+          disableMobileSheet: true
+        },
           h(IC, { asChild: true }, h('span', { style: { position: 'fixed', left: x, top: y, width: 1, height: 1, pointerEvents: 'none' } })),
           h(JC, { side: 'bottom', align: 'start', sideOffset: 2, className: 'min-w-[200px] p-1', 'data-testid': 'agy-conv-context-menu' },
             h(ConvMenuBoundary, { fallback: renderFallback },
@@ -9432,10 +9567,13 @@
                 fallback: renderFallback
               })))),
         subState && h('div', {
+          role: 'menu',
           'data-testid': 'agy-conv-context-submenu',
-          onMouseEnter: () => { subHoverRef.current = true; clearTimeout(subTimerRef.current); },
+          onMouseEnter: keepSub,
+          onPointerEnter: keepSub,
+          onPointerDown: e => { keepSub(); e.stopPropagation?.(); },
           onMouseLeave: () => { subHoverRef.current = false; closeSub(); },
-          onMouseDown: e => e.stopPropagation(),
+          onMouseDown: e => { keepSub(); e.preventDefault?.(); e.stopPropagation?.(); },
           style: {
             position: 'fixed', left: subState.left, top: subState.top, zIndex: 99960,
             minWidth: 180, maxWidth: 240, maxHeight: 320, overflowY: 'auto',
@@ -9446,20 +9584,27 @@
         }, ...subState.items.map((sub, idx) => {
           if (!sub) return null;
           if (sub.type === 'separator') return h('div', { key: `ssep-${idx}`, style: { height: 1, margin: '4px 6px', background: 'var(--border)' } });
-          if (sub.type === 'label') return h('div', { key: `slabel-${idx}`, style: { padding: '4px 8px', fontSize: 12, color: 'var(--muted-foreground)' } }, sub.label);
+          if (sub.type === 'label') return h('div', { key: `slabel-${idx}`, style: { padding: '4px 8px', fontSize: 12, color: 'var(--muted-foreground)' } }, localizeConvMenuLabel(sub.label));
           const subHandler = typeof sub.onClick === 'function' ? sub.onClick : (typeof sub.action === 'function' ? sub.action : null);
           const subDisabled = Boolean(sub.disabled || !subHandler);
           const subDestructive = Boolean(sub.destructive);
           return h('button', {
             key: sub.id || `subitem-${idx}`,
             type: 'button',
+            role: 'menuitem',
             disabled: subDisabled,
-            'data-testid': sub.testId,
+            'data-testid': sub.testId || (sub.id ? `agy-conv-subitem-${sub.id}` : undefined),
+            onMouseDown: e => { keepSub(); e.preventDefault?.(); e.stopPropagation?.(); },
+            onMouseEnter: e => { if (!subDisabled && e?.currentTarget?.style) e.currentTarget.style.background = 'var(--secondary)'; },
+            onMouseLeave: e => { if (e?.currentTarget?.style) e.currentTarget.style.background = 'transparent'; },
             onClick: e => {
-              if (subDisabled) return;
+              if (subDisabled || subActionStartedRef.current) return;
+              subActionStartedRef.current = true;
+              subHoverRef.current = false;
+              let res;
+              try { res = subHandler(e); } catch {}
               onClose();
-              try { subHandler(e); } catch {}
-              afterAction();
+              Promise.resolve(res).then(afterAction, afterAction);
             },
             style: {
               display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '6px 8px',
@@ -9468,7 +9613,7 @@
               fontSize: 13, textAlign: 'left', cursor: subDisabled ? 'default' : 'pointer',
               opacity: subDisabled ? 0.5 : 1
             }
-          }, sub.icon, h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, sub.label));
+          }, sub.icon, h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, localizeConvMenuLabel(sub.label)));
         })));
     }
     function showConversationContextMenu({ x, y, conversationId, source }) {
@@ -9779,8 +9924,9 @@
         tel.avgTtftMs ?? '', tel.p50TtftMs ?? '', tel.p90TtftMs ?? '', tel.lastTtftMs ?? '',
         retryTotal,
         prog.status || '', prog.phase || '', prog.phaseDetail || '', prog.phaseElapsedMs ?? '',
+        prog.focus || '',
         prog.retryCount ?? '', prog.activeSubagentCount ?? '', prog.toolCount ?? '',
-        Array.isArray(prog.recentActivity) ? prog.recentActivity.length : 0,
+        Array.isArray(prog.recentActivity) ? prog.recentActivity.map(a => `${a?.id || ''}:${a?.status || ''}`).join(',') : '',
         tasks.length, tasksSig,
         turns.length,
         turns.map(turnValueSig).join('|'),
@@ -10060,8 +10206,8 @@
           : 0;
         const actualRings = document.querySelectorAll('[data-testid="agy-context-ring-trigger"]').length;
         const managementExpected=document.querySelector('a[href="/customizations"],[data-testid="sidebar-navigation-items"]');
-        const healthy=!disposed&&!renderError&&(!expectedRings||actualRings===expectedRings)&&(!managementExpected||!!document.querySelector('[data-testid="agy-management-trigger"]'));
-        return {conversationId:state?.conversationId||'',mounted:[...roots.values()].filter(r=>r.kind==='ring'&&r.mount.isConnected).length,healthy,nativeComponents:true,error:renderError||undefined};
+        const renderHealthy=!disposed&&!renderError&&(!expectedRings||actualRings===expectedRings)&&(!managementExpected||!!document.querySelector('[data-testid="agy-management-trigger"]'));
+        return {conversationId:state?.conversationId||'',mounted:[...roots.values()].filter(r=>r.kind==='ring'&&r.mount.isConnected).length,healthy:renderHealthy&&!scopeHookFailure,renderHealthy,nativeComponents:true,error:renderError||undefined,...(scopeHookFailure ? {scopeHookFailure} : {})};
       },
       fork: adapter.fork,
       get settings() { return { ...options }; },
@@ -10077,6 +10223,7 @@
       dispose() {
         disposed = true; auxSubagentByConv.clear(); externalWorkersByConv.clear(); lastAuxConvId = ''; auxConvSwitchSeq++; clearActiveAuxState({ unmount: true }); auxPaneWidth = 0; setSwitching(false); pendingSwitchMismatchToast = null; macDirectLauncher = null; loadingMacDirectLauncher = null; windowsDirectLauncher = null; loadingWindowsDirectLauncher = null; beamPreview = false; sidebarBeamPreview = false; lastDocStyleKey = ''; lastOverviewPinKey = ''; lastOverviewPinAt = 0; lastOverviewPinResizeAt = 0; touchDragging = false; scrollActive = false; imeComposing = false; pendingDeferredMount = false; pendingFinalCopy = null; if (wrappedClipboardWriteText && clipObj?.writeText === wrappedClipboardWriteText) { try { if (hadOwnWriteText) clipObj.writeText = origClipboardWriteText; else delete clipObj.writeText; } catch {} } clearResumeEditTimer(); clearOutlineGraceTimer(); clearOutlineAttrObserver(); clearOverviewPinResizeTimer(); hideProxyBanner(); hideUpdateBanner(); stopUpdateInstallPoll(); clearTimeout(updateCheckStartupTimer); clearInterval(updateCheckPeriodicTimer); cancelAutoSwitch(); titleObserver?.disconnect(); if (typeof document.title === 'string') document.title = stripTitleBadge(document.title); closeFileContextMenu(); autoAllowController?.dispose?.(); signalController.abort(); stopOverviewNavigation?.(); stopResolvedNavigation?.(); observer.disconnect(); clearInterval(timer); clearTimeout(mountTimer); clearTimeout(touchReleaseTimer); clearTimeout(scrollReleaseTimer); clearTimeout(subagentBatchTimer); subagentBatchTimer = null; unfocusedFinishedIds.clear(); previewInflight.clear(); stateCache.clear(); subagentStats.clear(); subagentFetchedSig.clear(); subagentList = [];
         if (readNativeHook(menuName) === extendedMenu) writeNativeHook(menuName, originalMenu);
+        if (nativeContextMenuName && readNativeHook(nativeContextMenuName) === localizedNativeContextMenu) writeNativeHook(nativeContextMenuName, originalNativeContextMenu);
         closeConversationContextMenu();
         closeConversationRenameDialog();
         closeConversationDeleteDialog();

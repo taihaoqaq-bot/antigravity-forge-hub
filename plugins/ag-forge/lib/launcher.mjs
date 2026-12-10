@@ -2073,6 +2073,7 @@ function cleanGuiEnv(env) {
       upper === 'ANTIGRAVITY_AGENTAPI_EXE' ||
       upper.startsWith('AGY_PROXY_') ||
       upper.startsWith('AGY_RELAUNCH_') ||
+      upper.startsWith('AGY_UPDATE_') ||
       upper.startsWith('AGY_SWITCH_') ||
       upper.startsWith('AGY_ONBOARDING_') ||
       upper === 'AG_FORGE_VERSION' ||
@@ -2398,7 +2399,7 @@ export function scheduleRelaunchWithDebugPort({
       };
     }
 
-    const workerEnv = { ...cleanGuiEnv(env), ELECTRON_RUN_AS_NODE: '1' };
+    const workerEnv = { ...cleanGuiEnv(env), ELECTRON_RUN_AS_NODE: '1', AGY_RELAUNCH_DETACH_SELF: '1' };
     const standardDataDir = join(home, '.gemini', 'antigravity', 'plugin_data', 'ag-forge');
     let isStandardDataDir = false;
     try { isStandardDataDir = Boolean(dataDir) && samePath(scriptDir, realpathSync.native(standardDataDir)); } catch {}

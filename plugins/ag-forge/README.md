@@ -1,6 +1,6 @@
 # AG Forge（Antigravity 全能原生工作台与图谱研发套件）
 
-面向 **Windows Antigravity Desktop / CLI** 的一体式原生研发工作台插件（**v2.3.2**）。将 **CodeGraph / Graphify 双轨知识图谱工程套件**、基于 MIT 开源项目 [**INK-Q/agy-fast**](https://github.com/INK-Q/agy-fast)（`v0.3.4`）深度融合的 **本地批处理加速 MCP、BM25 大日志检索与单进程极速工作区快照**，以及基于 MIT 开源项目 [**Agy Powertools**](https://github.com/WhiteBr1ck/agy-powertools) 深度融合重构的**原生界面增强、13 语本地化、Prompt Cache 保鲜倒计时与任务周额度占比、精选护眼主题预设、Skill 静态安全体检与 GitHub 体检安装、概览额度/价格整合看板、速率弹窗推理强度拉伸条、小米澎湃 OS 4 状态荧光与免 TUN 零黑窗直启代理**合而为一，通过单一跨机运行时总线（`scripts/ag-run.cmd`，内置 `doctor` / `search-log`、运行时缓存与 Node `>=22.13` 门禁）与纯 Node 核心链路实现零 Python 依赖开箱即用，免去多插件并行配置与冲突隐患。
+面向 **Windows Antigravity Desktop / CLI** 的一体式原生研发工作台插件（**v2.3.3**）。将 **CodeGraph / Graphify 双轨知识图谱工程套件**、基于 MIT 开源项目 [**INK-Q/agy-fast**](https://github.com/INK-Q/agy-fast)（`v0.3.4`）深度融合的 **本地批处理加速 MCP、BM25 大日志检索与单进程极速工作区快照**，以及基于 MIT 开源项目 [**Agy Powertools**](https://github.com/WhiteBr1ck/agy-powertools) 深度融合重构的**原生界面增强、13 语本地化、Prompt Cache 保鲜倒计时与任务周额度占比、精选护眼主题预设、Skill 静态安全体检与 GitHub 体检安装、概览额度/价格整合看板、速率弹窗推理强度拉伸条、小米澎湃 OS 4 状态荧光与免 TUN 零黑窗直启代理**合而为一，通过单一跨机运行时总线（`scripts/ag-run.cmd`，内置 `doctor` / `search-log`、运行时缓存与 Node `>=22.13` 门禁）与纯 Node 核心链路实现零 Python 依赖开箱即用，免去多插件并行配置与冲突隐患。
 
 ---
 
@@ -37,7 +37,7 @@
 
 ## 从旧版 `Agy Powertools` 平滑迁移
 
-`AG Forge v2.3.2` 已将原独立插件 **Agy Powertools** 与 **agy-fast** 的核心能力完整融合，**无需继续同时开启多套插件**：
+`AG Forge v2.3.3` 已将原独立插件 **Agy Powertools** 与 **agy-fast** 的核心能力完整融合，**无需继续同时开启多套插件**：
 
 1. **防冲突自动礼让机制**：若本机仍启用旧版 `agy-powertools`，`AG Forge` 启动时会自动让出 CDP 页面注入与代理启动循环（仅运行安全的工具链 Sidecar，并在辅助侧栏给出明确提示），确保零双注入冲突。
 2. **零配置迁移与 3 秒自动接管**：

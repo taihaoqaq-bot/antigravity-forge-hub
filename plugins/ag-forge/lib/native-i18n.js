@@ -14,7 +14,7 @@
     ['General','通用'],['Appearance','外观'],['Account','账户'],['Models & Usage','模型与用量'],['Model Quota','模型额度'],['Model Credits','模型积分'],['Plan','套餐'],['Your Plan:','当前套餐：'],['Manage your model quota and credits.','管理模型额度与积分。'],['Refresh quota and credits data','刷新额度与积分'],['No quota information available.','暂无额度信息'],['Weekly Limit Remaining','周剩余额度'],['Five Hour Limit Remaining','5 小时剩余额度'],['Gemini Models','Gemini 模型'],['Claude and GPT models','Claude 和 GPT 模型'],
     ['Notifications','通知'],['Keyboard Shortcuts','键盘快捷键'],['Keybindings','快捷键'],['Permissions','权限'],['Agent','智能体'],['Agent Settings','智能体设置'],['Browser','浏览器'],['MCP Servers','MCP 服务器'],['Privacy','隐私'],['Telemetry','遥测'],['Advanced','高级'],['About','关于'],['Theme','主题'],['Light','浅色'],['Dark','深色'],['System','跟随系统'],['Font Size','字体大小'],['Font size','字体大小'],['Language','语言'],['Default','默认'],['Enabled','已启用'],['Disabled','已禁用'],['Enable','启用'],['Disable','禁用'],
     ['Add','添加'],['Details','详情'],['Install','安装'],['Uninstall','卸载'],['Remove','移除'],['Update','更新'],['Refresh','刷新'],['Open','打开'],['Close','关闭'],['Cancel','取消'],['Canceled','已取消'],['Cancelled','已取消'],['Open the Swarm UI','打开蜂群界面'],['Save','保存'],['Delete','删除'],['Rename','重命名'],['Archive','归档'],['Unarchive','取消归档'],['Duplicate','创建副本'],['Share','分享'],['Copy','复制'],['Copied','已复制'],['Copy link','复制链接'],['Copy Link','复制链接'],['More options','更多操作'],['More actions','更多操作'],['Back','返回'],['Continue','继续'],['Done','完成'],['Apply','应用'],['Reset','重置'],['Retry','重试'],['View all','查看全部'],['View All','查看全部'],['Learn more','了解更多'],['Sign out','退出登录'],['Sign in','登录'],['Upgrade','升级'],['Connected','已连接'],['Disconnected','未连接'],['Connect','连接'],['Disconnect','断开连接'],
-    ['Good response','有帮助'],['Bad response','无帮助'],['Undo to this point','撤回到此处'],['Fork Conversation','分支到新聊天'],['Fork in Current Workspace','在当前工作区创建分支'],['Fork in New Workspace','在新工作区创建分支'],['Fork in Shared Workspace','在共享工作区创建分支'],['Conversation Forked','会话已分支'],['Agent said','助手回复'],['You said','用户消息'],['Message input','消息输入'],['Ask anything, @ to mention, / for actions','输入消息，@ 引用，/ 选择操作'],['Send message','发送消息'],['Stop','停止'],['Stop generating','停止生成'],['Agent working','正在执行'],['Thinking','正在思考'],['Thinking...','正在思考…'],['Explored','探索记录'],['Read','读取'],['Edited','已编辑'],['Searched','已搜索'],['Ran','已运行'],['Waiting','等待中'],['Running','执行中'],['Completed','已完成'],['Failed','失败'],['Not started','未开始'],['Pending','待处理'],['Accept','接受'],['Reject','拒绝'],['Accept all','全部接受'],['Reject all','全部拒绝'],['View diff','查看差异'],['Show more','显示更多'],['Show less','收起'],['Expand','展开'],['Collapse','收起'],['Run','运行'],['Allow','允许'],['Deny','拒绝'],['Always allow','始终允许'],['Allow once','允许一次'],
+    ['Good response','有帮助'],['Bad response','无帮助'],['Undo to this point','撤回到此处'],['Fork Conversation','分支到新聊天'],['Fork in Current Workspace','在当前工作区创建分支'],['Fork in New Workspace','在新工作区创建分支'],['Fork in Shared Workspace','在共享工作区创建分支'],['Fork in Current Folder','在当前文件夹创建分支'],['Fork conversation in this folder','在当前文件夹创建会话分支'],['Fork in New Git Worktree','在新 Git 工作树创建分支'],['Keeps working in this folder. Nothing is copied.','继续在当前文件夹工作，不复制任何文件。'],['Rewinds the conversation only. Files in this folder stay as they are now.','仅回溯对话记录，当前文件夹中的文件保持不变。'],['Creates a git worktree of this repository, with a working copy of its own.','为此仓库创建一个独立的 Git 工作树副本。'],['Creating git worktree for the forked conversation...','正在为分支会话创建 Git 工作树…'],['Conversation Forked','会话已分支'],['Agent said','助手回复'],['You said','用户消息'],['Message input','消息输入'],['Ask anything, @ to mention, / for actions','输入消息，@ 引用，/ 选择操作'],['Send message','发送消息'],['Stop','停止'],['Stop generating','停止生成'],['Agent working','正在执行'],['Thinking','正在思考'],['Thinking...','正在思考…'],['Explored','探索记录'],['Read','读取'],['Edited','已编辑'],['Searched','已搜索'],['Ran','已运行'],['Waiting','等待中'],['Running','执行中'],['Completed','已完成'],['Failed','失败'],['Not started','未开始'],['Pending','待处理'],['Accept','接受'],['Reject','拒绝'],['Accept all','全部接受'],['Reject all','全部拒绝'],['View diff','查看差异'],['Show more','显示更多'],['Show less','收起'],['Expand','展开'],['Collapse','收起'],['Run','运行'],['Allow','允许'],['Deny','拒绝'],['Always allow','始终允许'],['Allow once','允许一次'],
     ['Name','名称'],['Description','描述'],['Status','状态'],['Created','创建时间'],['Updated','更新时间'],['Schedule','计划'],['New automation','新建自动化'],['New Automation','新建自动化'],['Edit automation','编辑自动化'],['Every day','每天'],['Every week','每周'],['Every hour','每小时'],['Every weekday','工作日'],['Custom','自定义'],['Paused','已暂停'],['Resume','继续'],['Pause','暂停'],['History','历史记录'],['No results','无结果'],['No results found','未找到结果'],['Loading...','正在加载…'],['Loading','正在加载'],['Clear','清除'],['Clear filters','清除筛选'],['Filter','筛选'],['Sort','排序'],
     ['Workspace','工作区'],['New project','新建项目'],['New Project','新建项目'],['Add folder','添加文件夹'],['Open folder','打开文件夹'],['Open Folder','打开文件夹'],['Open in editor','在编辑器中打开'],['Open in browser','在浏览器中打开'],['Open in tab','在标签页中打开'],['Open in new tab','在新标签页中打开'],['Move to project','移动到项目'],['Move to group','移动到分组'],['New group','新建分组'],['Pin','置顶'],['Unpin','取消置顶'],['Show archived','显示归档'],['Hide archived','隐藏归档'],['Archived','已归档'],['Recent','最近'],['Today','今天'],['Yesterday','昨天'],
     ['Skills','技能'],['Rules','规则'],['Agents','智能体'],['Plugins','插件'],['Workflows','工作流'],['Manage','管理'],['Configure','配置'],['Authentication','身份验证'],['Sandbox','沙盒'],['Security','安全'],['Network','网络'],['Developer','开发者'],['Feedback','反馈'],['Give Feedback','提供反馈'],['Help','帮助'],['Check for Updates','检查更新'],['Restart','重新启动'],['Quit','退出'],['Auto','自动'],['Manual','手动'],['On','开启'],['Off','关闭'],['Always','始终'],['Never','从不'],['Ask','询问'],['Ask every time','每次询问'],
@@ -544,6 +544,82 @@
     ['Link Settings','链接设置']
   ];
   pairs.push(...linkMenuPairs);
+  const homeSuggestions = new Map([
+    ['Brief me on my meetings every morning', '每天早上为我汇总会议安排'],
+    ['Catch up on my recent meeting notes', '帮我补上最近的会议纪要'],
+    ['Turn a doc into a slide deck', '把文档转成幻灯片'],
+    ['Dismiss suggestion', '忽略此建议'],
+    ['Build me a web app', '帮我构建一个 Web 应用'],
+    ['Add a Gemini feature to my app', '为我的应用添加 Gemini 功能'],
+    ['Bring over my setup from other Agentic Developer Tools', '从其他 AI 开发工具导入配置'],
+    ['Check a BigQuery table for anomalies', '检查 BigQuery 数据表中的异常'],
+    ['Build a dashboard from my sheet', '根据表格构建数据看板'],
+    ['Analyze user trends and retention cohorts', '分析用户趋势与留存队列'],
+    ['Query research databases for recent papers on a topic', '检索科研数据库获取该主题最新论文'],
+    ['Explore the proteins behind our 24-hour body clock.', '探索调控人体 24 小时生物钟的蛋白质。'],
+    ['Predict the functional impact of a genomic variant', '预测基因组变异的功能影响'],
+    ['Explore the synthesis of aspirin.', '探索阿司匹林的合成路线。'],
+    ['Build a page from my Figma design', '根据 Figma 设计稿构建页面'],
+    ['Turn a screenshot into a web page', '把截图转换成网页'],
+    ['Write a design brief from my research', '根据调研内容撰写设计简报'],
+    ['Set up my environment', '配置我的开发环境']
+  ]);
+  const homeStaticGreetings = new Map([
+    ['Welcome back. Where should we pick up?', '欢迎回来。要从哪里继续？'],
+    ["Good to see you. What's next?", '很高兴见到你。接下来做什么？'],
+    ['Hey there, what should we build today?', '嗨，今天打算构建点什么？'],
+    ['Good to see you', '很高兴见到你']
+  ]);
+  const homeGreetingRules = [
+    { re: /^Welcome back,[ \t](.+?)\.\s*Where should we pick up\?$/i, zh: '欢迎回来，$1。要从哪里继续？', packProp: 'homeGreeting', packKey: 'Welcome back, $1. Where should we pick up?' },
+    { re: /^Good to see you,[ \t](.+?)\.\s*What's next\?$/i, zh: '很高兴见到你，$1。接下来做什么？', packKey: "Good to see you, $1. What's next?" },
+    { re: /^Hey[ \t](.+?),\s*what should we build today\?$/i, zh: '嗨，$1，今天打算构建点什么？', packKey: 'Hey $1, what should we build today?' },
+    { re: /^Good to see you,[ \t](.+?)[.!]?$/i, zh: '很高兴见到你，$1', packKey: 'Good to see you, $1' }
+  ];
+  const dismissSuggestion = 'Dismiss suggestion';
+  const homeSuggestionKeys = new Map([...homeSuggestions.keys()].map(key => [key.toLowerCase(), key]));
+  const homeStaticGreetingKeys = new Map([...homeStaticGreetings.keys()].map(key => [key.toLowerCase(), key]));
+  const homeSurface = '[data-testid="home-screen"],[data-testid="home-view"],[data-testid="welcome-screen"],.agy-home,[data-testid="suggested-actions-section"]';
+  const homeHeading = 'h1,h2,h3,[role="heading"]';
+  const homeControl = 'button,[role="button"]';
+  const conversationView = '[data-testid="conversation-view"]';
+  const conversationContent = '[data-testid="agent-response"]';
+  function localizeHome(text, language, element, attribute) {
+    const source = text.trim();
+    const normalized = source.replaceAll('\u2019', "'");
+    const key = homeSuggestionKeys.get(normalized.toLowerCase());
+    const staticGreetingKey = !key && !attribute ? homeStaticGreetingKeys.get(normalized.toLowerCase()) : undefined;
+    let greetingMatch = null;
+    let greetingRule = null;
+    if (!key && !staticGreetingKey && !attribute) {
+      for (const rule of homeGreetingRules) {
+        const m = normalized.match(rule.re);
+        if (m) { greetingMatch = m; greetingRule = rule; break; }
+      }
+    }
+    const isGreeting = Boolean(staticGreetingKey || greetingMatch);
+    if (!key && !isGreeting) return undefined;
+    if (attribute === 'aria-label' && key !== dismissSuggestion) return undefined;
+    if (attribute && attribute !== 'title' && attribute !== 'aria-label') return undefined;
+    if (element) {
+      const inHome = element.closest?.(homeSurface);
+      if (element.closest?.(excluded) || element.closest?.(conversationContent) ||
+          (!inHome && element.closest?.(conversationView)) ||
+          (!(inHome && !attribute) && !element.closest?.(isGreeting ? homeHeading : homeControl))) return null;
+    }
+    if (language === 'en') return null;
+    const pack = globalThis.__agyLocalePack;
+    if (language === 'zh-CN' || language === 'zh-TW') {
+      const copy = key ? homeSuggestions.get(key) : staticGreetingKey ? homeStaticGreetings.get(staticGreetingKey) : greetingRule.zh;
+      const template = language === 'zh-TW' ? tw(copy) : copy;
+      return greetingMatch ? template.replace('$1', () => greetingMatch[1]) : template;
+    }
+    if (pack?.lang !== language) return null;
+    if (key) return pack.entries[key] ?? null;
+    if (staticGreetingKey) return pack.entries[staticGreetingKey] ?? null;
+    const packTemplate = (greetingRule.packProp && pack[greetingRule.packProp]) || pack.entries[greetingRule.packKey];
+    return packTemplate ? packTemplate.replace('$1', () => greetingMatch[1]) : null;
+  }
   const zh=new Map(pairs),en=new Map();for(const [a,b]of pairs)if(!en.has(b))en.set(b,a);
   const menuOnlyLabels=new Set(['Project','Sort Conversations','Sort Projects','Auto Pin','Archived Only','Subtitles','Decorations',...linkMenuPairs.map(([label]) => label)]);
   const controlOnlyLabels=new Set(['Narrow','Wide','Fill','Find','Skip','Create','Ready','Unknown','Preview','Send','Fork','Folders','Download','Dismiss','Decline','Comment','Comments','Connectors','Voices','Show Less']);
@@ -797,8 +873,10 @@
     'Open in Built-in Browser', 'Open in External Browser', 'Open in Side Panel', 'Open in New Tab'
   ]);
   const menuRoles = '[role="menu"],[role="menuitem"],[role="menuitemradio"],[role="menuitemcheckbox"]';
+  const powertoolsExcluded = '[data-agy-powertools-root],[data-agy-management-page]';
   const nativeMenuPopup = '[data-testid="context-menu-popup"],[data-testid="context-menu-submenu-popup"]';
   const hardExcluded = excluded.replace(responseBody + ',', '');
+  const hardAttrExcluded = attrExcluded.replace(responseBody + ',', '');
   function canTranslateResponseMenu(el, source) {
     if (!responseMenuLabels.has(source) || el.closest?.(hardExcluded)) return false;
     const menu = el.closest?.(menuRoles);
@@ -814,6 +892,8 @@
     if (!language || language === 'en') return text;
     const trimmed = text.trim();
     if (el?.closest?.(attrExcluded) && !canTranslateResponseMenu(el, trimmed)) return text;
+    const homeHit = localizeHome(text, language, el, 'title');
+    if (homeHit !== undefined) return homeHit == null ? text : homeHit;
     const blockedByScope =
       (menuOnlyLabels.has(trimmed) && !el?.closest?.(menuContext)) ||
       (controlOnlyLabels.has(trimmed) && !el?.closest?.(controlContext));
@@ -821,11 +901,20 @@
     const hit = translation(text, language, false);
     return hit == null ? text : hit;
   }
+  const localizedAttributes = ['placeholder', 'title', 'aria-label'];
+  const proseNoMenuTags = new Set(['P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'UL', 'OL', 'LI', 'TABLE', 'THEAD', 'TBODY', 'TFOOT', 'TR', 'TD', 'TH', 'BLOCKQUOTE', 'SPAN', 'A', 'STRONG', 'EM', 'B', 'I', 'DEL', 'S', 'HR', 'BR', 'IMG', 'SVG', 'PATH']);
   function localizer(){
-    const originals=new Map(),attrs=new Map();let language=globalThis.__agyInitialSettings?.language||'zh-CN',disposed=false;
+    const originals=new Map(),attrs=new Map();
+    let translatedSubtrees=new WeakSet();
+    let language=globalThis.__agyInitialSettings?.language||'zh-CN',disposed=false,observing=false;
     try{const saved=localStorage.getItem('agy-powertools-language');const supported=Object.keys(globalThis.__agyLanguages||{'zh-CN':1,'zh-TW':1,en:1});if(!globalThis.__agyInitialSettings?.language&&supported.includes(saved))language=saved;}catch{}
-    if(globalThis.__agyInitialSettings?.enabled===false)language='en';
+    if(globalThis.__agyInitialSettings?.enabled===false||globalThis.__agyInitialSettings?.localizeHostUi===false)language='en';
     let initialized=false,lastPruneAt=0;
+    function markTranslated(el){
+      for(let cur=el;cur&&typeof cur==='object'&&!translatedSubtrees.has(cur);cur=cur.parentElement){
+        translatedSubtrees.add(cur);
+      }
+    }
     function pruneDisconnected(force=false){
       const now=Date.now();
       if(!force&&now-lastPruneAt<3000)return;
@@ -851,7 +940,7 @@
       for(let i=0;i<parts.length;i++){
         const translated=hit==null?source[i]:i===0?hit:'';
         if(parts[i].nodeValue!==translated)parts[i].nodeValue=translated;
-        if(hit==null)originals.delete(parts[i]);else originals.set(parts[i],{original:source[i],last:translated,split:true});
+        if(hit==null)originals.delete(parts[i]);else{originals.set(parts[i],{original:source[i],last:translated,split:true});markTranslated(parent);}
       }
       return true;
     }
@@ -878,8 +967,33 @@
       if(target===undefined)return true;
       const translated=language==='zh-CN'?target:language==='zh-TW'?tw(target):original;
       if(node.nodeValue!==translated)node.nodeValue=translated;
-      if(translated===original)originals.delete(node);else originals.set(node,{original,last:translated});
+      if(translated===original)originals.delete(node);else{originals.set(node,{original,last:translated});markTranslated(node.parentElement);}
       return true;
+    }
+    function restoreExcludedTree(root) {
+      if (!originals.size && !attrs.size) return;
+      if (root?.nodeType === 3) {
+        if (originals.has(root)) textNode(root);
+        return;
+      }
+      if (root?.nodeType === 1 && !translatedSubtrees.has(root)) return;
+      const stack = [root];
+      while (stack.length) {
+        const cur = stack.pop();
+        if (!cur) continue;
+        if (cur.nodeType === 3) {
+          if (originals.has(cur)) textNode(cur);
+          continue;
+        }
+        if (cur.nodeType === 1) {
+          if (!translatedSubtrees.has(cur)) continue;
+          if (attrs.has(cur)) attributes(cur);
+        }
+        const children = cur.childNodes;
+        if (children && typeof children.length === 'number') {
+          for (let i = children.length - 1; i >= 0; i--) stack.push(children[i]);
+        }
+      }
     }
     function textNode(node){
       const parent = node.parentElement;
@@ -887,19 +1001,36 @@
       const entry=originals.get(node),current=node.nodeValue;
       const original=entry&&current===entry.last?entry.original:current;
       if (parent.closest(excluded)) {
-        if (!canTranslateResponseMenu(parent, original.trim())) return;
+        if (!canTranslateResponseMenu(parent, original.trim())) {
+          if (entry && current === entry.last && current !== original) node.nodeValue = original;
+          originals.delete(node);
+          return;
+        }
       } else if (splitText(node)||projectDeleteDescription(node)) return;
-      const trimmed=original.trim(),blockedByScope=(menuOnlyLabels.has(trimmed)&&!node.parentElement.closest(menuContext))||(controlOnlyLabels.has(trimmed)&&!node.parentElement.closest(controlContext)),hit=blockedByScope?null:translation(trimmed,language);if(hit==null){if(entry&&current===entry.last&&current!==original)node.nodeValue=original;originals.delete(node);return;}
+      const trimmed=original.trim();
+      const homeHit = localizeHome(original, language, parent, null);
+      const blockedByScope=(menuOnlyLabels.has(trimmed)&&!parent.closest(menuContext))||(controlOnlyLabels.has(trimmed)&&!parent.closest(controlContext));
+      const hit = homeHit !== undefined ? homeHit : (blockedByScope ? null : translation(trimmed, language));
+      if(hit==null){if(entry&&current===entry.last&&current!==original)node.nodeValue=original;originals.delete(node);return;}
       const target=hit;
       const translated=language==='en'?original:original.replace(trimmed,()=>target);
       if(current!==translated)node.nodeValue=translated;
       originals.set(node,{original,last:translated});
+      markTranslated(parent);
     }
     function attributes(el){
+      if (el.closest?.(powertoolsExcluded)) return;
+      let rec=attrs.get(el);
+      if (!rec) {
+        let hasAny = false;
+        for (const name of localizedAttributes) {
+          if (el.getAttribute?.(name) != null || el.hasAttribute?.('data-agy-original-' + name)) { hasAny = true; break; }
+        }
+        if (!hasAny) return;
+      }
       const inExcluded = el.closest?.(attrExcluded);
       if (inExcluded && !el.closest?.(menuRoles)) return;
-      let rec=attrs.get(el);
-      for(const name of ['placeholder','title']){
+      for(const name of localizedAttributes){
         const key='data-agy-original-'+name;
         const current=el.getAttribute(name);
         if(current==null){
@@ -911,7 +1042,10 @@
         const hasKey=Boolean(el.hasAttribute?.(key));
         const original=saved&&current===saved.last?saved.original:(!saved&&hasKey?el.getAttribute(key):current);
         if (inExcluded && !canTranslateResponseMenu(el, original.trim())) continue;
-        const origTrimmed=original.trim(),blockedByScope=(menuOnlyLabels.has(origTrimmed)&&!el.closest?.(menuContext))||(controlOnlyLabels.has(origTrimmed)&&!el.closest?.(controlContext)),hit=blockedByScope?null:translation(original,language);
+        const origTrimmed=original.trim();
+        const homeHit = localizeHome(original, language, el, name);
+        const blockedByScope=(menuOnlyLabels.has(origTrimmed)&&!el.closest?.(menuContext))||(controlOnlyLabels.has(origTrimmed)&&!el.closest?.(controlContext));
+        const hit = homeHit !== undefined ? homeHit : (name === 'aria-label' ? null : (blockedByScope ? null : translation(original, language)));
         if(hit==null){
           if(saved&&current===saved.last&&current!==original)el.setAttribute?.(name,original);
           else if(!saved&&hasKey&&current!==original)el.setAttribute?.(name,original);
@@ -924,44 +1058,120 @@
         if(current!==translated)el.setAttribute?.(name,translated);
         if(!rec){rec={};attrs.set(el,rec);}
         rec[name]={original,last:translated};
+        markTranslated(el);
       }
       if(rec&&!Object.keys(rec).length)attrs.delete(el);
+    }
+    function scanResponsePopups(container) {
+      for (const popup of container.querySelectorAll?.(nativeMenuPopup) || []) {
+        if (popup.matches?.(menuRoles)) { scan(popup); continue; }
+        for (const menu of popup.querySelectorAll?.(menuRoles) || []) {
+          if (!menu.parentElement?.closest?.(menuRoles)) scan(menu);
+        }
+      }
     }
     function scan(root){
       if(disposed||!root)return;
       if(root.nodeType===3){textNode(root);return;}
       if(root.nodeType!==1&&root.nodeType!==9)return;
+      if(root.nodeType===1 && root.closest?.(powertoolsExcluded)) return;
       if(root.nodeType===1)attributes(root);
       if (root.nodeType===1 && root.closest(excluded)) {
-        if (root.closest(hardExcluded)) return;
-        if (!root.closest(menuRoles)) {
-          for (const menu of root.querySelectorAll?.(menuRoles) || []) {
-            if (!menu.parentElement?.closest?.(menuRoles)) scan(menu);
+        if (root.closest(hardExcluded)) {
+          restoreExcludedTree(root);
+          return;
+        }
+        restoreExcludedTree(root);
+        if (root.closest(nativeMenuPopup)) {
+          if (!root.closest(menuRoles)) {
+            for (const menu of root.querySelectorAll?.(menuRoles) || []) {
+              if (!menu.parentElement?.closest?.(menuRoles)) scan(menu);
+            }
+            return;
           }
+        } else {
+          if ((typeof root.childElementCount === 'number' && root.childElementCount === 0)
+            || proseNoMenuTags.has(String(root.tagName || '').toUpperCase())) {
+            return;
+          }
+          scanResponsePopups(root);
           return;
         }
       }
-      const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let node;
-      while((node=walker.nextNode()))textNode(node);
-      for(const el of root.querySelectorAll?.('[placeholder],[title]')||[])attributes(el);
+      const editableAttrTargets=[];
+      const responseBodyTargets=[];
+      const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|(NodeFilter.SHOW_ELEMENT||0),{
+        acceptNode(node){
+          if(node.nodeType!==1)return NodeFilter.FILTER_ACCEPT;
+          if(node.matches?.(powertoolsExcluded))return NodeFilter.FILTER_REJECT;
+          if(node.matches?.(hardAttrExcluded))return NodeFilter.FILTER_REJECT;
+          if(node.matches?.(responseBody)){
+            responseBodyTargets.push(node);
+            return NodeFilter.FILTER_REJECT;
+          }
+          if(node.matches?.('[contenteditable]')){
+            if(node.matches?.('[placeholder],[title],[aria-label]'))editableAttrTargets.push(node);
+            return NodeFilter.FILTER_REJECT;
+          }
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+      let node;
+      while((node=walker.nextNode())){
+        if(!NodeFilter.SHOW_ELEMENT||node.nodeType===3)textNode(node);
+        else if(node.matches?.('[placeholder],[title],[aria-label]'))attributes(node);
+      }
+      for(const body of responseBodyTargets){
+        restoreExcludedTree(body);
+        scanResponsePopups(body);
+      }
+      for(const el of editableAttrTargets)attributes(el);
+      if(!NodeFilter.SHOW_ELEMENT)for(const el of root.querySelectorAll?.('[placeholder],[title],[aria-label]')||[])attributes(el);
     }
+    const inPowertoolsRoot=node=>{
+      const el=node?.nodeType===1?node:node?.parentElement;
+      return Boolean(el?.closest?.(powertoolsExcluded));
+    };
+    const observerOpts={childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:[...localizedAttributes]};
     const observer=new MutationObserver(records=>{
+      if(disposed||language==='en')return;
       let removedAny=false;
+      const added=new Set();
       for(const record of records){
         if(record.type==='characterData'){
-          textNode(record.target);
+          if(!inPowertoolsRoot(record.target))textNode(record.target);
         }else if(record.type==='attributes'){
-          attributes(record.target);
+          if(!inPowertoolsRoot(record.target))attributes(record.target);
         }else{
           if(record.removedNodes?.length)removedAny=true;
           if(record.addedNodes?.length){
-            for(const node of record.addedNodes)scan(node);
+            for(const node of record.addedNodes){
+              if(!inPowertoolsRoot(node))added.add(node);
+            }
           }
         }
       }
+      for(const node of added)scan(node);
       if(removedAny)pruneDisconnected(false);
     });
-    observer.observe(document,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','title']});
+    function ensureObserving(want){
+      if(want&&!disposed&&!observing){observer.observe(document,observerOpts);observing=true;}
+      else if(!want&&observing){observer.disconnect();observing=false;}
+    }
+    function restoreAllTracked(){
+      for(const [node,v]of originals)if(node.isConnected&&node.nodeValue===v.last)node.nodeValue=v.original;
+      for(const [el,rec]of attrs)for(const name of localizedAttributes){
+        const attr='data-agy-original-'+name;
+        const saved=rec?.[name];
+        if(el.hasAttribute?.(attr)){
+          if(!saved||el.getAttribute(name)===saved.last)el.setAttribute(name,saved?.original??el.getAttribute(attr));
+          el.removeAttribute(attr);
+        }
+      }
+      originals.clear();
+      attrs.clear();
+      translatedSubtrees=new WeakSet();
+    }
     function originalText(target){
       if(!target||target.nodeType===8)return '';
       if(target.nodeType===3){const entry=originals.get(target);return entry&&target.nodeValue===entry.last?entry.original:String(target.nodeValue||'');}
@@ -969,10 +1179,23 @@
       if(children&&typeof children.length==='number'&&children.length>0){let out='';for(let i=0;i<children.length;i++)out+=originalText(children[i]);return out;}
       return String(target.textContent||'');
     }
-    function rescan(){if(disposed)return;previousCustom=undefined;initialized=true;scan(document.body||document);}
+    function rescan(){
+      if(disposed)return;
+      previousCustom=undefined;
+      initialized=true;
+      if(language==='en'){
+        ensureObserving(false);
+        if(originals.size||attrs.size)restoreAllTracked();
+        return;
+      }
+      scan(document.body||document);
+      ensureObserving(true);
+    }
     function apply(next,persist=true,force=false){const changed=language!==next;language=next;if(changed&&persist){try{localStorage.setItem('agy-powertools-language',language);}catch{}}if(changed||force||!initialized){rescan();}}
-    function dispose(){disposed=true;observer.disconnect();for(const [node,v]of originals)if(node.isConnected&&node.nodeValue===v.last)node.nodeValue=v.original;for(const [el,rec]of attrs)for(const name of ['placeholder','title']){const attr='data-agy-original-'+name;const saved=rec?.[name];if(el.hasAttribute(attr)){if(!saved||el.getAttribute(name)===saved.last)el.setAttribute(name,saved?.original??el.getAttribute(attr));el.removeAttribute(attr);}}originals.clear();attrs.clear();}
-    initialized=true;scan(document.body||document);return{apply,rescan,dispose,originalText,get language(){return language;}};
+    function dispose(){disposed=true;ensureObserving(false);restoreAllTracked();}
+    initialized=true;
+    if(language!=='en'){scan(document.body||document);ensureObserving(true);}
+    return{apply,rescan,dispose,originalText,get language(){return language;}};
   }
   globalThis.__agyLocalization?.dispose();
   globalThis.__agyI18n={t,tAttr,uiText,localizer};

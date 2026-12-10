@@ -1,5 +1,17 @@
+function readCachedNativeQuotaSummary(state, forceRefresh) {
+  const entry = state?.modelQuotaApi?.queries?.all;
+  const data = entry?.data;
+  if (entry?.readFailed === true || data?.readFailed === true || entry?.status === 'rejected' || entry?.error) {
+    throw new Error('Antigravity quota cache read failed');
+  }
+  if (forceRefresh) throw new Error('Antigravity live quota service is unavailable');
+  if (!Array.isArray(data?.groups) || !data.groups.length) throw new Error('Antigravity quota service is unavailable');
+  const timestamp = entry.fulfilledTimeStamp;
+  return { response: data, cached: true, fetchedAt: Number.isFinite(timestamp) && timestamp > 0 ? timestamp : null };
+}
+
 (() => {
-  const version='2.3.2';
+  const version='2.3.3';
   const bundleHash=typeof globalThis.__agyBundleHash==='string'?globalThis.__agyBundleHash:'';
   const hookNames=globalThis.__agyNativeBindings?.names||{resolve:'sjc',segment:'Yyc',menu:'lHc'};
   const readNativeHook=name=>(name&&globalThis.__agyScopeHooks&&Object.hasOwn(globalThis.__agyScopeHooks,name))?globalThis.__agyScopeHooks[name]:(name?globalThis[name]:undefined);
@@ -50,11 +62,7 @@
     if (typeof ccs?.retrieveUserQuotaSummary === 'function') {
       return ccs.retrieveUserQuotaSummary(forceRefresh);
     }
-    const mqData = store()?.getState?.()?.modelQuotaApi?.queries?.all?.data;
-    if (mqData && Array.isArray(mqData.groups) && mqData.groups.length) {
-      return { response: mqData };
-    }
-    throw new Error('Antigravity quota service is unavailable');
+    return readCachedNativeQuotaSummary(store()?.getState?.(), forceRefresh);
   }
   const projectService = () => providers(pageSource()).find(p=>p.value?.core?.projectManagementService)?.value?.core?.projectManagementService || null;
   const storageService = () => providers(pageSource()).find(p=>p.value?.core?.storageService)?.value?.core?.storageService || null;
@@ -341,12 +349,23 @@
         const turnTail=steps.filter((_,idx)=>baseIdx+idx>=turnStartStepIndex);
         const last=turnTail.at(-1)||null;
         if(last){
-          const waiting=turnTail.some(s=>s?.status===9);
+          const isNonToolCase=c=>c==='plannerResponse'||c==='userInput'||c==='errorMessage'||c==='systemMessage'||c==='checkpoint';
+          const isMetaToolName=n=>/(?:^|[:.])(?:update_focus|update_steps)$/.test(String(n||'').trim());
+          const waitingStep=[...turnTail].reverse().find(s=>s?.status===9)||null;
+          const waiting=Boolean(waitingStep);
+          const runningToolSteps=turnTail.filter(s=>s?.status===2&&!isNonToolCase(String(s?.step?.case||'')));
+          const activeToolStep=[...runningToolSteps].reverse().find(s=>{
+            const n=String(s?.metadata?.toolCall?.name||'').trim();
+            return n&&!isMetaToolName(n);
+          })||runningToolSteps.at(-1)||null;
+          const activeToolName=String(activeToolStep?.metadata?.toolCall?.name||'').trim();
+          const activeToolCallId=String(activeToolStep?.metadata?.toolCall?.id||'').trim();
           const lastCase=String(last?.step?.case||'');
           const lastStatus=Number(last?.status||0);
           const val=last?.step?.value||{};
           const toolCalls=Array.isArray(val.toolCalls)?val.toolCalls:[];
-          const toolName=String(last?.metadata?.toolCall?.name||toolCalls.at(-1)?.name||'').trim();
+          const waitingToolName=String(waitingStep?.metadata?.toolCall?.name||'').trim();
+          const toolName=String(waitingToolName||activeToolName||last?.metadata?.toolCall?.name||toolCalls.at(-1)?.name||'').trim();
           const errObj=lastCase==='errorMessage'?(val.error||val):null;
           const errorText=errObj?String(errObj.userErrorMessage||errObj.shortError||errObj.message||'').trim().slice(0,180):'';
           const gens=Array.isArray(slice?.generatorMetadatasInSlice)?slice.generatorMetadatasInSlice:[];
@@ -356,7 +375,7 @@
           const responseLen=typeof val.response==='string'?val.response.length:0;
           let lastActivityAtMs=null;
           if(state.status===2||state.status===4){
-            const activitySig=`${turnStartStepIndex}|${steps.length}|${lastCase}|${lastStatus}|${thinkingLen}|${responseLen}|${toolCalls.length}`;
+            const activitySig=`${turnStartStepIndex}|${steps.length}|${lastCase}|${lastStatus}|${thinkingLen}|${responseLen}|${toolCalls.length}|${runningToolSteps.length}|${activeToolName}|${activeToolCallId}`;
             const prevAct=liveActivityByConv.get(conversationId);
             const nowMs=Date.now();
             if(prevAct&&prevAct.sig===activitySig){
@@ -380,6 +399,8 @@
             hasResponse:Boolean(typeof val.response==='string'&&val.response.trim()),
             toolCallCount:toolCalls.length,
             toolName,
+            ...(activeToolName?{activeToolName}:{}),
+            ...(activeToolCallId?{activeToolCallId}:{}),
             errorText,
             genError,
             ...(Number.isFinite(lastActivityAtMs)?{lastActivityAtMs}:{})

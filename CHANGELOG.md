@@ -2,6 +2,18 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
+## [v2.3.3] - 2026-12-10
+
+### Added & Fixed（Antigravity v2.39.0 全面适配补丁包 P1 + P2）
+- **原生系统右键菜单全语言汉化（`lib/native-bindings.js` + `lib/native-host.mjs` + `lib/native-ui.js`）**：新增 `nativeContextMenu` 绑定与 Electron `showContextMenu` 递归拦截包装（含 `&` 快捷键转义安全处理），补齐 Antigravity v2.39+ 系统原生右键菜单的多语种翻译。
+- **新版起始页欢迎语、角色卡片与 13 语分支菜单词库补全 + 流式扫描降载（`lib/native-i18n.js` + `lib/locales/index.mjs` + `lib/locales/*.mjs` + `lib/zh-tw.mjs`）**：完整补齐 v2.38+/v2.39 起始页静态/个性化欢迎语、14 张角色模板卡片以及 7 条新版 Git Worktree 分支菜单词条（覆盖全部 13 种语言）；重写 `localizer` 的 `TreeWalker` 剪枝、跳过 `responseBody` 流式正文扫描并在英文/关闭态自动断开 `MutationObserver`，显著降低长对话流式输出 CPU 占用。
+- **闭包 Hook 与额度缓存异常加固 + Windows 重启防误杀（`lib/native-host.mjs` + `lib/native-client.js` + `lib/native-ui.js` + `lib/launcher.mjs` + `lib/relaunch-worker.mjs` + `scripts/launch-windows.mjs`）**：新增 `readCachedNativeQuotaSummary` 区分实时与缓存额度快照（缓存快照不污染历史采样也不误触发自动切号）、在健康检查中透出 `renderHealthy` 与 `scopeHookFailure`；为 Windows 重启工作进程启用 `AGY_RELAUNCH_DETACH_SELF` 双层脱离（double-fork）并清洗大小写混排代理环境变量，防止切号/重启时被 Antigravity 2.38/2.39 `taskkill /T /F` 误杀。
+- **辅助面板隐藏停轮询与死端口退避（`lib/sidecar-ui.mjs`）**：隐藏面板时自动暂停 `/api/status` 后台轮询，连续失活达阈值自动退避停止，窗口重新可见、聚焦或手动操作时即时恢复。
+- **适配 v2.39 `update_focus` 进度与并行工具追踪（`lib/database.mjs` + `lib/session-parser.mjs` + `lib/progress.mjs` + `lib/native-client.js` + `lib/native-panels.js` + `lib/native-ui.js`）**：支持解析 `update_focus` 聚焦状态并展示于任务进度面板，按 `toolCallId` 精确关联并行工具耗时、屏蔽 `update_focus`/`update_steps` 元工具对活跃工具的遮蔽，并去除展开态重复工具徽章。
+- **侧栏监控子菜单修复与 v2.39 原生槽位对齐（`lib/native-ui.js` + `lib/native-sidebar-monitor.js`）**：修复侧栏监控右键子菜单失焦提前关闭、允许运行中会话归档、补充 `execCommand('copy')` 回退修复复制会话 ID 失败，并将监控分组槽位对齐 Antigravity v2.39 原生侧栏间距与高度。
+- **定价细分与额度估算边界修复（`lib/pricing.mjs` + `lib/quota.mjs` + `lib/native-panels.js` + `lib/locales/index.mjs`）**：补充 Gemini Flash / Flash Lite 官方基准费率并防止前缀误匹配；允许少量未定价请求（`partialPricing`）仍基于已定价部分推算周额度并附悬浮提示，不再退化为 `-`；新增 100% 满额重置周期钳制（`fullMarker`），消除跨周期历史漂移。
+- **单元测试扩充（`tests/v233-compat-patches.test.mjs`）**：新增 6 组专项测试覆盖全部 P1 + P2 补丁核心逻辑。
+
 ## [v2.3.2] - 2026-12-10
 
 ### Fixed（紧急适配 Antigravity v2.39.0 闭包打包与额度接口迁移）

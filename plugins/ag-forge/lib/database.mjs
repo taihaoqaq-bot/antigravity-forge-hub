@@ -210,13 +210,14 @@ export function walFileStamp(walPath) {
   }
 }
 
-export function readDatabase(appDataDir, conversationId, { force = false, walStamp: observedWalStamp } = {}) {
+export function readDatabase(appDataDir, conversationId, { force = false, walStamp: observedWalStamp, toolCallOwnerStepIndices = [] } = {}) {
   const path = join(appDataDir, 'conversations', `${conversationId}.db`);
   if (!DatabaseSync || !existsSync(path)) return null;
   const walStamp = observedWalStamp === undefined ? walFileStamp(`${path}-wal`) : observedWalStamp;
   const stamp = walStamp === null ? null : `${fileStamp(path)}|${walStamp}`;
   const cached = cache.get(path);
-  if (!force && stamp !== null && cached?.stamp === stamp) {
+  if (!force && stamp !== null && cached?.stamp === stamp &&
+      toolCallOwnerStepIndices.every(index => cached.value.plannerToolCallIds?.has(index))) {
     cache.delete(path);
     cache.set(path, cached);
     return cached.value;
@@ -272,7 +273,10 @@ export function readDatabase(appDataDir, conversationId, { force = false, walSta
         const finishedMs = milliseconds(first(f, 7));
         const completedMs = milliseconds(first(f, 8));
         const startedMs = milliseconds(first(f, 32));
-        times.set(row.idx, { createdMs, viewableMs, finishedMs, completedMs, startedMs });
+        const timing = { createdMs, viewableMs, finishedMs, completedMs, startedMs };
+        times.set(row.idx, timing);
+        // CortexStepMetadata.tool_call contains the same call ID as the owning planner response.
+        if (f.has(4)) timing.toolCallId = string(nested(f, 4), 1);
         if (hasStepType && row.step_type === 23) {
           checkpointRows.push({
             idx: row.idx,
@@ -368,7 +372,20 @@ export function readDatabase(appDataDir, conversationId, { force = false, walSta
       const metaRow = db.prepare("SELECT data FROM trajectory_metadata_blob WHERE id = 'main'").get();
       if (metaRow?.data) workspace = decodeWorkspaceMetadata(metaRow.data);
     } catch { /* Older or minimal conversation DBs may omit trajectory_metadata_blob. */ }
-    const value = { generations, times, checkpointSteps, latestCheckpoint, checkpointRequests, workspace };
+    const plannerToolCallIds = new Map();
+    if (toolCallOwnerStepIndices.length) {
+      const plannerPayload = hasStepType && hasPayload
+        ? db.prepare('SELECT step_payload FROM steps WHERE idx = ? AND step_type = 15') : null;
+      for (const index of toolCallOwnerStepIndices) {
+        let ids = [];
+        try {
+          const row = plannerPayload?.get(index);
+          ids = (nested(fields(row?.step_payload), 20).get(7) || []).map(call => string(fields(call), 1));
+        } catch { /* A missing or incomplete planner payload cannot verify tool ownership. */ }
+        plannerToolCallIds.set(index, ids);
+      }
+    }
+    const value = { generations, times, checkpointSteps, latestCheckpoint, checkpointRequests, workspace, plannerToolCallIds };
     if (stamp !== null) {
       cache.delete(path);
       if (cache.size >= DATABASE_CACHE_LIMIT) cache.delete(cache.keys().next().value);
