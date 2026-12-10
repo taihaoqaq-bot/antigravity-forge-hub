@@ -9,7 +9,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { atomicWriteFile } from './atomic-fs.mjs';
 import { devToolsPortFile } from './paths.mjs';
 import { getAppDataDir } from './session-parser.mjs';
-import { createNativeDeclarationCache } from './native-cache.mjs';
+import { createNativeBindingHintCache, createNativeDeclarationCache } from './native-cache.mjs';
+import { bridgeAndHookClosedBundleScope, exportClosedBundleScope, installClosedBundleHooks } from './native-scope-bridge.mjs';
 import { checkForUpdates, createUpdateCheckStore, projectInfo } from './updates.mjs';
 import { startUpdate, updateStatus } from './update-manager.mjs';
 export { declaredNativeNames } from './native-cache.mjs';
@@ -200,12 +201,12 @@ export function connectCdp(url) {
       clearTimeout(timeout);
       resolve({
         socket,
-        onEvent: listener => listeners.add(listener),
+        onEvent: listener => { listeners.add(listener); return () => { listeners.delete(listener); }; },
         send(method, params = {}) {
           if (socket.readyState !== WebSocket.OPEN) return Promise.reject(new Error('调试接口已断开'));
           return new Promise((resolve, reject) => {
             const id = ++sequence;
-            const timeoutMs = ['Page.captureScreenshot', 'Runtime.evaluate'].includes(method) ? 15000 : 5000;
+            const timeoutMs = ['Page.captureScreenshot', 'Runtime.evaluate', 'Runtime.getProperties', 'Runtime.callFunctionOn', 'Debugger.evaluateOnCallFrame'].includes(method) ? 15000 : 5000;
             const timer = setTimeout(() => { pending.delete(id); reject(new Error(`${method} 超时`)); }, timeoutMs);
             pending.set(id, { resolve, reject, timer });
             socket.send(JSON.stringify({ id, method, params }));
@@ -381,6 +382,7 @@ function loadNativeBundle() {
   const accountHelpers = readFileSync(join(dir, 'account-helpers.mjs'), 'utf8').replaceAll('export function', 'function');
   const zhTw = readFileSync(join(dir, 'zh-tw.mjs'), 'utf8').replaceAll('export function', 'function');
   const bindings = readFileSync(join(dir, 'native-bindings.js'), 'utf8');
+  const bindingsHash = createHash('sha256').update(bindings).digest('hex').slice(0, 16);
   const sshPaste = readFileSync(join(dir, 'native-ssh-paste.mjs'), 'utf8').replaceAll('export function', 'function');
   const sidebarDrop = readFileSync(join(dir, 'native-sidebar-drop.mjs'), 'utf8').replaceAll('export function', 'function');
   const composerDrop = readFileSync(join(dir, 'native-composer-drop.mjs'), 'utf8').replaceAll('export function', 'function');
@@ -391,15 +393,15 @@ function loadNativeBundle() {
   });
   const scripts = [sshPaste, sidebarDrop, composerDrop, autoAllow, ...['native-client.js', 'native-i18n.js', 'calendar-vendor.js', 'native-fonts.js', 'native-panels.js', 'native-sidebar-monitor.js', 'native-ui.js'].map(name => readFileSync(join(dir, name), 'utf8'))].join('\n');
   const bundleHash = createHash('sha256').update([pluginVersion, dashboard, cache, cacheTtl, accountHelpers, zhTw, themePresetPayload, bindings, scripts].join('\n')).digest('hex').slice(0, 16);
-  return { dashboard, cache, cacheTtl, accountHelpers, zhTw, themePresetPayload, bindings, scripts, bundleHash };
+  return { dashboard, cache, cacheTtl, accountHelpers, zhTw, themePresetPayload, bindings, bindingsHash, scripts, bundleHash };
 }
 
 export function nativeBundleHash() {
   return loadNativeBundle().bundleHash;
 }
 
-export function nativeSource(origin,declaredNames=[],{dataDir=join(homedir(),'.gemini','antigravity','plugin_data','ag-forge'), settingsObj=createSettingsStore(dataDir).get(), fxRate, fxRates, customCss, customCssRevision=0}={}) {
-  const { dashboard, cache, cacheTtl, accountHelpers, zhTw, themePresetPayload, bindings, scripts, bundleHash } = loadNativeBundle();
+export function nativeSource(origin,declaredNames=[],{dataDir=join(homedir(),'.gemini','antigravity','plugin_data','ag-forge'), settingsObj=createSettingsStore(dataDir).get(), fxRate, fxRates, customCss, customCssRevision=0, bundle, readBindingHints=false}={}) {
+  const { dashboard, cache, cacheTtl, accountHelpers, zhTw, themePresetPayload, bindings, scripts, bundleHash } = bundle || loadNativeBundle();
   const aliases=['B','HC','IC','JC','KC','GC','Uy','XP','UP','TP','VP','dq','k0','Sy','kT','lT','mT','nT','um','HU','I','tc','Wb','IJ','LN','VD','Wz','YF','MUa','Gy','Shd','createProjectMsg','convActions'];
   const customI18n=loadCustomI18n(dataDir,settingsObj.language);
   const resolvedCustomCss=typeof customCss==='string'?customCss:(customCssActive(settingsObj)?loadCustomCss(dataDir):'');
@@ -425,7 +427,7 @@ globalThis.__agyCustomI18n=${JSON.stringify(customI18n)};
 globalThis.__agyCustomCss=${JSON.stringify(resolvedCustomCss)};
 globalThis.__agyCustomCssRevision=${JSON.stringify(customCssRevision)};
 globalThis.__agyThemePresets=${themePresetPayload};
-globalThis.__agyProject=${JSON.stringify(projectInfo())};\nglobalThis.__agyPlatform=${JSON.stringify(process.platform)};\n(()=>{${dashboard}\n${cache}\n${cacheTtl}\n${accountHelpers}\n${zhTw}\nglobalThis.__agyToZhTw=toZhTw;\nglobalThis.__agyCacheTtl={DEFAULT_CACHE_TTL_MS,CACHE_COOLING_THRESHOLD_MS,formatCountdownMmSs,computeCacheTtlState,estimateSessionQuotaShare};\nglobalThis.__agyDashboard={modelIdentity,timestampToMs,resolveWeeklyQuotaWindow,dateRange,summarizeRequests,subscriptionIdentity,cacheObservation,distributionModels,summarizeDevices,distributionDevices,projectIdentity,summarizeProjects,distributionProjects,annotateCacheAnomalies,isBufferedTailFlush,resolveRequestSpeed,robustPeakTps};\nglobalThis.__agyAccounts={resolveCurrentAccount,quotaGroupMeta,resolveModelQuotaGroup,accountBucketStatus,summarizeAccountQuota,formatRelativeTime,formatResetCountdown,formatCompactCountdown,accountInitials,selectAutoSwitchCandidate};})();\n${bindings}\nglobalThis.__agyNativeBootPending=true;\n(function boot(){if(!document.head||!document.body||!globalThis.ReactDOM?.createRoot||!globalThis.createFileRoute){setTimeout(boot,100);return;}try{globalThis.__agyPowertools?.dispose();const resolved=globalThis.__agyResolveNativeBindings(${JSON.stringify(declaredNames)});globalThis.__agyNativeBindings=resolved.bindings;globalThis.__agyNativeBindingNames=resolved.names;delete globalThis.__agyCompatibilityError;(function({${aliases.join(',')}}){\n${scripts}\n})(resolved.bindings);}catch(error){globalThis.__agyCompatibilityError=error.message;console.error(error);}finally{delete globalThis.__agyNativeBootPending;}})();\n}`;
+globalThis.__agyProject=${JSON.stringify(projectInfo())};\nglobalThis.__agyPlatform=${JSON.stringify(process.platform)};\n(()=>{${dashboard}\n${cache}\n${cacheTtl}\n${accountHelpers}\n${zhTw}\nglobalThis.__agyToZhTw=toZhTw;\nglobalThis.__agyCacheTtl={DEFAULT_CACHE_TTL_MS,CACHE_COOLING_THRESHOLD_MS,formatCountdownMmSs,computeCacheTtlState,estimateSessionQuotaShare};\nglobalThis.__agyDashboard={modelIdentity,timestampToMs,resolveWeeklyQuotaWindow,dateRange,summarizeRequests,subscriptionIdentity,cacheObservation,distributionModels,summarizeDevices,distributionDevices,projectIdentity,summarizeProjects,distributionProjects,annotateCacheAnomalies,isBufferedTailFlush,resolveRequestSpeed,robustPeakTps};\nglobalThis.__agyAccounts={resolveCurrentAccount,quotaGroupMeta,resolveModelQuotaGroup,accountBucketStatus,summarizeAccountQuota,formatRelativeTime,formatResetCountdown,formatCompactCountdown,accountInitials,selectAutoSwitchCandidate};})();\n${bindings}\nglobalThis.__agyNativeBootPending=true;\n(async function boot(){if(!document.head||!document.body||!globalThis.ReactDOM?.createRoot||!globalThis.createFileRoute){setTimeout(boot,100);return;}const finish=(resolved,scopeHookFailure)=>{globalThis.__agyNativeBindings=resolved.bindings;globalThis.__agyNativeBindingNames=resolved.names;globalThis.__agyScopeHookFailure=scopeHookFailure;delete globalThis.__agyCompatibilityError;try{delete globalThis.__agyScopeExports;}catch{}(function({${aliases.join(',')}}){\n${scripts}\n})(resolved.bindings);};const tryResolve=opts=>{globalThis.__agyPowertools?.dispose();return globalThis.__agyResolveNativeBindings(${JSON.stringify(declaredNames)},opts);};const hasOptionalHooks=names=>Boolean(names.sidebarItems);const hookVarsFor=names=>{const required=['resolve','segment','menu'].filter(key=>names[key]);const hookVars=[...required.map(key=>names[key]),names.sidebarItems].filter(Boolean);return{required,hookVars};};const callBootHost=(method,extra={})=>new Promise((resolve,reject)=>{if(typeof globalThis.__agyPowertoolsHost!=='function'){reject(new Error('host unavailable'));return;}const reqId=-Math.floor(Math.random()*1e9+1);const prevRecv=globalThis.__agyPowertoolsReceive;let done=false;const cleanup=()=>{clearTimeout(timer);if(globalThis.__agyPowertoolsReceive===bootRecv)globalThis.__agyPowertoolsReceive=prevRecv;};const bootRecv=(id,payload)=>{if(id===reqId){if(done)return;done=true;cleanup();if(payload?.error)reject(new Error(payload.error));else resolve(payload);return;}if(typeof prevRecv==='function')return prevRecv(id,payload);};const timer=setTimeout(()=>{if(!done){done=true;cleanup();reject(new Error(method+' timeout'));}},15000);globalThis.__agyPowertoolsReceive=bootRecv;try{globalThis.__agyPowertoolsHost(JSON.stringify({id:reqId,method,...extra}));}catch(err){if(!done){done=true;cleanup();reject(err);}}});const saveHints=(closedScope,names)=>{if(typeof globalThis.__agyPowertoolsHost!=='function'||!names||typeof names!=='object')return;const resolvedNames=[...new Set(Object.values(names).filter(v=>typeof v==='string'&&v))];const{hookVars}=hookVarsFor(names);if(!resolvedNames.length)return;void callBootHost('native.saveBindingHints',{closedScope:Boolean(closedScope),resolvedNames,hookNames:hookVars}).catch(()=>{});};const installScopeHooks=async(names,preInstalled=null)=>{const{required,hookVars}=hookVarsFor(names);if(!hookVars.length)return;const already=preInstalled instanceof Set?preInstalled:new Set();const pendingVars=hookVars.filter(v=>!already.has(v));if(!pendingVars.length)return;try{const result=await callBootHost('native.installScopeHooks',{names:pendingVars});const installed=new Set([...already,...(result?.hooked||[]),...(result?.reused||[])]);const failed=required.filter(key=>result?.failed?.includes(names[key])||!installed.has(names[key]));if(failed.length)return{failed,reason:result?.reason||(result?.ok?'partial_install':'install_failed')};}catch(error){if(required.length)return{failed:required,reason:error?.message||String(error)};}};const runFullClosedBridge=firstError=>callBootHost('native.bridgeScope').then(async bridge=>{let resolved;try{resolved=tryResolve();}catch(error){if(bridge?.ok===false){const details=[bridge.reason,bridge.fastPathError].filter(Boolean).join(', ');throw new Error(error.message+(details?' ('+details+')':''),{cause:error});}throw error;}const scopeHookFailure=await installScopeHooks(resolved.names);if(!scopeHookFailure)saveHints(true,resolved.names);finish(resolved,scopeHookFailure);}).catch(err=>{try{delete globalThis.__agyScopeExports;}catch{}globalThis.__agyCompatibilityError=String(err?.message||'').startsWith('Antigravity compatibility:')?err.message:(firstError?.message||String(err?.message||err));console.error(firstError||err,err);}).finally(()=>{delete globalThis.__agyNativeBootPending;});const bindingHints=${readBindingHints?"(await callBootHost('native.getBindingHints').catch(()=>null))?.hints":'null'};if(bindingHints?.closedScope===true&&Array.isArray(bindingHints.resolvedNames)&&bindingHints.resolvedNames.length&&typeof globalThis.__agyPowertoolsHost==='function'){let shouldClearHints=false;callBootHost('native.bridgeAndHookFast',{exportNames:bindingHints.resolvedNames,hookNames:bindingHints.hookNames||[]}).then(async fast=>{if(!fast?.ok){if(fast?.reason==='no_exports')shouldClearHints=true;throw new Error(fast?.reason||'fast_bridge_failed');}shouldClearHints=true;const resolved=tryResolve({candidateNames:bindingHints.resolvedNames,skipGlobalEval:true});shouldClearHints=false;if(!hasOptionalHooks(resolved.names))throw new Error('missing_optional_scope_hooks');const preInstalled=new Set([...(fast.hooked||[]),...(fast.reused||[])]);const scopeHookFailure=await installScopeHooks(resolved.names,preInstalled);return{resolved,scopeHookFailure};}).then(({resolved,scopeHookFailure})=>{try{finish(resolved,scopeHookFailure);}finally{delete globalThis.__agyNativeBootPending;}},async fastErr=>{try{delete globalThis.__agyScopeExports;}catch{}if(shouldClearHints)await callBootHost('native.clearBindingHints').catch(()=>{});await runFullClosedBridge(fastErr);});return;}try{let resolved;if(bindingHints?.closedScope===false&&Array.isArray(bindingHints.resolvedNames)&&bindingHints.resolvedNames.length){try{const cached=tryResolve({candidateNames:bindingHints.resolvedNames});if(hasOptionalHooks(cached.names))resolved=cached;}catch{}}if(!resolved){resolved=tryResolve();saveHints(false,resolved.names);}finish(resolved);delete globalThis.__agyNativeBootPending;}catch(firstError){if(typeof globalThis.__agyPowertoolsHost!=='function'){globalThis.__agyCompatibilityError=firstError.message;console.error(firstError);delete globalThis.__agyNativeBootPending;return;}void runFullClosedBridge(firstError);}})();\n}`;
 }
 
 export function swarmI18nSource(settingsObj, { dataDir = join(homedir(), '.gemini', 'antigravity', 'plugin_data', 'ag-forge'), customCss, customCssRevision = 0 } = {}) {
@@ -523,7 +525,9 @@ const isTransientTimeoutError = error => {
 };
 
 export function startNativeIntegration({ parseSessionData, portFile, dataDir = join(homedir(),'.gemini','antigravity','plugin_data','ag-forge'), onStatus = console.log, onMissingDebugPort, onDebugPortReady, connect=connectCdp,discover=nativeDeclarations, remoteTelemetry, wsl = isWslEnvironment(), createCdpBridge = createWslCdpBridge, scheduleRelaunch = scheduleRelaunchWithDebugPort, verifyRelaunch = verifyRelaunchStarted, installUpdate = startUpdate, settings = createSettingsStore(dataDir), accountsStore, accountsVault, sshHostAccountsStore, fxStore, macLauncher, windowsLauncher, detectProxies: detectProxiesOverride, translator: translatorOverride, titleRenamer: titleRenamerOverride, conversationServiceFetcher, intentPredictor: intentPredictorOverride, aiProvidersStore: aiProvidersStoreOverride, aiProvider: aiProviderOverride, externalAgent: externalAgentOverride, platform = process.platform, home, env = process.env, pluginDir = defaultPluginDir, forceReload = false }) {
-  const expectedBundleHash = nativeBundleHash();
+  const bootBundle = loadNativeBundle();
+  const expectedBundleHash = bootBundle.bundleHash;
+  const bindingHintCache = createNativeBindingHintCache({ directory: join(dataDir, 'native-components') });
   const resolvedHome = home || installationPaths().home;
   const pricing = createPricingStore(dataDir, { home: resolvedHome, env });
   const fx = fxStore || createExchangeRateStore(dataDir, { home: resolvedHome, env });
@@ -1129,8 +1133,58 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
       try {
         const currentSettings = settings.get();
         const updateChannel = currentSettings?.updateChannel === 'beta' ? 'beta' : 'stable';
-        if(!currentSettings.enabled&&!['i18n.pack','customCss.get','customCss.set','settings.get','settings.set','settings.reset','settings.export','settings.import','update.check','update.autoCheck','update.dismiss','update.install','update.status','update.localizeNotes','forge.status','forge.saveSettings','forge.action','extensions.list','extensions.togglePlugin','extensions.uninstallPlugin','extensions.removeSkill','extensions.auditSkill','extensions.installSkill'].includes(request.method))throw new Error('AG Forge 已关闭');
-        if (request.method === 'state') {
+        if(!currentSettings.enabled&&!['native.bridgeScope','native.installScopeHooks','native.bridgeAndHookFast','native.getBindingHints','native.saveBindingHints','native.clearBindingHints','i18n.pack','customCss.get','customCss.set','settings.get','settings.set','settings.reset','settings.export','settings.import','update.check','update.autoCheck','update.dismiss','update.install','update.status','update.localizeNotes','forge.status','forge.saveSettings','forge.action','extensions.list','extensions.togglePlugin','extensions.uninstallPlugin','extensions.removeSkill','extensions.auditSkill','extensions.installSkill'].includes(request.method))throw new Error('AG Forge 已关闭');
+        if (request.method === 'native.bridgeScope') {
+          const prev = client.scopeBridgeLock || Promise.resolve();
+          const job = prev.catch(() => {}).then(() => exportClosedBundleScope(client, { contextId, declaredNames: client.declaredNames }));
+          client.scopeBridgeLock = job;
+          reply = await job;
+        }
+        else if (request.method === 'native.bridgeAndHookFast') {
+          const prev = client.scopeBridgeLock || Promise.resolve();
+          const job = prev.catch(() => {}).then(() => bridgeAndHookClosedBundleScope(client, {
+            contextId,
+            exportNames: request.exportNames,
+            hookNames: request.hookNames
+          }));
+          client.scopeBridgeLock = job;
+          reply = await job;
+        }
+        else if (request.method === 'native.getBindingHints') {
+          reply = { hints: bindingHintCache.read({
+            cacheScope: client.bundleCacheScope,
+            version: client.bundleVersion,
+            sourceHash: client.bundleSourceHash,
+            bindingsHash: bootBundle.bindingsHash
+          }) };
+        }
+        else if (request.method === 'native.saveBindingHints') {
+          const saved = client.bundleSourceHash
+            ? bindingHintCache.write({
+                cacheScope: client.bundleCacheScope,
+                version: client.bundleVersion,
+                sourceHash: client.bundleSourceHash,
+                bindingsHash: bootBundle.bindingsHash,
+                closedScope: request.closedScope === true,
+                resolvedNames: request.resolvedNames,
+                hookNames: request.hookNames
+              })
+            : false;
+          reply = { ok: saved };
+        }
+        else if (request.method === 'native.clearBindingHints') {
+          if (client.bundleVersion) {
+            bindingHintCache.clear({ cacheScope: client.bundleCacheScope, version: client.bundleVersion });
+          }
+          reply = { ok: true };
+        }
+        else if (request.method === 'native.installScopeHooks') {
+          const prev = client.scopeBridgeLock || Promise.resolve();
+          const job = prev.catch(() => {}).then(() => installClosedBundleHooks(client, request.names, { contextId }));
+          client.scopeBridgeLock = job;
+          reply = await job;
+        }
+        else if (request.method === 'state') {
           const sshHost = await resolveHost();
           if (!sshHost && client.sshKind === 'ssh') throw new Error('正在识别 SSH 远端主机，请稍候重试');
           const pricingMode = currentSettings.pricingMode || 'standard';
@@ -2439,8 +2493,11 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
         });
       } catch { /* Navigation invalidates the old context. */ }
     };
-    await client.send('Runtime.addBinding', { name: '__agyPowertoolsHost' });
-    await client.send('Runtime.addBinding', { name: PASTE_HOST_BINDING });
+    await Promise.all([
+      client.send('Runtime.addBinding', { name: '__agyPowertoolsHost' }),
+      client.send('Runtime.addBinding', { name: PASTE_HOST_BINDING }),
+      client.send('Page.enable')
+    ]);
     const version = String(probe.ua || '').match(/Antigravity\/([0-9.]+)/)?.[1] || 'unknown';
     const fallbackFetch = async (_origin, reqHeaders = {}) => {
       const fetchInit = reqHeaders && Object.keys(reqHeaders).length ? `,${JSON.stringify({ headers: reqHeaders })}` : '';
@@ -2452,23 +2509,28 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
       return fetched.result.value;
     };
     const isRemoteTarget = Boolean(client.sshHost || client.sshKind === 'ssh');
+    const cacheScope = isRemoteTarget ? 'ssh' : platform;
     client.declaredNames = await discover(origin, {
       version,
       fallbackFetch,
       ...(isRemoteTarget ? { cacheScope: 'ssh', preferFallback: true } : usingWslBridge ? { preferFallback: true } : {})
     });
+    client.bundleVersion = version;
+    client.bundleCacheScope = cacheScope;
+    client.bundleSourceHash = typeof client.declaredNames?.sourceHash === 'string' ? client.declaredNames.sourceHash : '';
     const curAttach = settings.get();
     const attachFxRates = readFxRates();
-    const source = nativeSource(origin,client.declaredNames,{dataDir,settingsObj:curAttach,fxRate:attachFxRates.CNY,fxRates:attachFxRates,customCss:customCssActive(curAttach)?loadCustomCss(dataDir):'',customCssRevision});
+    const source = nativeSource(origin,client.declaredNames,{dataDir,settingsObj:curAttach,fxRate:attachFxRates.CNY,fxRates:attachFxRates,customCss:customCssActive(curAttach)?loadCustomCss(dataDir):'',customCssRevision,bundle:bootBundle,readBindingHints:Boolean(client.bundleSourceHash)});
     client.origin = origin;
     client.endpoint=target.webSocketDebuggerUrl;
-    await client.send('Page.enable');
-    const installed = await client.send('Page.addScriptToEvaluateOnNewDocument', { source });
-    client.scriptId = installed.identifier;
     if (forceReload) {
-      await client.send('Runtime.evaluate', { expression: 'try { globalThis.__agyPowertools?.dispose(); } catch {}' }).catch(() => {});
+      await client.send('Runtime.evaluate', { expression: 'try { delete globalThis.__agyNativeBootPending; globalThis.__agyPowertools?.dispose(); } catch {}' }).catch(() => {});
     }
-    const result = await client.send('Runtime.evaluate', { expression: source });
+    const [installed, result] = await Promise.all([
+      client.send('Page.addScriptToEvaluateOnNewDocument', { source }),
+      client.send('Runtime.evaluate', { expression: source })
+    ]);
+    client.scriptId = installed.identifier;
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.text);
     status('已接入原生输入框');
   };
@@ -2507,7 +2569,10 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
         }
       }
       if (!Array.isArray(targets)) throw new Error('调试接口返回格式异常');
-      debugPortReached = true;
+      if (!debugPortReached) {
+        debugPortReached = true;
+        if (!clients.size) coldPollIndex = 0;
+      }
       try { onDebugPortReady?.(); } catch {}
       const hubs = targets.filter(t => isHubTarget(t) || (isLoopbackHttpsPage(t) && clients.get(t.id)?.origin === new URL(t.url).origin));
       lastPageTargets = targets.filter(isLoopbackHttpsPage).map(t => ({ title: String(t.title || ''), matched: hubs.includes(t) }));
@@ -2530,7 +2595,7 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
             const active = customCssActive(cur);
             if (v?.restore) {
               const restoreFxRates = readFxRates();
-              const restored = await client.send('Runtime.evaluate', { expression: nativeSource(client.origin,client.declaredNames,{dataDir,settingsObj:cur,fxRate:restoreFxRates.CNY,fxRates:restoreFxRates,customCss:active?loadCustomCss(dataDir):'',customCssRevision}) });
+              const restored = await client.send('Runtime.evaluate', { expression: nativeSource(client.origin,client.declaredNames,{dataDir,settingsObj:cur,fxRate:restoreFxRates.CNY,fxRates:restoreFxRates,customCss:active?loadCustomCss(dataDir):'',customCssRevision,bundle:bootBundle,readBindingHints:Boolean(client.bundleSourceHash)}) });
               if (restored.exceptionDetails) throw new Error(restored.exceptionDetails.text);
               status('已恢复原生输入框控件');
             } else if (v?.cssReady && (v.cssRev !== customCssRevision || v.cssActive !== active)) {
@@ -2601,7 +2666,11 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
     } catch (error) {
       status('等待 Antigravity 本地调试接口');
       if (!debugPortReached && !clients.size && !isTransientTimeoutError(error)) {
-        try { onMissingDebugPort?.(); } catch {}
+        const nowMs = Date.now();
+        if (!lastMissingPortNotifyAt || nowMs - lastMissingPortNotifyAt >= 4000) {
+          lastMissingPortNotifyAt = nowMs;
+          try { onMissingDebugPort?.(); } catch {}
+        }
       }
     }
     finally { polling = false; }
@@ -2615,10 +2684,27 @@ export function startNativeIntegration({ parseSessionData, portFile, dataDir = j
     }
     return poll();
   };
-  const timer = setInterval(pollAndMigrateComponents, 4000);
-  const initialPoll=pollAndMigrateComponents();
+  const COLD_POLL_DELAYS_MS = [250, 500, 1000, 2000, 4000];
+  let coldPollIndex = 0;
+  let lastMissingPortNotifyAt = 0;
+  let timer = null;
+  const scheduleNextPoll = () => {
+    if (stopped) return;
+    if (clients.size > 0) coldPollIndex = 0;
+    const delayMs = clients.size > 0
+      ? 4000
+      : COLD_POLL_DELAYS_MS[Math.min(coldPollIndex++, COLD_POLL_DELAYS_MS.length - 1)];
+    timer = setTimeout(() => {
+      timer = null;
+      if (stopped) return;
+      void pollAndMigrateComponents().finally(scheduleNextPoll);
+    }, delayMs);
+  };
+  const initialPoll = pollAndMigrateComponents();
+  void initialPoll.finally(scheduleNextPoll);
   const stop = async ({purge=false}={}) => {
-    stopped = true; clearInterval(timer);
+    stopped = true;
+    if (timer !== null) { clearTimeout(timer); timer = null; }
     titleRenamer.stop();
     for (const client of clients.values()) {
       abortClientBetaRequests(client);

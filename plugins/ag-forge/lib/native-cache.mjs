@@ -5,8 +5,9 @@ import { get } from 'node:https';
 import { pluginDataDir } from './paths.mjs';
 
 const hash=value=>createHash('sha256').update(value).digest('hex');
+const VALID_HINT_IDENT_RE=/^[A-Za-z_$][\w$]*$/;
 export function declaredNativeNames(source) {
-  return [...new Set([...source.matchAll(/(?:\b(?:var|const|let)\s+|[,;])([A-Za-z_$][\w$]*)\s*=/g)].map(match=>match[1]))];
+  return [...new Set([...source.matchAll(/(?:\b(?:var|const|let)\s+|[,;])([A-Za-z_$][\w$]*)\s*=|\bfunction\s*\*?\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(match=>match[1]||match[2]))];
 }
 
 export function readLocalBundle(origin,headers={}) {
@@ -26,12 +27,18 @@ export function readLocalBundle(origin,headers={}) {
 
 export function createNativeDeclarationCache({directory=join(pluginDataDir(),'native-components'),request=readLocalBundle,parse=declaredNativeNames}={}) {
   const memory=new Map(),pending=new Map();
-  function valid(record,version){return record?.format===1&&record.version===version&&/^[a-f0-9]{64}$/.test(record.sourceHash)&&
+  function valid(record,version){return record?.format===2&&record.version===version&&/^[a-f0-9]{64}$/.test(record.sourceHash)&&
     Array.isArray(record.names)&&record.names.length>0&&record.names.length<100000&&record.names.every(name=>typeof name==='string'&&/^[A-Za-z_$][\w$]*$/.test(name))&&record.namesHash===hash(JSON.stringify(record.names));}
   function load(key,version){
     if(valid(memory.get(key),version))return memory.get(key);
     try{const record=JSON.parse(readFileSync(join(directory,key+'.json'),'utf8'));if(valid(record,version))return record;}catch{}
     return null;
+  }
+  function attachMeta(names,record,key){
+    const copy=[...names];
+    Object.defineProperty(copy,'sourceHash',{value:record.sourceHash,enumerable:false});
+    Object.defineProperty(copy,'cacheKey',{value:key,enumerable:false});
+    return copy;
   }
   async function discover(origin,{version='unknown',force=false,fallbackFetch=null,cacheScope=process.platform,preferFallback=false}={}) {
     const key=hash(`${cacheScope}:${version}`),flightKey=origin+':'+key+':'+force;
@@ -53,18 +60,76 @@ export function createNativeDeclarationCache({directory=join(pluginDataDir(),'na
         }
       };
       response=await runFetch(headers);
-      if(response.status===304&&cached){memory.set(key,cached);return [...cached.names];}
+      if(response.status===304&&cached){memory.set(key,cached);return attachMeta(cached.names,cached,key);}
       if(response.status===304)response=await runFetch({});
       if(response.status!==200||typeof response.source!=='string')throw new Error('原生界面组件读取失败');
       const sourceHash=hash(response.source);
       const names=cached?.sourceHash===sourceHash?cached.names:parse(response.source);
       if(!names.length)throw new Error('未找到原生界面组件');
-      const record={format:1,version,sourceHash,names,namesHash:hash(JSON.stringify(names)),etag:response.headers?.etag,lastModified:response.headers?.['last-modified']};
+      const record={format:2,version,sourceHash,names,namesHash:hash(JSON.stringify(names)),etag:response.headers?.etag,lastModified:response.headers?.['last-modified']};
       memory.set(key,record);if(memory.size>8)memory.delete(memory.keys().next().value);
       try{mkdirSync(directory,{recursive:true});const temp=join(directory,key+'.'+randomUUID()+'.tmp');writeFileSync(temp,JSON.stringify(record));renameSync(temp,join(directory,key+'.json'));}catch{/* Cache storage is optional. */}
-      return [...names];
+      return attachMeta(names,record,key);
     })();
     pending.set(flightKey,work);try{return await work;}finally{pending.delete(flightKey);}
   }
   return discover;
+}
+
+export function createNativeBindingHintCache({directory=join(pluginDataDir(),'native-components')}={}) {
+  const sanitizeList=(list,maxLen)=>{
+    if(!Array.isArray(list))return [];
+    const out=[],seen=new Set();
+    for(const raw of list){
+      if(typeof raw!=='string'||seen.has(raw)||!VALID_HINT_IDENT_RE.test(raw)||raw.startsWith('__agy'))continue;
+      seen.add(raw);out.push(raw);
+      if(out.length>=maxLen)break;
+    }
+    return out;
+  };
+  const valid=(record,{version,sourceHash,bindingsHash})=>Boolean(
+    record?.format===1
+    &&record.version===version
+    &&typeof sourceHash==='string'&&/^[a-f0-9]{64}$/.test(sourceHash)&&record.sourceHash===sourceHash
+    &&typeof bindingsHash==='string'&&bindingsHash.length>=8&&record.bindingsHash===bindingsHash
+    &&typeof record.closedScope==='boolean'
+    &&Array.isArray(record.resolvedNames)&&record.resolvedNames.length>0&&record.resolvedNames.length<=128
+    &&record.resolvedNames.every(n=>typeof n==='string'&&VALID_HINT_IDENT_RE.test(n)&&!n.startsWith('__agy'))
+    &&Array.isArray(record.hookNames)&&record.hookNames.length<=16
+    &&record.hookNames.every(n=>typeof n==='string'&&VALID_HINT_IDENT_RE.test(n)&&!n.startsWith('__agy'))
+  );
+  const keyOf=({cacheScope=process.platform,version='unknown'})=>hash(`${cacheScope}:${version}`);
+  const fileOf=key=>join(directory,key+'.bindings.json');
+  return {
+    read({cacheScope=process.platform,version='unknown',sourceHash='',bindingsHash=''}={}){
+      if(!sourceHash||!bindingsHash)return null;
+      const key=keyOf({cacheScope,version});
+      try{
+        const record=JSON.parse(readFileSync(fileOf(key),'utf8'));
+        if(valid(record,{version,sourceHash,bindingsHash})){
+          return {closedScope:record.closedScope,resolvedNames:record.resolvedNames,hookNames:record.hookNames};
+        }
+      }catch{}
+      return null;
+    },
+    write({cacheScope=process.platform,version='unknown',sourceHash='',bindingsHash='',closedScope=false,resolvedNames=[],hookNames=[]}={}){
+      if(!sourceHash||!/^[a-f0-9]{64}$/.test(sourceHash)||!bindingsHash)return false;
+      const cleanResolved=sanitizeList(resolvedNames,128);
+      if(!cleanResolved.length)return false;
+      const cleanHooks=sanitizeList(hookNames,16);
+      const key=keyOf({cacheScope,version});
+      const record={format:1,version,sourceHash,bindingsHash,closedScope:Boolean(closedScope),resolvedNames:cleanResolved,hookNames:cleanHooks};
+      try{
+        mkdirSync(directory,{recursive:true});
+        const temp=join(directory,key+'.bindings.'+randomUUID()+'.tmp');
+        writeFileSync(temp,JSON.stringify(record));
+        renameSync(temp,fileOf(key));
+        return true;
+      }catch{return false;}
+    },
+    clear({cacheScope=process.platform,version='unknown'}={}){
+      const key=keyOf({cacheScope,version});
+      try{writeFileSync(fileOf(key),'{}');}catch{}
+    }
+  };
 }

@@ -1,9 +1,38 @@
 (() => {
-  globalThis.__agyResolveNativeBindings = function (declaredNames=[]) {
-    const entries=Object.entries(Object.getOwnPropertyDescriptors(globalThis)).filter(([,d])=>'value' in d).map(([name,d])=>({name,value:d.value}));
-    const seen=new Set(entries.map(e=>e.name));
-    for(const name of declaredNames)if(/^[A-Za-z_$][\w$]*$/.test(name)&&!seen.has(name)){
-      try{entries.push({name,value:(0,eval)(name)});seen.add(name);}catch{}
+  globalThis.__agyResolveNativeBindings = function (declaredNames=[], options={}) {
+    const entries=[];
+    const seen=new Set();
+    const candidateNames=Array.isArray(options?.candidateNames)&&options.candidateNames.length?options.candidateNames:null;
+    const skipGlobalEval=options?.skipGlobalEval===true;
+    if(candidateNames){
+      const origs=globalThis.__agyScopeOriginals;
+      const exps=globalThis.__agyScopeExports;
+      for(const name of candidateNames){
+        if(typeof name!=='string'||seen.has(name)||!/^[A-Za-z_$][\w$]*$/.test(name))continue;
+        if(origs&&typeof origs==='object'&&Object.hasOwn(origs,name)){entries.push({name,value:origs[name]});seen.add(name);continue;}
+        if(exps&&typeof exps==='object'&&Object.hasOwn(exps,name)){entries.push({name,value:exps[name]});seen.add(name);continue;}
+        const desc=Object.getOwnPropertyDescriptor(globalThis,name);
+        if(desc&&'value' in desc){entries.push({name,value:desc.value});seen.add(name);continue;}
+        if(!skipGlobalEval){
+          try{entries.push({name,value:(0,eval)(name)});seen.add(name);}catch{}
+        }
+      }
+    }else{
+      for(const bag of [globalThis.__agyScopeOriginals,globalThis.__agyScopeExports]){
+        if(bag&&typeof bag==='object'){
+          for(const name of Object.keys(bag)){
+            if(!seen.has(name)){entries.push({name,value:bag[name]});seen.add(name);}
+          }
+        }
+      }
+      for(const [name,d] of Object.entries(Object.getOwnPropertyDescriptors(globalThis))){
+        if('value' in d&&!seen.has(name)){entries.push({name,value:d.value});seen.add(name);}
+      }
+      if(!skipGlobalEval){
+        for(const name of declaredNames)if(/^[A-Za-z_$][\w$]*$/.test(name)&&!seen.has(name)){
+          try{entries.push({name,value:(0,eval)(name)});seen.add(name);}catch{}
+        }
+      }
     }
     const callable=value=>{try{for(let i=0;i<3&&value&&typeof value!=='function';i++){
       if(value.$$typeof===Symbol.for('react.forward_ref'))value=value.render;
@@ -43,9 +72,9 @@
     find('resolve',s=>s.includes('lookupCustomModelInfo')&&s.includes('customModelInfoOverride')&&s.includes('checkpointConfig=void 0')&&s.length<900);
     find('segment',s=>s.includes('getStepRendererConfig:')&&s.includes('hasBeenCollapsed:')&&s.includes('leadingSteps:'));
     find('menu',s=>/^function\s+[\w$]+\(\w+,\{onRenameClick:/.test(s)&&s.includes('onRestoreClick:')&&s.includes('onCreateGroup:'));
-    const schemas=entries.filter(e=>{try{return e.value&&typeof e.value==='object'&&Object.getOwnPropertyDescriptor(e.value,'CascadeConfigSchema')?.value;}catch{return false;}});
+    const schemas=[...new Map(entries.filter(e=>{try{return e.value&&typeof e.value==='object'&&Object.getOwnPropertyDescriptor(e.value,'CascadeConfigSchema')?.value;}catch{return false;}}).map(e=>[e.value,e])).values()];
     if(schemas.length===1){bindings.I=schemas[0].value;names.I=schemas[0].name;}else missing.push('protobuf schemas');
-    const annSchemas=entries.filter(e=>{try{return e.value&&typeof e.value==='object'&&Object.getOwnPropertyDescriptor(e.value,'ConversationAnnotationsSchema')?.value;}catch{return false;}});
+    const annSchemas=[...new Map(entries.filter(e=>{try{return e.value&&typeof e.value==='object'&&Object.getOwnPropertyDescriptor(e.value,'ConversationAnnotationsSchema')?.value;}catch{return false;}}).map(e=>[e.value,e])).values()];
     if(annSchemas.length===1){bindings.YF=annSchemas[0].value;names.YF=annSchemas[0].name;}
     const modals=functions.filter(e=>e.source.startsWith('({children:')&&e.source.includes('closeButtonPosition:')&&e.source.includes('scrollToBottomOnOpen:'));
     const uniqueModals=[...new Map(modals.map(e=>[e.callable,e])).values()];

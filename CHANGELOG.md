@@ -2,6 +2,14 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
+## [v2.3.2] - 2026-12-10
+
+### Fixed（紧急适配 Antigravity v2.39.0 闭包打包与额度接口迁移）
+- **适配 Antigravity v2.39.0 Closure-IIFE 闭包打包（`lib/native-scope-bridge.mjs` + `lib/native-bindings.js` + `lib/native-host.mjs` + `lib/native-client.js` + `lib/native-ui.js`）**：新增基于 Node 24 安全的单次 CDP `Debugger.evaluateOnCallFrame` 闭包作用域桥接与安全 trampoline 挂接引擎（兼容 MIT 开源上游 `WhiteBr1ck/agy-powertools` 适配方案并保留 AG Forge 专属 `/ag-forge` 路由、缓存保鲜、护眼主题与技能安全体检），彻底修复升级至 Antigravity v2.39.0 后全部 26 项原生组件绑定缺失导致无法自动汉化与界面不启动的问题，同时 100% 向下兼容 Antigravity v2.38.0 及更早版本。
+- **启动挂接快路径与绑定提示缓存（`lib/native-cache.mjs` + `lib/native-host.mjs`）**：升级 `declaredNativeNames` 支持 `function`/`function*` 声明解析与 `format: 2` 缓存；新增按 `sourceHash` 与 `bindingsHash` 强校验的绑定提示缓存与单次断点快路径 `bridgeAndHookClosedBundleScope`，并引入冷启动渐进探活与 CDP 并行初始化显著加快挂载速度。
+- **适配 Antigravity v2.39.0 额度接口迁移（`lib/native-client.js` + `lib/native-ui.js`）**：支持 `retrieveUserQuotaSummary` 迁移至 `core.cloudCodeService`（布尔参数）及 Redux `modelQuotaApi` 缓存的多级回退，恢复右侧概览面板、输入框额度双环与多账号额度同步。
+- **补齐单元测试（`tests/native-scope-bridge.test.mjs`）**：新增 6 组专项测试覆盖闭包导出、单次断点快路径、失败回滚、提示缓存校验与全量 `nativeSource` 语法验证。
+
 ## [v2.3.1] - 2026-12-06
 
 ### Changed（免 TUN 启动体验优化与溯源诊断增强）

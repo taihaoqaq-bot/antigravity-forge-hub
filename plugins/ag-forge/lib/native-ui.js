@@ -1,5 +1,5 @@
 (() => {
-  const version = '2.3.1';
+  const version = '2.3.2';
   const bundleHash = typeof globalThis.__agyBundleHash === 'string' ? globalThis.__agyBundleHash : '';
   if (globalThis.__agyPowertools?.version === version && (!bundleHash || globalThis.__agyPowertools?.bundleHash === bundleHash)) return;
   globalThis.__agyPowertools?.dispose();
@@ -1909,7 +1909,7 @@
       }
     }
     function refreshAccount(force = false, { allowAutoSwitch = true, forceSource = 'manual', preferredAutoSwitchGroup = '' } = {}){
-      if(disposed || switchingInProgress || (options.multiAccount && accountsState?.switchPending) || typeof adapter.service !== 'function')return Promise.resolve({ ok: false, skipped: true, synced: false, credentialMismatch: false });
+      if(disposed || switchingInProgress || (options.multiAccount && accountsState?.switchPending) || (typeof adapter.service !== 'function' && typeof adapter.retrieveUserQuotaSummary !== 'function' && typeof adapter.cloudCodeService !== 'function'))return Promise.resolve({ ok: false, skipped: true, synced: false, credentialMismatch: false });
       if (options.multiAccount && !accountsState && loadingAccounts) {
         return loadingAccounts.then(() => refreshAccount(force, { allowAutoSwitch, forceSource, preferredAutoSwitchGroup }));
       }
@@ -1932,7 +1932,25 @@
         email !== quotaEmail(adapter.capabilities?.()?.email);
       const staleResult = { ok: false, stale: true, synced: false, credentialMismatch: false };
       const reqPromise = Promise.resolve()
-        .then(() => adapter.service().retrieveUserQuotaSummary(isForce ? { forceRefresh: true } : {}))
+        .then(() => {
+          let svc = null;
+          try { svc = typeof adapter.service === 'function' ? adapter.service() : null; } catch {}
+          if (typeof svc?.retrieveUserQuotaSummary === 'function') {
+            return svc.retrieveUserQuotaSummary(isForce ? { forceRefresh: true } : {});
+          }
+          if (typeof adapter.retrieveUserQuotaSummary === 'function') {
+            return adapter.retrieveUserQuotaSummary(isForce ? { forceRefresh: true } : {});
+          }
+          const ccs = typeof adapter.cloudCodeService === 'function' ? adapter.cloudCodeService() : null;
+          if (typeof ccs?.retrieveUserQuotaSummary === 'function') {
+            return ccs.retrieveUserQuotaSummary(Boolean(isForce));
+          }
+          const mqData = adapter.store?.()?.getState?.()?.modelQuotaApi?.queries?.all?.data;
+          if (mqData && Array.isArray(mqData.groups) && mqData.groups.length) {
+            return { response: mqData };
+          }
+          throw new Error('Antigravity quota service is unavailable');
+        })
         .then(async reply => {
           if (stale()) return staleResult;
           const fetchedAt = Date.now();
@@ -8458,8 +8476,16 @@
         notify?.({ title: uiText('无法创建会话分支', 'Unable to branch conversation'), message: t(error.message), tag: 'agy-branch-error' });
       }
     }
+    const readNativeHook = name => (name && globalThis.__agyScopeHooks && Object.hasOwn(globalThis.__agyScopeHooks, name))
+      ? globalThis.__agyScopeHooks[name]
+      : (name ? globalThis[name] : undefined);
+    const writeNativeHook = (name, fn) => {
+      if (!name) return;
+      if (globalThis.__agyScopeHooks && Object.hasOwn(globalThis.__agyScopeHooks, name)) globalThis.__agyScopeHooks[name] = fn;
+      else globalThis[name] = fn;
+    };
     const menuName=globalThis.__agyNativeBindings?.names?.menu||'lHc';
-    const originalMenu = globalThis[menuName];
+    const originalMenu = readNativeHook(menuName);
     const extendedMenu = function (id, menuOptions) {
       const items = originalMenu(id, menuOptions);
       if (!options.enabled || !options.responseBranch || !id || menuOptions.isArchived || items.some(item => item.id === 'agy-native-fork')) return items;
@@ -8467,7 +8493,7 @@
       const index = items.findIndex(item => item.id === 'split');
       return [...items.slice(0, index < 0 ? 3 : index), entry, ...items.slice(index < 0 ? 3 : index)];
     };
-    if (typeof originalMenu === 'function') globalThis[menuName] = extendedMenu;
+    if (typeof originalMenu === 'function') writeNativeHook(menuName, extendedMenu);
     let activeFileMenuCleanup = null;
     let activeConvMenuCleanup = null;
     let activeConvRenameCleanup = null;
@@ -9228,9 +9254,9 @@
       onClose, onOpenRename, onOpenDelete, onToggleUnread, onTogglePin, onArchiveToggle, onStop,
       onOpenSub, onCloseSub, activeSubKey, afterAction, fallback
     }) {
-      const useConvActions = globalThis.__agyNativeBindings?.bindings?.convActions || (typeof globalThis.convActions === 'function' ? globalThis.convActions : null);
+      const useConvActions = (typeof convActions === 'function' ? convActions : null) || globalThis.__agyNativeBindings?.convActions || (typeof globalThis.convActions === 'function' ? globalThis.convActions : null) || globalThis.__agyNativeBindings?.bindings?.convActions || null;
       const nativeActions = typeof useConvActions === 'function' ? useConvActions(conversationId) : null;
-      const builder = globalThis[menuName];
+      const builder = readNativeHook(menuName);
       if (typeof builder !== 'function') return fallback();
       const rawItems = builder(conversationId, {
         isArchived: Boolean(isArchived),
@@ -10050,7 +10076,7 @@
       get dashboard(){return dashboard;},
       dispose() {
         disposed = true; auxSubagentByConv.clear(); externalWorkersByConv.clear(); lastAuxConvId = ''; auxConvSwitchSeq++; clearActiveAuxState({ unmount: true }); auxPaneWidth = 0; setSwitching(false); pendingSwitchMismatchToast = null; macDirectLauncher = null; loadingMacDirectLauncher = null; windowsDirectLauncher = null; loadingWindowsDirectLauncher = null; beamPreview = false; sidebarBeamPreview = false; lastDocStyleKey = ''; lastOverviewPinKey = ''; lastOverviewPinAt = 0; lastOverviewPinResizeAt = 0; touchDragging = false; scrollActive = false; imeComposing = false; pendingDeferredMount = false; pendingFinalCopy = null; if (wrappedClipboardWriteText && clipObj?.writeText === wrappedClipboardWriteText) { try { if (hadOwnWriteText) clipObj.writeText = origClipboardWriteText; else delete clipObj.writeText; } catch {} } clearResumeEditTimer(); clearOutlineGraceTimer(); clearOutlineAttrObserver(); clearOverviewPinResizeTimer(); hideProxyBanner(); hideUpdateBanner(); stopUpdateInstallPoll(); clearTimeout(updateCheckStartupTimer); clearInterval(updateCheckPeriodicTimer); cancelAutoSwitch(); titleObserver?.disconnect(); if (typeof document.title === 'string') document.title = stripTitleBadge(document.title); closeFileContextMenu(); autoAllowController?.dispose?.(); signalController.abort(); stopOverviewNavigation?.(); stopResolvedNavigation?.(); observer.disconnect(); clearInterval(timer); clearTimeout(mountTimer); clearTimeout(touchReleaseTimer); clearTimeout(scrollReleaseTimer); clearTimeout(subagentBatchTimer); subagentBatchTimer = null; unfocusedFinishedIds.clear(); previewInflight.clear(); stateCache.clear(); subagentStats.clear(); subagentFetchedSig.clear(); subagentList = [];
-        if (globalThis[menuName] === extendedMenu) globalThis[menuName] = originalMenu;
+        if (readNativeHook(menuName) === extendedMenu) writeNativeHook(menuName, originalMenu);
         closeConversationContextMenu();
         closeConversationRenameDialog();
         closeConversationDeleteDialog();
