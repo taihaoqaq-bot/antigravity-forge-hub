@@ -261,6 +261,7 @@ test('v2.3.6: restores AG Forge QuickPopover and titlebarQuickPanel without thir
     assert.ok(!settingsSrc.includes(forbidden), `settings.mjs must not contain ${forbidden}`);
   }
 
+  assert.ok(uiSrc.includes("kind === 'titlebar-quick'") && uiSrc.includes('compareDocumentPosition(before) & 4'), 'titlebar-quick must avoid DOM ping-pong reordering when already placed before anchor');
   assert.ok(
     uiSrc.includes("const auraState = !showAura\n        ? null\n        : isRunningNow\n          ? 'running'\n          : 'completed';")
     || uiSrc.includes("const auraState = !showAura\r\n        ? null\r\n        : isRunningNow\r\n          ? 'running'\r\n          : 'completed';"),

@@ -1,5 +1,5 @@
 (() => {
-  const version = '2.3.6';
+  const version = '2.3.7';
   const bundleHash = typeof globalThis.__agyBundleHash === 'string' ? globalThis.__agyBundleHash : '';
   if (globalThis.__agyPowertools?.version === version && (!bundleHash || globalThis.__agyPowertools?.bundleHash === bundleHash)) return;
   globalThis.__agyPowertools?.dispose();
@@ -7706,7 +7706,14 @@
         entry = { root: ReactDOM.createRoot(mount), mount, parent, source, kind, sig: undefined };
         roots.set(key, entry);
         created = true;
-      } else if (entry.parent !== parent || (before ? (before !== entry.mount && entry.mount.nextSibling !== before) : entry.mount.nextSibling !== null)) {
+      } else if (
+        entry.parent !== parent
+        || (before
+          ? (before !== entry.mount
+            && entry.mount.nextSibling !== before
+            && !(kind === 'titlebar-quick' && typeof entry.mount.compareDocumentPosition === 'function' && (entry.mount.compareDocumentPosition(before) & 4)))
+          : entry.mount.nextSibling !== null)
+      ) {
         parent.insertBefore(entry.mount, before || null);
         entry.parent = parent;
         entry.source = source;

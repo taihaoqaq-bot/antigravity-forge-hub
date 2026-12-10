@@ -2,6 +2,11 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
+## [v2.3.7] - 2026-12-10
+
+### Fixed（彻底根除右上角快捷概览按钮与第三方按钮来回交错闪烁）
+- **标题栏锚位防抢位重排（`lib/native-ui.js`）**：优化 `renderRoot` 对 `titlebar-quick` 的位置判定——当 `AG Forge` 快捷概览按钮已在同一父容器且位于目标锚点（`titlebar-more-actions`）之前时，不再反复调用 `insertBefore` 争抢紧邻槽位，从底层彻底消除与其他扩展标题栏按钮的 DOM 乒乓交错闪烁，无需任何第三方 CSS 屏蔽。
+
 ## [v2.3.6] - 2026-12-10
 
 ### Restored & Kept Clean（恢复 AG Forge 右上角快捷概览入口并保持零第三方屏蔽纯净架构）
