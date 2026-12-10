@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "ag-forge",
   "displayName": "AG Forge",
-  "version": "2.3.3",
+  "version": "2.3.4",
   "logo": "assets/logo.svg",
   "description": "一体化 Antigravity 原生工作台与极速图谱研发套件：深度融合 agy-fast 批处理加速 MCP 与 BM25 大日志检索、Prompt Cache 保鲜倒计时与任务周额度占比、Skill 静态安全体检与 GitHub 体检安装、暖纸/北欧/森系护眼主题预设、13 语原生汉化、概览额度/热力图/价格看板、速率弹窗推理强度拉伸条、澎湃 OS 4 状态荧光、免 TUN 零黑窗直启与 CodeGraph/Graphify 双轨图谱。",
   "author": {

@@ -1,5 +1,5 @@
 (() => {
-  const version = '2.3.3';
+  const version = '2.3.4';
   const bundleHash = typeof globalThis.__agyBundleHash === 'string' ? globalThis.__agyBundleHash : '';
   if (globalThis.__agyPowertools?.version === version && (!bundleHash || globalThis.__agyPowertools?.bundleHash === bundleHash)) return;
   globalThis.__agyPowertools?.dispose();
@@ -616,6 +616,7 @@
       .agy-status-aura-svg[data-aura-state="completed"][data-just-completed="true"] .agy-status-aura-sweep{opacity:.94;animation:agy-aura-sweep 1.85s linear infinite}
       .agy-status-aura-svg[data-aura-state="completed"][data-just-completed="true"] .agy-status-aura-flourish{animation:agy-aura-flourish 3.5s cubic-bezier(.22,1,.36,1) forwards}
       .agy-status-aura-svg[data-page-hidden="true"] .agy-status-aura-ambient,.agy-status-aura-svg[data-page-hidden="true"] .agy-status-aura-bloom,.agy-status-aura-svg[data-page-hidden="true"] .agy-status-aura-core,.agy-status-aura-svg[data-page-hidden="true"] .agy-status-aura-sweep,.agy-status-aura-svg[data-page-hidden="true"] .agy-status-aura-flourish{animation-play-state:paused!important}
+      html[data-agy-forge-clean-chrome] #composer-status-bar,html[data-agy-forge-clean-chrome] .composer-status-bar[data-dock="composer"],html[data-agy-forge-clean-chrome] #ag-context-meter,html[data-agy-forge-clean-chrome] #ag-om-main-capsule-host,html[data-agy-forge-clean-chrome] #ag-topbar-share-btn,html[data-agy-forge-clean-chrome] [data-testid="ag-topbar-share-session"],html[data-agy-forge-clean-chrome] [data-ag-session-share-btn="true"],html[data-agy-forge-clean-chrome] .ag-composer-glow-canvas,html[data-agy-forge-clean-chrome] .ag-composer-glow-fallback{display:none!important;visibility:hidden!important;width:0!important;max-width:0!important;height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;pointer-events:none!important}
       .agy-speed-effort-card{margin:4px 2px 2px;padding:9px 10px 8px;border-radius:10px;border:1px solid color-mix(in srgb,var(--border) 82%,transparent);background:color-mix(in srgb,var(--secondary) 36%,transparent);display:flex;flex-direction:column;gap:7px;user-select:none}
       .agy-effort-panel{display:flex;flex-direction:column;gap:7px;width:100%;user-select:none}
       .agy-effort-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
@@ -7539,13 +7540,11 @@
         || (!exec && running)
       ));
       const isRunningNow = Boolean(execActive || running || beamActive);
-      const auraState = (!showAura || !conversationId)
+      const auraState = !showAura
         ? null
         : isRunningNow
           ? 'running'
-          : hasCompletedTurn
-            ? 'completed'
-            : null;
+          : 'completed';
       R.useEffect(() => {
         const track = auraTrackRef.current;
         const cid = conversationId || '';
@@ -7923,7 +7922,7 @@
         }
       }
       const switcherActive = Boolean(options.enabled && options.multiAccount && options.accountSwitcher);
-      const quickPanelActive = Boolean(options.enabled && options.titlebarQuickPanel);
+      const quickPanelActive = false;
       if (!options.enabled || !options.composerWorkingBeam) beamPreview = false;
       if (!options.enabled || (!options.sidebarRunningBeam && !options.sidebarRunningGroup)) sidebarBeamPreview = false;
       const bubbleActive = Boolean(options.enabled && options.userBubbleTint);
@@ -7941,9 +7940,11 @@
         ? String(Math.max(0.25, Math.min(2, (Number(options.sidebarRunningBeamSpeed) || 100) / 100)))
         : '';
       const pinOverviewActive = Boolean(options.enabled && options.pinOverview);
-      const docStyleKey = `${options.enabled && options.compact ? 1 : 0}|${options.enabled && options.keepTurnOutline ? 1 : 0}|${pinOverviewActive ? 1 : 0}|${switcherActive ? 1 : 0}|${bubbleActive ? 1 : 0}|${bubbleTint}|${bubbleStrength}|${bubbleFg}|${sbBeamStyle}|${sbBeamSpeed}`;
+      const cleanChromeActive = Boolean(options.enabled);
+      const docStyleKey = `${cleanChromeActive ? 1 : 0}|${options.enabled && options.compact ? 1 : 0}|${options.enabled && options.keepTurnOutline ? 1 : 0}|${pinOverviewActive ? 1 : 0}|${switcherActive ? 1 : 0}|${bubbleActive ? 1 : 0}|${bubbleTint}|${bubbleStrength}|${bubbleFg}|${sbBeamStyle}|${sbBeamSpeed}`;
       if (docStyleKey !== lastDocStyleKey) {
         lastDocStyleKey = docStyleKey;
+        document.documentElement.toggleAttribute('data-agy-forge-clean-chrome', cleanChromeActive);
         document.documentElement.toggleAttribute('data-agy-compact', options.enabled&&options.compact);
         document.documentElement.toggleAttribute('data-agy-keep-outline', options.enabled&&options.keepTurnOutline);
         document.documentElement.toggleAttribute('data-agy-pin-overview', pinOverviewActive);
@@ -10230,7 +10231,7 @@
         resolveOverviewHost(null);
         for (const entry of roots.values()) { entry.root.unmount(); entry.mount.remove(); } roots.clear();
         clearEffortDecorations();
-        disposeBetaAi(); delete globalThis.__agyBetaAi; sidebarMonitor?.dispose?.(); clearSubagentRowDecorations(); restoreLabels(); localizer?.dispose(); panels?.dispose(); adapter.dispose?.(); densityStyle.remove(); globalThis.__agyLinuxViewportState?.restore?.(); delete globalThis.__agyLinuxViewportState; clearViewportProps(document.documentElement); persistentAccentEl?.remove?.(); persistentAccentEl = null; customCssStyle?.remove?.(); customCssStyle = null; if (typeof document.getElementById === 'function') document.getElementById(CUSTOM_CSS_STYLE_ID)?.remove?.(); themePresetStyle?.remove?.(); themePresetStyle = null; if (typeof document.getElementById === 'function') document.getElementById(THEME_PRESET_STYLE_ID)?.remove?.(); document.documentElement?.removeAttribute?.('data-agy-theme-preset'); globalThis.__agyCustomCssAppliedActive = false; document.documentElement.removeAttribute('data-agy-sb-style'); document.documentElement.style?.removeProperty?.('--agy-sb-beam-speed'); document.documentElement.removeAttribute('data-agy-custom-weight'); document.documentElement.style?.removeProperty?.('--agy-custom-weight'); document.documentElement.removeAttribute('data-agy-custom-font'); document.documentElement.style?.removeProperty?.('--agy-custom-font'); document.documentElement.removeAttribute('data-agy-compact'); document.documentElement.removeAttribute('data-agy-keep-outline'); document.documentElement.removeAttribute('data-agy-pin-overview'); document.documentElement.removeAttribute('data-agy-account-switcher'); document.documentElement.removeAttribute('data-agy-user-bubble'); document.documentElement.removeAttribute('data-agy-bubble-fg'); document.documentElement.style?.removeProperty?.('--agy-bubble-tint'); document.documentElement.style?.removeProperty?.('--agy-bubble-bg'); document.documentElement.style?.removeProperty?.('--agy-bubble-border'); document.documentElement.style?.removeProperty?.('--agy-bubble-fg'); listeners.clear();
+        disposeBetaAi(); delete globalThis.__agyBetaAi; sidebarMonitor?.dispose?.(); clearSubagentRowDecorations(); restoreLabels(); localizer?.dispose(); panels?.dispose(); adapter.dispose?.(); densityStyle.remove(); globalThis.__agyLinuxViewportState?.restore?.(); delete globalThis.__agyLinuxViewportState; clearViewportProps(document.documentElement); persistentAccentEl?.remove?.(); persistentAccentEl = null; customCssStyle?.remove?.(); customCssStyle = null; if (typeof document.getElementById === 'function') document.getElementById(CUSTOM_CSS_STYLE_ID)?.remove?.(); themePresetStyle?.remove?.(); themePresetStyle = null; if (typeof document.getElementById === 'function') document.getElementById(THEME_PRESET_STYLE_ID)?.remove?.(); document.documentElement?.removeAttribute?.('data-agy-theme-preset'); globalThis.__agyCustomCssAppliedActive = false; document.documentElement.removeAttribute('data-agy-sb-style'); document.documentElement.style?.removeProperty?.('--agy-sb-beam-speed'); document.documentElement.removeAttribute('data-agy-custom-weight'); document.documentElement.style?.removeProperty?.('--agy-custom-weight'); document.documentElement.removeAttribute('data-agy-custom-font'); document.documentElement.style?.removeProperty?.('--agy-custom-font'); document.documentElement.removeAttribute('data-agy-forge-clean-chrome'); document.documentElement.removeAttribute('data-agy-compact'); document.documentElement.removeAttribute('data-agy-keep-outline'); document.documentElement.removeAttribute('data-agy-pin-overview'); document.documentElement.removeAttribute('data-agy-account-switcher'); document.documentElement.removeAttribute('data-agy-user-bubble'); document.documentElement.removeAttribute('data-agy-bubble-fg'); document.documentElement.style?.removeProperty?.('--agy-bubble-tint'); document.documentElement.style?.removeProperty?.('--agy-bubble-bg'); document.documentElement.style?.removeProperty?.('--agy-bubble-border'); document.documentElement.style?.removeProperty?.('--agy-bubble-fg'); listeners.clear();
         for (const entry of pending.values()) { clearTimeout(entry.timer); entry.reject(new Error('已断开')); } pending.clear();
         delete globalThis.__agyPowertools; delete globalThis.__agyPowertoolsReceive; delete globalThis.__agyPowertoolsSetCodexQuota; delete globalThis.__agyPowertoolsSetFxRate; delete globalThis.__agyApplyCustomCss;
       }

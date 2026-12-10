@@ -5737,7 +5737,7 @@
         h('div',{className:'pt-forge-about','data-testid':'agy-forge-about'},
           h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(22,{},true)),
           h('div',{className:'pt-forge-about-body'},
-            h('strong',{'data-testid':'agy-forge-about-title'},`AG Forge v${env.version||'2.3.3'}`),
+            h('strong',{'data-testid':'agy-forge-about-title'},`AG Forge v${env.version||'2.3.4'}`),
             h('span',null,text('全能原生研发工作台：13 语汉化、概览额度与价格看板、累计 Token、速率弹窗推理强度拉伸条、插件与技能管理、免 TUN 代理、澎湃状态荧光、CodeGraph 与 Graphify 图谱、无损分支会话与宿主防护。','All-in-one native dev workbench: 13-language localization, unified quota & pricing overview, session tokens, speed-popover effort slider, plugins & skills manager, no-TUN proxy, HyperOS 4 aura, CodeGraph & Graphify, branch sessions, and host guards.')),
             h('span',null,text('基于 MIT 开源项目 Agy Powertools 与 AG Forge 融合构建 | ','Built on the MIT-licensed Agy Powertools merged with AG Forge | '),h('a',{href:FORGE_REPO_URL,target:'_blank',rel:'noopener noreferrer','data-testid':'agy-forge-about-repo'},'taihaoqaq-bot/antigravity-forge-hub'),' / ',h('a',{href:FORGE_UPSTREAM_URL,target:'_blank',rel:'noopener noreferrer','data-testid':'agy-forge-about-upstream'},'WhiteBr1ck/agy-powertools')))),
         h(UP,{label:labelNode,description:descriptionNode,'data-testid':'agy-setting-row-project',rightElement:h('div',{className:'pt-about-actions'},actionButton)}),
@@ -8544,14 +8544,6 @@
               id:'customCss',
               search:[text('自定义样式 (CSS)','Custom CSS'),text('持久化保存为本地 custom.css，更新插件不会被覆盖，支持修改后自动热生效。','Saved locally in custom.css, preserved across plugin updates, and hot-reloaded automatically.'),'Custom CSS','custom.css','css','style','theme','archive','hide','自定义','样式','归档','隐藏','外观'],
               render:()=>[h(CustomCssSetting,{key:'customCss'})]
-            },
-            {
-              id:'titlebarQuickPanel',
-              search:[text('标题栏快捷概览','Titlebar quick overview'),text('在右上角标题栏显示 AG Forge 快捷入口，无需离开当前会话即可查看与管理。','Show a AG Forge quick-overview button in the top-right titlebar without leaving your chat.'),text('快捷入口状态圆点提醒','Titlebar status dot alerts'),text('恢复提醒','Restore alerts'),'Titlebar quick overview','titlebar','quick','popover','alert','标题栏','快捷概览','浮窗','提醒'],
-              render:()=>[
-                toggle('titlebarQuickPanel',text('标题栏快捷概览','Titlebar quick overview'),text('在右上角标题栏显示 AG Forge 快捷入口，无需离开当前会话即可查看与管理。','Show a AG Forge quick-overview button in the top-right titlebar without leaving your chat.')),
-                options.titlebarQuickPanel&&quickBadgeMuted&&subDrawer('quickBadgeMuted','agy-setting-row-quickBadgeMuted',text('快捷入口状态圆点提醒','Titlebar status dot alerts'),text('已设为不再提醒，低额度或代理待重启时不再显示圆点与浮卡提示。','Muted. Status dot and first-time alert callout are hidden for low quota or pending proxy.'),h(Uy,{variant:'secondary',size:'sm',type:'button','data-testid':'agy-quick-badge-unmute',onClick:()=>{setQuickBadgeMuted(false);setQuickBadgeAck('');}},text('恢复提醒','Restore alerts')))
-              ]
             }
           ]
         },
@@ -8570,9 +8562,9 @@
             },
             {
               id:'composerStatusAura',
-              search:[text('输入框状态荧光（澎湃光晕）','Composer status aura (HyperOS glow)'),text('运行中闪烁淡红色荧光，任务完成后切换为荧绿色呼吸光晕（兼容无 GPU 模式）。','Pulses soft fluorescent rose while running and settles into luminous mint-green after completion (no-GPU friendly).'),'Composer status aura (HyperOS glow)','荧光','澎湃','HyperOS','aura','status','红','绿','glow','状态'],
+              search:[text('输入框状态荧光（澎湃光晕）','Composer status aura (HyperOS glow)'),text('未运行或任务完成后常驻荧绿色呼吸光晕，运行中切换为淡红色荧光（兼容无 GPU 模式）。','Rests in luminous mint-green glow while idle or completed and pulses soft fluorescent rose while running (no-GPU friendly).'),'Composer status aura (HyperOS glow)','荧光','澎湃','HyperOS','aura','status','红','绿','glow','状态'],
               render:()=>[
-                toggle('composerStatusAura',text('输入框状态荧光（澎湃光晕）','Composer status aura (HyperOS glow)'),text('运行中闪烁淡红色荧光，任务完成后切换为荧绿色呼吸光晕（兼容无 GPU 模式）。','Pulses soft fluorescent rose while running and settles into luminous mint-green after completion (no-GPU friendly).'))
+                toggle('composerStatusAura',text('输入框状态荧光（澎湃光晕）','Composer status aura (HyperOS glow)'),text('未运行或任务完成后常驻荧绿色呼吸光晕，运行中切换为淡红色荧光（兼容无 GPU 模式）。','Rests in luminous mint-green glow while idle or completed and pulses soft fluorescent rose while running (no-GPU friendly).'))
               ]
             },
             {
@@ -9543,7 +9535,7 @@
       const dashboard=env.dashboard();
       return h('div',{ref:pageRef,className:'pt-page','data-agy-management-page':'','data-testid':'agy-management-page','data-page-tab':enabled?tab:'settings','data-sticky-filter':hasStickyFilter?'true':undefined},
         h('div',{ref:headerWrapRef,className:'pt-header-wrap','data-testid':'agy-management-header'},
-          h('header',{className:'pt-header'},h('div',{className:'pt-forge-brand','data-testid':'agy-forge-brand'},h('h1',null,h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(20,{},true)),'AG Forge',h('span',{className:'pt-forge-ver','data-testid':'agy-forge-version-pill'},`v${env.version||'2.3.3'}`)),h('p',{className:'pt-forge-subtitle','data-testid':'agy-forge-subtitle'},text('全能原生工作台 | 概览额度 / 缓存保鲜 / 技能体检 / 护眼主题 / 图谱 / 免 TUN','All-in-one native workbench | Quota / Cache TTL / Skill Audit / Themes / Graph / No-TUN'))),enabled&&h('div',{className:'pt-toolbar'},
+          h('header',{className:'pt-header'},h('div',{className:'pt-forge-brand','data-testid':'agy-forge-brand'},h('h1',null,h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(20,{},true)),'AG Forge',h('span',{className:'pt-forge-ver','data-testid':'agy-forge-version-pill'},`v${env.version||'2.3.4'}`)),h('p',{className:'pt-forge-subtitle','data-testid':'agy-forge-subtitle'},text('全能原生工作台 | 概览额度 / 缓存保鲜 / 技能体检 / 护眼主题 / 图谱 / 免 TUN','All-in-one native workbench | Quota / Cache TTL / Skill Audit / Themes / Graph / No-TUN'))),enabled&&h('div',{className:'pt-toolbar'},
             h(Tabs,{value:tab,onChange:handleTabChange,testId:'agy-page-tabs',items:pageTabs}),
             h(Refresh,{onClick:()=>{void load(true);},busy,testId:'agy-refresh-dashboard'})))),
         h('div',{ref:contentRef,className:'pt-content'},

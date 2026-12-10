@@ -237,3 +237,19 @@ test('v2.3.3 P2-B: pricing distinguishes flash vs flash-lite and quota handles p
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('v2.3.4: native-ui hides duplicate composer/top-right chrome, disables titlebar-quick, and keeps idle green aura', () => {
+  const uiSrc = readFileSync(new URL('../plugins/ag-forge/lib/native-ui.js', import.meta.url), 'utf8');
+  assert.ok(uiSrc.includes('data-agy-forge-clean-chrome'), 'clean-chrome document attribute must exist');
+  assert.ok(uiSrc.includes('#composer-status-bar'), 'must hide duplicate bottom composer status bar');
+  assert.ok(uiSrc.includes('#ag-context-meter'), 'must hide top-right meter capsule');
+  assert.ok(uiSrc.includes('#ag-om-main-capsule-host'), 'must hide top-right model/quota/speed capsule');
+  assert.ok(uiSrc.includes('#ag-topbar-share-btn'), 'must hide conflicting top-right share button');
+  assert.ok(uiSrc.includes('.ag-composer-glow-canvas'), 'must suppress third-party rainbow glow canvas');
+  assert.ok(uiSrc.includes('const quickPanelActive = false;'), 'titlebar quick panel must be disabled to avoid jumping');
+  assert.ok(
+    uiSrc.includes("const auraState = !showAura\n        ? null\n        : isRunningNow\n          ? 'running'\n          : 'completed';")
+    || uiSrc.includes("const auraState = !showAura\r\n        ? null\r\n        : isRunningNow\r\n          ? 'running'\r\n          : 'completed';"),
+    'composer status aura must stay green (completed) whenever idle/not running'
+  );
+});

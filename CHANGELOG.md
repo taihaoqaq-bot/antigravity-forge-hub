@@ -2,6 +2,12 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
+## [v2.3.4] - 2026-12-10
+
+### Changed & Fixed（界面去重净化与非运行态常驻荧绿光晕）
+- **清理输入框下方重复统计栏与右上角冗余/冲突控件（`lib/native-ui.js` + `lib/native-panels.js`）**：启用 AG Forge 时通过可逆作用域属性 `data-agy-forge-clean-chrome` 自动隐藏第三方重复注入的底部统计栏（`#composer-status-bar`）、右上角模型/额度/速度/倍率监控胶囊（`#ag-context-meter`、`#ag-om-main-capsule-host`）及与快捷入口抢位的分享按钮（`#ag-topbar-share-btn`）；同时移除 AG Forge 自身的右上角标题栏快捷概览入口，彻底解决右上角按钮反复跳转问题。
+- **输入框非运行态常驻荧绿色光晕并屏蔽彩色循环（`lib/native-ui.js` + `lib/native-panels.js`）**：屏蔽第三方彩色循环光环（`.ag-composer-glow-canvas` / `.ag-composer-glow-fallback`），并调整澎湃状态荧光逻辑，使其在未运行（含空闲新会话及任务完成后）始终柔和萦绕荧绿色呼吸光晕，运行中保持淡红色荧光。
+
 ## [v2.3.3] - 2026-12-10
 
 ### Added & Fixed（Antigravity v2.39.0 全面适配补丁包 P1 + P2）
