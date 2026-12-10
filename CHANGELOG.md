@@ -2,6 +2,13 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
+## [v2.3.5] - 2026-12-10
+
+### Changed & Cleaned（底层架构净化：彻底移除快捷概览组件与第三方 CSS 屏蔽规则）
+- **从底层彻底删除 `QuickPopover` 与 `titlebarQuickPanel` 全套代码（`lib/native-panels.js` + `lib/native-ui.js` + `lib/settings.mjs`）**：不再仅通过开关关闭，而是彻底移除右上角标题栏快捷概览组件、全部 `.pt-qp*` 样式、角标存储钩子、挂载分支与配置项（净删除约 480 行冗余代码），保持插件架构干净精简，根除标题栏锚点争抢。
+- **撤除临时第三方 CSS 屏蔽规则，回归纯净原生边界（`lib/native-ui.js`）**：移除 `v2.3.4` 临时引入的 `data-agy-forge-clean-chrome` 样式覆盖，确保 `AG Forge` 自身零 CSS 屏蔽 hack、仅负责自身原生增强；完整保留非运行态（空闲与任务完成后）输入框常驻荧绿色呼吸光晕（`ComposerStatusAura`）。
+- **回归测试更新（`tests/v233-compat-patches.test.mjs`）**：新增 `v2.3.5` 纯净架构门禁测试，断言核心文件彻底不含 `QuickPopover`、`titlebarQuickPanel`、`.pt-qp*` 及第三方 CSS 屏蔽选择器。
+
 ## [v2.3.4] - 2026-12-10
 
 ### Changed & Fixed（界面去重净化与非运行态常驻荧绿光晕）

@@ -61,7 +61,7 @@ if (isDirectRun) {
     syncForgeWorkflowSettings(settings.get(), { home: paths.home, sidecarDataDir: layout.sidecarDataDir, env: process.env });
   } catch {}
 
-  const version = JSON.parse(readFileSync(join(PLUGIN_ROOT, 'package.json'), 'utf8')).version || '2.3.4';
+  const version = JSON.parse(readFileSync(join(PLUGIN_ROOT, 'package.json'), 'utf8')).version || '2.3.5';
   updateStatus(paths.home, version);
 
   const remoteSsh = isRemoteSshEnvironment();
