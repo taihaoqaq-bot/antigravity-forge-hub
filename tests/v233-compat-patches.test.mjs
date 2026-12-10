@@ -238,17 +238,17 @@ test('v2.3.3 P2-B: pricing distinguishes flash vs flash-lite and quota handles p
   }
 });
 
-test('v2.3.5: native-ui and native-panels remove QuickPopover and third-party CSS hacks while keeping idle green aura', () => {
+test('v2.3.6: restores AG Forge QuickPopover and titlebarQuickPanel without third-party CSS hacks while keeping idle green aura', () => {
   const uiSrc = readFileSync(new URL('../plugins/ag-forge/lib/native-ui.js', import.meta.url), 'utf8');
   const panelsSrc = readFileSync(new URL('../plugins/ag-forge/lib/native-panels.js', import.meta.url), 'utf8');
   const settingsSrc = readFileSync(new URL('../plugins/ag-forge/lib/settings.mjs', import.meta.url), 'utf8');
 
+  assert.ok(panelsSrc.includes('function QuickPopover('), 'native-panels.js must include QuickPopover');
+  assert.ok(panelsSrc.includes('titlebarQuickPanel'), 'native-panels.js must expose titlebarQuickPanel setting');
+  assert.ok(uiSrc.includes("renderRoot('titlebar-quick'"), 'native-ui.js must mount titlebar-quick popover');
+  assert.ok(settingsSrc.includes('titlebarQuickPanel: true'), 'settings.mjs must default titlebarQuickPanel to true');
+
   for (const forbidden of [
-    'QuickPopover',
-    'titlebarQuickPanel',
-    'titlebar-quick',
-    'agy-quick-popover',
-    '.pt-qp-',
     'data-agy-forge-clean-chrome',
     '#composer-status-bar',
     '#ag-context-meter',
@@ -256,8 +256,8 @@ test('v2.3.5: native-ui and native-panels remove QuickPopover and third-party CS
     '#ag-topbar-share-btn',
     '.ag-composer-glow-canvas'
   ]) {
-    assert.ok(!uiSrc.includes(forbidden), `native-ui.js must not contain ${forbidden}`);
-    assert.ok(!panelsSrc.includes(forbidden), `native-panels.js must not contain ${forbidden}`);
+    assert.ok(!uiSrc.includes(forbidden), `native-ui.js must not contain third-party CSS hack ${forbidden}`);
+    assert.ok(!panelsSrc.includes(forbidden), `native-panels.js must not contain third-party CSS hack ${forbidden}`);
     assert.ok(!settingsSrc.includes(forbidden), `settings.mjs must not contain ${forbidden}`);
   }
 

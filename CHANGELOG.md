@@ -2,6 +2,12 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
+## [v2.3.6] - 2026-12-10
+
+### Restored & Kept Clean（恢复 AG Forge 右上角快捷概览入口并保持零第三方屏蔽纯净架构）
+- **恢复 `AG Forge` 右上角「快捷概览」按钮与设置开关（`lib/native-panels.js` + `lib/native-ui.js` + `lib/settings.mjs`）**：完整恢复 `QuickPopover` 组件、标题栏 `titlebar-quick` 挂载与设置页「标题栏快捷概览」开关（`titlebarQuickPanel` 默认开启，可随时在设置页关闭）。
+- **保持零第三方 CSS 屏蔽规则与非运行态常驻荧绿光晕（`lib/native-ui.js`）**：继续保持零第三方 CSS 屏蔽 hack 的纯净原生边界，并完整保留输入框未运行时常驻柔和荧绿色呼吸光晕（`ComposerStatusAura`）。
+
 ## [v2.3.5] - 2026-12-10
 
 ### Changed & Cleaned（底层架构净化：彻底移除快捷概览组件与第三方 CSS 屏蔽规则）

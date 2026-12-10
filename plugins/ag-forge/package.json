@@ -1,6 +1,6 @@
 {
   "name": "ag-forge",
-  "version": "2.3.5",
+  "version": "2.3.6",
   "description": "All-in-one native Antigravity workbench: built-in agy-fast batch accelerator, Prompt Cache TTL & weekly share, BM25 spill log search, pure-Node doctor, Skill security auditor & safe GitHub installer, eye-care theme presets, 13-language localization, overview quota & pricing, speed-popover effort slider, HyperOS 4 aura, no-TUN proxy, and CodeGraph/Graphify suite.",
   "private": true,
   "license": "MIT",

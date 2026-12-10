@@ -1,5 +1,5 @@
 (() => {
-  const version = '2.3.5';
+  const version = '2.3.6';
   const bundleHash = typeof globalThis.__agyBundleHash === 'string' ? globalThis.__agyBundleHash : '';
   if (globalThis.__agyPowertools?.version === version && (!bundleHash || globalThis.__agyPowertools?.bundleHash === bundleHash)) return;
   globalThis.__agyPowertools?.dispose();
@@ -25,7 +25,7 @@
     const roots = new Map(), pending = new Map(), changedLabels = new Map(), haloKeys = new WeakMap(), subagentExpandKeys = new WeakMap(), proxiedSubagentNodes = new Set(), subagentTipTargets = new Set(), modelFlexAnchors = new WeakMap(), responseDoneCache = new WeakMap();
     let sequence = 0, state = null, lastId = '', busy = false, disposed = false, lastDocStyleKey = '';
     let notify = null;
-    const defaults = { enabled: true, customCssEnabled: false, uiThemePreset: 'none', sshCommandPaste: true, pasteCollapse: false, pasteCollapseThreshold: 2000, sidebarFolderDrop: true, sidebarFolderDropPin: false, customFont: '', customFontWeight: 0, compact: true, userBubbleTint: false, userBubblePreset: 'accent', userBubbleColor: '#2F75C3', userBubbleStrength: 20, contextRing: true, speedStats: true, composerIndicatorTone: 'semantic', composerIndicatorCompact: false, composerQuota: false, composerQuotaWindow: 'auto', timing: true, toolDetails: true, turnMeta: false, responseBranch: true, bundledRules: true, messageEdit: true, fileContextMenu: true, sessionSearch: true, autoAllow: false, autoAllowScope: 'once', autoAllowTurboOnly: true, progress: true, progressOrb: true, overviewQuota: false, overviewCodexQuota: false, composerQuotaHalo: false, composerQuotaHaloWindow: 'auto', composerQuotaHaloTone: 'semantic', composerWorkingBeam: false, composerWorkingBeamPalette: 'gemini', composerWorkingBeamSpeed: 100, composerStatusAura: false, composerEffortBar: false, sidebarRunningBeam: false, sidebarRunningBeamPalette: 'sync', sidebarRunningBeamStyle: 'sweep', sidebarRunningBeamSpeed: 100, sidebarHideNativeSpinner: true, sidebarRunningGroup: false, sidebarRunningGroupKeepUnread: false, sidebarRunningGroupKeepRead: false, subagentTelemetry: true, keepTurnOutline:true, keepOverviewOpen:true, pinOverview:false, taskbarBadge:true, macAutoRelaunch:true, autoCheckUpdates:false, autoInstallUpdates:false, updateChannel:'stable', multiAccount:false, accountSwitcher:true, accountViewMode:'list', accountQuotaWindow:'5h', autoSwitchAccount:false, autoSwitchQuotaGroup:'any', proxyEnabled:false, proxyUrl:'', proxyBypass:'localhost,127.0.0.1,::1,127.0.0.0/8,10.0.0.0/8,192.168.0.0/16,172.16.0.0/12', proxyForceHttp1:false, proxyManageShortcuts:true, syncEnabled:false, syncDir:'', syncDeviceName:'', syncSshHosts:'', syncPrivacyMode:false, syncSharedQuotaPool:false, stageUpdates:true, efficientIO:false, language: 'zh-CN', overviewRange: 'weeklyQuota', pricingMode: 'standard', tokenUnit: 'compact', currency: 'USD', contextLimit: 0, sidebarProjectLimit: 0, betaThinkingTranslate: false, betaActivityTranslate: false, betaSidebarTitleTranslate: false, betaThinkingEngine: 'free', betaThinkingDisplay: 'replace', betaThinkingTrigger: 'auto', betaComposerPredict: false, betaAiModel: '', betaAiTranslateModel: '', betaAiPredictModel: '', externalSubagents: false, externalWorkerTarget: '', externalCodexEffort: '', externalCodexServiceTier: '', externalPermission: 'read-only', forgeSessionProbeEnabled: true, forgeCompactThreshold: 65, forgeWorkflowMode: 'balanced', ...(globalThis.__agyDefaultSettings && typeof globalThis.__agyDefaultSettings === 'object' ? globalThis.__agyDefaultSettings : {}) };
+    const defaults = { enabled: true, customCssEnabled: false, uiThemePreset: 'none', sshCommandPaste: true, pasteCollapse: false, pasteCollapseThreshold: 2000, sidebarFolderDrop: true, sidebarFolderDropPin: false, customFont: '', customFontWeight: 0, compact: true, userBubbleTint: false, userBubblePreset: 'accent', userBubbleColor: '#2F75C3', userBubbleStrength: 20, contextRing: true, speedStats: true, composerIndicatorTone: 'semantic', composerIndicatorCompact: false, composerQuota: false, composerQuotaWindow: 'auto', timing: true, toolDetails: true, turnMeta: false, responseBranch: true, bundledRules: true, messageEdit: true, fileContextMenu: true, sessionSearch: true, autoAllow: false, autoAllowScope: 'once', autoAllowTurboOnly: true, progress: true, progressOrb: true, overviewQuota: false, overviewCodexQuota: false, titlebarQuickPanel: true, composerQuotaHalo: false, composerQuotaHaloWindow: 'auto', composerQuotaHaloTone: 'semantic', composerWorkingBeam: false, composerWorkingBeamPalette: 'gemini', composerWorkingBeamSpeed: 100, composerStatusAura: false, composerEffortBar: false, sidebarRunningBeam: false, sidebarRunningBeamPalette: 'sync', sidebarRunningBeamStyle: 'sweep', sidebarRunningBeamSpeed: 100, sidebarHideNativeSpinner: true, sidebarRunningGroup: false, sidebarRunningGroupKeepUnread: false, sidebarRunningGroupKeepRead: false, subagentTelemetry: true, keepTurnOutline:true, keepOverviewOpen:true, pinOverview:false, taskbarBadge:true, macAutoRelaunch:true, autoCheckUpdates:false, autoInstallUpdates:false, updateChannel:'stable', multiAccount:false, accountSwitcher:true, accountViewMode:'list', accountQuotaWindow:'5h', autoSwitchAccount:false, autoSwitchQuotaGroup:'any', proxyEnabled:false, proxyUrl:'', proxyBypass:'localhost,127.0.0.1,::1,127.0.0.0/8,10.0.0.0/8,192.168.0.0/16,172.16.0.0/12', proxyForceHttp1:false, proxyManageShortcuts:true, syncEnabled:false, syncDir:'', syncDeviceName:'', syncSshHosts:'', syncPrivacyMode:false, syncSharedQuotaPool:false, stageUpdates:true, efficientIO:false, language: 'zh-CN', overviewRange: 'weeklyQuota', pricingMode: 'standard', tokenUnit: 'compact', currency: 'USD', contextLimit: 0, sidebarProjectLimit: 0, betaThinkingTranslate: false, betaActivityTranslate: false, betaSidebarTitleTranslate: false, betaThinkingEngine: 'free', betaThinkingDisplay: 'replace', betaThinkingTrigger: 'auto', betaComposerPredict: false, betaAiModel: '', betaAiTranslateModel: '', betaAiPredictModel: '', externalSubagents: false, externalWorkerTarget: '', externalCodexEffort: '', externalCodexServiceTier: '', externalPermission: 'read-only', forgeSessionProbeEnabled: true, forgeCompactThreshold: 65, forgeWorkflowMode: 'balanced', ...(globalThis.__agyDefaultSettings && typeof globalThis.__agyDefaultSettings === 'object' ? globalThis.__agyDefaultSettings : {}) };
     const FALLBACK_CURRENCY_META = {
       USD: { code: 'USD', symbol: '$', decimals: 2, fallback: 1, min: 1, max: 1, label: 'USD ($)' },
       CNY: { code: 'CNY', symbol: '¥', decimals: 2, fallback: 6.7, min: 3, max: 15, label: 'CNY (¥)' },
@@ -797,6 +797,11 @@
       }
       html[data-agy-linux-viewport] .pt-provider-modal {
         max-height: calc(var(--agy-viewport-height, 100vh) - 32px) !important;
+      }
+      html[data-agy-linux-viewport] .pt-qp-pop {
+        max-width: calc(var(--agy-viewport-width, 100vw) - 24px) !important;
+        height: clamp(420px, calc(var(--agy-viewport-height, 100vh) * 0.76), 760px) !important;
+        max-height: calc(var(--agy-viewport-height, 100vh) - 84px) !important;
       }
     `;
     document.head.append(densityStyle);
@@ -1793,8 +1798,9 @@
     function needsBackgroundQuotaSync() {
       if (!options.enabled) return false;
       const managementOpen = isManagementPagePath();
+      const quickPanelOpen = options.titlebarQuickPanel && Boolean(document.querySelector('[data-testid="agy-titlebar-quick-trigger"][aria-expanded="true"]'));
       return Boolean(options.composerQuota || options.composerQuotaHalo || options.overviewQuota ||
-        (options.multiAccount && options.autoSwitchAccount) || managementOpen);
+        (options.multiAccount && options.autoSwitchAccount) || managementOpen || quickPanelOpen);
     }
     const toResetMs = ts => ts && ts.seconds != null ? Number(ts.seconds) * 1000 + Math.floor((Number(ts.nanos) || 0) / 1e6) : null;
     const quotaEmail = value => String(value || '').trim().toLowerCase();
@@ -7915,6 +7921,7 @@
         }
       }
       const switcherActive = Boolean(options.enabled && options.multiAccount && options.accountSwitcher);
+      const quickPanelActive = Boolean(options.enabled && options.titlebarQuickPanel);
       if (!options.enabled || !options.composerWorkingBeam) beamPreview = false;
       if (!options.enabled || (!options.sidebarRunningBeam && !options.sidebarRunningGroup)) sidebarBeamPreview = false;
       const bubbleActive = Boolean(options.enabled && options.userBubbleTint);
@@ -7975,7 +7982,7 @@
           Promise.resolve().then(() => { if (!disposed) emit(); });
         }
       }
-      for (const [key, entry] of roots) if (!entry.mount.isConnected || !entry.source.isConnected || (entry.kind === 'completion' && !options.timing) || (entry.kind === 'response-actions' && !options.responseBranch) || (entry.kind === 'turn-meta' && !options.turnMeta) || (entry.kind === 'message-edit' && !options.messageEdit) || (entry.kind === 'progress' && !options.progress) || (entry.kind === 'overview-quota' && !options.overviewQuota) || (entry.kind === 'overview-external-workers' && !options.externalSubagents) || ((entry.kind === 'ext-aux-pane' || entry.kind === 'ext-aux-tab') && (!options.externalSubagents || !activeAuxSubagentId || isManagementPagePath())) || (entry.kind === 'quota-halo' && !options.composerQuotaHalo && !options.composerWorkingBeam && !options.composerStatusAura) || (entry.kind === 'subagent-badge' && !options.subagentTelemetry) || (entry.kind === 'subagent-expand' && (!options.subagentTelemetry || !entry.source.querySelector?.('[data-testid="subagent-node-detail"] [data-testid="subagent-expand"]'))) || (entry.kind === 'subagent-composer' && (!options.subagentTelemetry || entry.source.querySelector?.('[data-testid="model-selector-trigger"]') || (entry.subId && adapter.composerCascadeId?.(entry.source) !== entry.subId))) || (entry.kind === 'outline' && !options.keepTurnOutline) || (entry.kind === 'account-switcher' && !switcherActive) || (entry.kind === 'native-search' && !options.sessionSearch) || (entry.kind === 'sidebar-running-group' && !options.sidebarRunningGroup)) {
+      for (const [key, entry] of roots) if (!entry.mount.isConnected || !entry.source.isConnected || (entry.kind === 'completion' && !options.timing) || (entry.kind === 'response-actions' && !options.responseBranch) || (entry.kind === 'turn-meta' && !options.turnMeta) || (entry.kind === 'message-edit' && !options.messageEdit) || (entry.kind === 'progress' && !options.progress) || (entry.kind === 'overview-quota' && !options.overviewQuota) || (entry.kind === 'overview-external-workers' && !options.externalSubagents) || ((entry.kind === 'ext-aux-pane' || entry.kind === 'ext-aux-tab') && (!options.externalSubagents || !activeAuxSubagentId || isManagementPagePath())) || (entry.kind === 'quota-halo' && !options.composerQuotaHalo && !options.composerWorkingBeam && !options.composerStatusAura) || (entry.kind === 'subagent-badge' && !options.subagentTelemetry) || (entry.kind === 'subagent-expand' && (!options.subagentTelemetry || !entry.source.querySelector?.('[data-testid="subagent-node-detail"] [data-testid="subagent-expand"]'))) || (entry.kind === 'subagent-composer' && (!options.subagentTelemetry || entry.source.querySelector?.('[data-testid="model-selector-trigger"]') || (entry.subId && adapter.composerCascadeId?.(entry.source) !== entry.subId))) || (entry.kind === 'outline' && !options.keepTurnOutline) || (entry.kind === 'account-switcher' && !switcherActive) || (entry.kind === 'native-search' && !options.sessionSearch) || (entry.kind === 'titlebar-quick' && !quickPanelActive) || (entry.kind === 'sidebar-running-group' && !options.sidebarRunningGroup)) {
         if (entry.kind === 'subagent-expand') {
           entry.source?.removeAttribute?.('data-agy-subagent-expand-proxied');
           proxiedSubagentNodes.delete(entry.source);
@@ -8074,6 +8081,15 @@
       } else {
         const staleSearch = roots.get('native-search');
         if (staleSearch) { staleSearch.root.unmount(); staleSearch.mount.remove(); roots.delete('native-search'); }
+      }
+      const titlebarAnchor = document.querySelector('[data-testid="titlebar-more-actions"]')
+        || document.querySelector('[data-testid="toggle-overview-panel"]')
+        || document.querySelector('[data-testid="toggle-aux-sidebar"]');
+      if (titlebarAnchor?.parentElement && panels?.QuickPopover && quickPanelActive) {
+        renderRoot('titlebar-quick', titlebarAnchor.parentElement, titlebarAnchor, titlebarAnchor, h(panels.QuickPopover), 'titlebar-quick', 'mounted');
+      } else {
+        const staleQuick = roots.get('titlebar-quick');
+        if (staleQuick) { staleQuick.root.unmount(); staleQuick.mount.remove(); roots.delete('titlebar-quick'); }
       }
       const overviewHostPanel = document.querySelector('[data-testid="overview-panel"]');
       const overviewCustomizeTrigger = overviewHostPanel?.querySelector?.('[data-testid="overview-panel-customize-trigger"]') || null;

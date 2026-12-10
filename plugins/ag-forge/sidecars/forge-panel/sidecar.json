@@ -8,13 +8,13 @@
     "sidecar"
   ],
   "env": {
-    "AG_FORGE_VERSION": "2.3.5",
+    "AG_FORGE_VERSION": "2.3.6",
     "CODEGRAPH_TELEMETRY": "0",
     "NODE_USE_ENV_PROXY": "0"
   },
   "restart_policy": "always",
   "display_name": "AG Forge",
-  "description": "AG Forge v2.3.5 原生图谱与极速研发工作台：内置 agy-fast 批处理加速 MCP、BM25 大日志检索与纯 Node doctor 诊断、Prompt Cache 保鲜倒计时与周额度占比估算、Skill 静态安全体检与 GitHub 体检安装、精选护眼主题预设、零黑窗免 TUN 直启托管、速率弹窗推理强度拉伸条、概览额度与价格看板、CodeGraph/Graphify 图谱引擎与澎湃状态荧光。",
+  "description": "AG Forge v2.3.6 原生图谱与极速研发工作台：内置 agy-fast 批处理加速 MCP、BM25 大日志检索与纯 Node doctor 诊断、Prompt Cache 保鲜倒计时与周额度占比估算、Skill 静态安全体检与 GitHub 体检安装、精选护眼主题预设、零黑窗免 TUN 直启托管、速率弹窗推理强度拉伸条、概览额度与价格看板、CodeGraph/Graphify 图谱引擎与澎湃状态荧光。",
   "has_web_ui": true,
   "agent_permissions": {
     "allows_user_interactions": false

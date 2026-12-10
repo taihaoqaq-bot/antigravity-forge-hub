@@ -90,7 +90,7 @@
     const section=(title,children)=>h(VP,{title:t(title)},children);
     const card=(title,children,right)=>h('section',{className:'pt-card'},h('div',{className:'pt-card-head'},typeof title==='string'?h('h2',null,t(title)):title,right),children);
     const style=document.createElement('style');style.dataset.agyPanelStyle='';style.textContent=`
-      .pt-page{--pt-motion-fast:120ms;--pt-motion-enter:180ms;--pt-ease-out:cubic-bezier(.22,1,.36,1)}
+      .pt-page,.pt-qp{--pt-motion-fast:120ms;--pt-motion-enter:180ms;--pt-ease-out:cubic-bezier(.22,1,.36,1)}
       .pt-page{--pt-success-text:color-mix(in srgb,var(--success) 78%,var(--foreground));--pt-error-text:color-mix(in srgb,var(--error) 78%,var(--foreground));--pt-page-width:880px;container:agy-page/inline-size;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:clip;background:var(--background);color:var(--foreground)}
       .pt-page[data-page-tab=requests]{--pt-page-width:980px}
       .pt-page[data-page-tab=errors]{--pt-page-width:1200px}
@@ -120,15 +120,15 @@
       .pt-tabs::-webkit-scrollbar{display:none}
       .pt-tab{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:26px;padding:0 10px;white-space:nowrap;border-radius:9999px;border:0;background:transparent;color:var(--secondary-foreground);cursor:pointer;font:inherit;font-size:13px;font-weight:var(--agy-fw-normal,400);line-height:1.25;outline:none;transition:background-color var(--pt-motion-fast,120ms) ease,color var(--pt-motion-fast,120ms) ease}
       .pt-tab:not([aria-current=page]):hover{background:color-mix(in srgb,var(--foreground) 5%,transparent);color:var(--foreground)}
-      .pt-tabs{position:relative}
-      .pt-tab{position:relative}
-      .pt-tab[aria-current=page]{background:var(--pt-tab-active-bg);color:var(--foreground);box-shadow:var(--pt-tab-active-shadow)}
-      .pt-tabs[data-tab-indicator]::before{
+      .pt-tabs,.pt-qp-tabs{position:relative}
+      .pt-tab,.pt-qp-tab{position:relative}
+      .pt-tab[aria-current=page],.pt-qp-tab[aria-current=page]{background:var(--pt-tab-active-bg);color:var(--foreground);box-shadow:var(--pt-tab-active-shadow)}
+      :is(.pt-tabs,.pt-qp-tabs)[data-tab-indicator]::before{
         content:'';position:absolute;inset:0 auto auto 0;pointer-events:none;
         width:var(--pt-tab-w);height:var(--pt-tab-h);transform:translate(var(--pt-tab-x),var(--pt-tab-y));
         border-radius:var(--pt-tab-radius);background:var(--pt-tab-active-bg);box-shadow:var(--pt-tab-active-shadow)
       }
-      .pt-tabs[data-tab-indicator] > [aria-current=page]{background:transparent;box-shadow:none}
+      :is(.pt-tabs,.pt-qp-tabs)[data-tab-indicator] > [aria-current=page]{background:transparent;box-shadow:none}
       .pt-tab:focus-visible,.pt-field:focus-visible,.pt-table-wrap:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
       .pt-field,.pt-search{box-sizing:border-box;min-height:34px;border:1px solid var(--border);border-radius:8px;background:var(--card);padding:0 10px;max-width:100%;font-size:13px;line-height:1.35}
       .pt-field{color:var(--foreground);display:inline-flex;align-items:center;justify-content:space-between;gap:8px;font:inherit;font-size:13px;font-weight:var(--agy-fw-normal,400);line-height:1.35;cursor:pointer;min-width:0;outline:none;transition:background-color var(--pt-motion-fast,120ms) ease,border-color var(--pt-motion-fast,120ms) ease}
@@ -775,8 +775,68 @@
       .pt-bubble-strength-val{font-size:12px;font-weight:var(--agy-fw-normal,400);line-height:1.45;font-variant-numeric:tabular-nums;color:var(--foreground);white-space:nowrap;flex:none;min-width:64px;text-align:right}
       .pt-bubble-stage{display:flex;align-items:center;justify-content:center;padding:12px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--border) 85%,transparent);background:color-mix(in srgb,var(--background) 78%,var(--card))}
       .pt-bubble-preview{display:inline-flex;align-items:center;justify-content:center;padding:7px 14px;border-radius:18px;font-size:13px;line-height:1.4;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;color:var(--pt-preview-fg,var(--foreground));border:1px solid color-mix(in srgb,var(--pt-preview-tint,var(--primary)) var(--pt-preview-border,36%),var(--border));background:color-mix(in srgb,var(--pt-preview-tint,var(--primary)) var(--pt-preview-bg,20%),var(--card));transition:background 140ms ease,border-color 140ms ease,color 140ms ease}
+      .pt-qp-trigger{position:relative}
+      @keyframes pt-qp-dot-in{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:none}}
+      @keyframes pt-qp-alert-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+      @keyframes pt-qp-alert-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-3px)}}
+      .pt-qp-trigger-dot{position:absolute;top:4px;right:4px;width:6px;height:6px;border-radius:50%;pointer-events:none;background:var(--primary);box-shadow:0 0 0 1.5px var(--background);animation:pt-qp-dot-in 150ms cubic-bezier(.22,1,.36,1)}
+      .pt-qp-trigger-dot[data-tone=warning]{background:var(--warning);box-shadow:0 0 0 1.5px var(--background),0 0 0 3px color-mix(in srgb,var(--warning) 37%,transparent)}
+      .pt-qp-trigger-dot[data-tone=critical]{background:var(--error);box-shadow:0 0 0 1.5px var(--background),0 0 0 3px color-mix(in srgb,var(--error) 42%,transparent)}
+      .pt-qp-trigger-dot[data-state=exiting]{animation:none;opacity:0;transition:opacity 150ms ease}
       .pt-sidebar-update-pill{margin-left:auto;flex:none;display:inline-flex;align-items:center;height:16px;padding:0 6px;border-radius:9999px;font-size:10px;line-height:1;font-weight:var(--agy-fw-semibold,600);white-space:nowrap;cursor:pointer;background:color-mix(in srgb,var(--primary) 15%,transparent);color:var(--primary);border:1px solid color-mix(in srgb,var(--primary) 28%,transparent);transition:background 120ms ease,border-color 120ms ease}
       .pt-sidebar-update-pill:hover{background:color-mix(in srgb,var(--primary) 24%,transparent);border-color:color-mix(in srgb,var(--primary) 42%,transparent)}
+      .pt-qp-tip{display:flex;flex-direction:column;gap:3px;text-align:left;line-height:1.35}
+      .pt-qp-tip-title{font-weight:var(--agy-fw-semibold,600)}
+      .pt-qp-tip-row{display:flex;align-items:center;gap:6px;white-space:nowrap}
+      .pt-qp-tip-dot{width:6px;height:6px;border-radius:50%;flex:none}
+      .pt-qp-tip-dot[data-tone=info]{background:var(--primary)}
+      .pt-qp-tip-dot[data-tone=warning]{background:var(--warning)}
+      .pt-qp-tip-dot[data-tone=critical]{background:var(--error)}
+      .pt-qp-alert-callout{position:fixed;z-index:60;width:276px;max-width:calc(100vw - 24px);padding:11px 13px;border-radius:12px;border:1px solid color-mix(in srgb,var(--warning) 42%,var(--border));background:var(--card);color:var(--foreground);box-shadow:0 12px 30px rgba(0,0,0,.24),0 2px 8px rgba(0,0,0,.12),inset 0 1px 0 color-mix(in srgb,var(--foreground) 6%,transparent);display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.45;animation:pt-qp-alert-in 180ms cubic-bezier(.22,1,.36,1)}
+      .pt-qp-alert-callout[data-tone=critical]{border-color:color-mix(in srgb,var(--error) 46%,var(--border));box-shadow:0 12px 30px rgba(0,0,0,.26),0 0 0 1px color-mix(in srgb,var(--error) 10%,transparent),inset 0 1px 0 color-mix(in srgb,var(--foreground) 6%,transparent)}
+      .pt-qp-alert-callout[data-ready=true]{transition:right 200ms cubic-bezier(.2,1,.3,1),top 160ms cubic-bezier(.2,1,.3,1),border-color 180ms ease,box-shadow 180ms ease}
+      .pt-qp-alert-callout:hover{border-color:color-mix(in srgb,var(--warning) 58%,var(--border))}
+      .pt-qp-alert-callout[data-tone=critical]:hover{border-color:color-mix(in srgb,var(--error) 62%,var(--border))}
+      .pt-qp-alert-callout[data-state=exiting]{pointer-events:none;animation:pt-qp-alert-out 150ms cubic-bezier(.5,0,.82,.25) forwards}
+      .pt-qp-alert-caret{position:absolute;top:-5px;width:9px;height:9px;transform:translateX(50%) rotate(45deg);background:var(--card);border-top:1px solid color-mix(in srgb,var(--warning) 42%,var(--border));border-left:1px solid color-mix(in srgb,var(--warning) 42%,var(--border));pointer-events:none}
+      .pt-qp-alert-callout[data-ready=true] .pt-qp-alert-caret{transition:right 200ms cubic-bezier(.2,1,.3,1),border-color 180ms ease}
+      .pt-qp-alert-callout:hover .pt-qp-alert-caret{border-top-color:color-mix(in srgb,var(--warning) 58%,var(--border));border-left-color:color-mix(in srgb,var(--warning) 58%,var(--border))}
+      .pt-qp-alert-callout[data-tone=critical] .pt-qp-alert-caret{border-top-color:color-mix(in srgb,var(--error) 46%,var(--border));border-left-color:color-mix(in srgb,var(--error) 46%,var(--border))}
+      .pt-qp-alert-callout[data-tone=critical]:hover .pt-qp-alert-caret{border-top-color:color-mix(in srgb,var(--error) 62%,var(--border));border-left-color:color-mix(in srgb,var(--error) 62%,var(--border))}
+      .pt-qp-alert-head{display:flex;align-items:center;gap:7px;font-weight:var(--agy-fw-semibold,600);font-size:13px;color:var(--foreground)}
+      .pt-qp-alert-list{display:flex;flex-direction:column;gap:4px;color:var(--secondary-foreground);font-size:12px}
+      .pt-qp-alert-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;padding-top:2px}
+      @media(prefers-reduced-motion:reduce){.pt-qp-trigger-dot,.pt-qp-alert-callout,.pt-qp-alert-caret{animation:none!important;transition:none!important}}
+      .pt-qp-pop{display:flex!important;flex-direction:column!important;width:min(940px,var(--pt-qp-max-w,calc(100vw - 24px)))!important;max-width:calc(100vw - 24px)!important;height:clamp(420px,76vh,760px)!important;max-height:calc(100vh - 84px)!important;padding:0!important;overflow:hidden!important}
+      .pt-qp-pop>*{display:flex;flex-direction:column;flex:1;min-height:0;width:100%;height:100%}
+      .pt-qp{--pt-success-text:color-mix(in srgb,var(--success) 78%,var(--foreground));--pt-error-text:color-mix(in srgb,var(--error) 78%,var(--foreground));container-type:inline-size;container-name:agy-qp;display:flex;flex-direction:column;flex:1;min-height:0;width:100%;height:100%;max-height:100%;color:var(--foreground);font-size:13px;box-sizing:border-box;min-width:0}
+      .pt-qp h3,.pt-qp .pt-section-title{margin:0;font-size:14px;font-weight:var(--agy-fw-semibold,600)!important;line-height:1.35;color:var(--foreground);letter-spacing:-.01em}
+      .pt-qp .pt-stack{gap:14px}
+      .pt-qp .pt-quota{padding:14px 16px;gap:10px}
+      .pt-qp .pt-acct-table{min-width:660px}
+      .pt-qp-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 10px;padding:10px 14px;border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--secondary) 24%,var(--card));flex:none;min-width:0}
+      .pt-qp-brand{display:inline-flex;align-items:center;gap:6px;flex:none}
+      .pt-qp-title{font-size:14px;font-weight:var(--agy-fw-semibold,600);line-height:1.3;letter-spacing:-.01em;white-space:nowrap}
+      .pt-qp-tabs{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:9999px;border:1px solid var(--border);background:color-mix(in srgb,var(--secondary) 48%,var(--card));max-width:100%;overflow-x:auto;scrollbar-width:none;--pt-tab-active-bg:var(--card);--pt-tab-active-shadow:0 1px 2px rgba(0,0,0,.14);--pt-tab-radius:9999px}
+      .pt-qp-tabs::-webkit-scrollbar{display:none}
+      .pt-qp-tab{border:0;background:transparent;color:var(--muted-foreground);font:inherit;font-size:12px;font-weight:var(--agy-fw-medium,500);line-height:1;padding:6px 10px;border-radius:9999px;cursor:pointer;white-space:nowrap;transition:background 120ms ease,color 120ms ease}
+      .pt-qp-tab:hover{color:var(--foreground)}
+      .pt-qp-tab:focus-visible{outline:2px solid var(--primary);outline-offset:-1px}
+      .pt-qp-actions{display:inline-flex;align-items:center;gap:3px;flex:none}
+      .pt-qp-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:14px 16px;display:flex;flex-direction:column;gap:14px;scrollbar-gutter:stable}
+      .pt-qp-scroll>*:not(.pt-settings){flex:none}
+      .pt-qp-scroll,.pt-qp .pt-settings-panel{background:var(--card)}
+      .pt-qp-scroll:has(>.pt-settings){padding:14px 0 0;overflow:hidden;scrollbar-gutter:auto}
+      .pt-qp .pt-settings>:is(.pt-settings-nav,[role=alert]){padding-inline:16px}
+      .pt-qp .pt-settings-panel{padding:0 16px 16px}
+      @container agy-qp (max-width:620px){
+        .pt-qp .pt-grid2,.pt-qp .pt-metrics,.pt-qp .pt-acct-card-quotas,.pt-qp .pt-projects{grid-template-columns:1fr}
+        .pt-qp .pt-health-row{grid-template-columns:108px minmax(0,1fr) 38px}
+        .pt-qp .pt-distribution-charts{gap:12px}
+        .pt-qp .pt-distribution-legend-row-4{column-gap:8px;grid-template-columns:minmax(0,1fr) repeat(3,max-content)}
+        .pt-qp .pt-proxy-grid{grid-template-columns:96px minmax(0,1fr) 76px}
+        .pt-qp .pt-settings-search{flex:1 1 100%;max-width:none}
+      }
       @container agy-page (max-width:720px){
         .pt-header-wrap{padding:12px 16px 8px}
         .pt-content{--pt-content-gutter:16px;--pt-content-bottom:20px}
@@ -808,7 +868,7 @@
       }
       @media(max-height:480px){
         .pt-page .pt-filter-bar{position:static}
-        .pt-content:has(>.pt-body>.pt-settings){overflow:auto;scrollbar-gutter:stable}
+        .pt-content:has(>.pt-body>.pt-settings),.pt-qp-scroll:has(>.pt-settings){overflow:auto;scrollbar-gutter:stable}
         .pt-settings,.pt-settings-panel,.pt-body:has(>.pt-settings){flex:none}
         .pt-settings-panel{overflow:visible}
       }
@@ -828,16 +888,16 @@
       }
       @media(prefers-reduced-motion:no-preference){
         .pt-acct-modal-backdrop{animation:pt-content-in var(--pt-motion-enter,180ms) var(--pt-ease-out,ease-out)}
-        :is(.pt-content,.pt-settings-panel)[data-tab-slide-back]{--pt-tab-slide-in:-100%;--pt-tab-slide-out:100%}
-        :is(.pt-content,.pt-settings-panel)::view-transition{pointer-events:none}
-        :is(.pt-content,.pt-settings-panel)::view-transition-group(root){animation-duration:240ms;animation-timing-function:var(--pt-ease-out)}
-        :is(.pt-content,.pt-settings-panel)::view-transition-image-pair(root){overflow:clip}
-        :is(.pt-content,.pt-settings-panel)::view-transition-old(root){mix-blend-mode:normal;animation:pt-tab-content-out 240ms var(--pt-ease-out) both}
-        :is(.pt-content,.pt-settings-panel)::view-transition-new(root){
+        :is(.pt-content,.pt-settings-panel,.pt-qp-scroll)[data-tab-slide-back]{--pt-tab-slide-in:-100%;--pt-tab-slide-out:100%}
+        :is(.pt-content,.pt-settings-panel,.pt-qp-scroll)::view-transition{pointer-events:none}
+        :is(.pt-content,.pt-settings-panel,.pt-qp-scroll)::view-transition-group(root){animation-duration:240ms;animation-timing-function:var(--pt-ease-out)}
+        :is(.pt-content,.pt-settings-panel,.pt-qp-scroll)::view-transition-image-pair(root){overflow:clip}
+        :is(.pt-content,.pt-settings-panel,.pt-qp-scroll)::view-transition-old(root){mix-blend-mode:normal;animation:pt-tab-content-out 240ms var(--pt-ease-out) both}
+        :is(.pt-content,.pt-settings-panel,.pt-qp-scroll)::view-transition-new(root){
           mix-blend-mode:normal;animation:pt-tab-content-in 240ms var(--pt-ease-out) both;
           box-shadow:0 0 0 1px color-mix(in srgb,var(--foreground) 8%,transparent),0 0 16px rgb(0 0 0 / .16)
         }
-        .pt-tabs[data-tab-moving]::before{
+        :is(.pt-tabs,.pt-qp-tabs)[data-tab-moving]::before{
           transition:transform var(--pt-motion-enter,180ms) var(--pt-ease-out,ease-out),width var(--pt-motion-enter,180ms) var(--pt-ease-out,ease-out),height var(--pt-motion-enter,180ms) var(--pt-ease-out,ease-out)
         }
         .pt-acct-modal-card{animation:pt-surface-in var(--pt-motion-enter,180ms) var(--pt-ease-out,ease-out)}
@@ -856,11 +916,11 @@
         .pt-popover-card:not([data-popover-popup]){animation:pt-popover-in 180ms cubic-bezier(.22,1,.36,1)}
       }
       @media(prefers-reduced-motion:reduce){
-        .pt-tab,.pt-field,.pt-search,.pt-header-wrap,.pt-page .pt-filter-bar,.pt-ov-chev,.pt-donut-segment,.pt-filter-chip-clear,.pt-filter-chip-action,.pt-drill-link,.pt-drill-btn,.pt-model-row{transition:none}
+        .pt-tab,.pt-field,.pt-search,.pt-header-wrap,.pt-page .pt-filter-bar,.pt-ov-chev,.pt-qp-tab,.pt-donut-segment,.pt-filter-chip-clear,.pt-filter-chip-action,.pt-drill-link,.pt-drill-btn,.pt-model-row{transition:none}
         .pt-refresh-icon{animation:none!important}
-        :is(.pt-content,.pt-settings-panel)::view-transition-group(root),
-        :is(.pt-content,.pt-settings-panel)::view-transition-old(root),
-        :is(.pt-content,.pt-settings-panel)::view-transition-new(root){animation:none}
+        :is(.pt-content,.pt-settings-panel,.pt-qp-scroll)::view-transition-group(root),
+        :is(.pt-content,.pt-settings-panel,.pt-qp-scroll)::view-transition-old(root),
+        :is(.pt-content,.pt-settings-panel,.pt-qp-scroll)::view-transition-new(root){animation:none}
       }
           /* AG Forge v2.0.0 workbench */
       .pt-page{--pt-page-width:960px}
@@ -1072,7 +1132,8 @@
       return setNav;
     }
     const PAGE_LAYOUT_BREAKPOINTS=[720,560,520,260];
-    const RESPONSIVE_PARTS='.pt-header > h1, .pt-header .pt-tabs, .pt-settings-tabs, .pt-settings-search, .pt-metric';
+    const QUICK_LAYOUT_BREAKPOINTS=[620,520,260];
+    const RESPONSIVE_PARTS='.pt-header > h1, .pt-header .pt-tabs, .pt-settings-tabs, .pt-settings-search, .pt-metric, .pt-qp-tabs';
     function observeResponsiveMotion(pane,breakpoints){
       if(typeof pane?.animate!=='function'||typeof ResizeObserver!=='function')return;
       const motion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -1530,7 +1591,7 @@
           p<100&&h('span',{className:'pt-dot-progress-edge','aria-hidden':true})),
         h('span',{className:'pt-dot-progress-dots','aria-hidden':true},...dots));
     };
-    const PAGE_TABS=['overview','forge','requests','errors','settings'];
+    const QUICK_TABS=['overview','forge','requests','errors','settings'];
     const SETTINGS_CATS=['general','beams','features','accounts','plugins','system','beta'];
     const savedUiKeys=new Map();
     const readSavedUiKey=(key,validList,fallback)=>{
@@ -1554,6 +1615,16 @@
     };
     const readOvOpen=(id,fallback=true)=>{try{const v=globalThis.localStorage?.getItem?.(`agy-powertools:ov-open:${id}`);return v==null?fallback:v!=='0';}catch{return fallback;}};
     const writeOvOpen=(id,open)=>{try{globalThis.localStorage?.setItem?.(`agy-powertools:ov-open:${id}`,open?'1':'0');}catch{}};
+    const QUICK_BADGE_MUTE_KEY='agy-powertools:qp-badge-muted';
+    const QUICK_BADGE_ACK_KEY='agy-powertools:qp-badge-ack';
+    const readQuickBadgeStore=(k,fallback='')=>{try{const v=globalThis.localStorage?.getItem?.(k);return v==null?fallback:v;}catch{return fallback;}};
+    const writeQuickBadgeStore=(k,v)=>{try{if(v)globalThis.localStorage?.setItem?.(k,v);else globalThis.localStorage?.removeItem?.(k);}catch{}};
+    let quickBadgeRev=0,quickBadgeMuted=readQuickBadgeStore(QUICK_BADGE_MUTE_KEY)==='1',quickBadgeAck=readQuickBadgeStore(QUICK_BADGE_ACK_KEY,'');
+    const quickBadgeSubs=new Set();
+    const emitQuickBadge=()=>{quickBadgeRev++;for(const fn of quickBadgeSubs)fn();};
+    const useQuickBadgePrefs=()=>R.useSyncExternalStore(fn=>{quickBadgeSubs.add(fn);return()=>quickBadgeSubs.delete(fn);},()=>quickBadgeRev);
+    const setQuickBadgeMuted=muted=>{quickBadgeMuted=Boolean(muted);writeQuickBadgeStore(QUICK_BADGE_MUTE_KEY,quickBadgeMuted?'1':'');emitQuickBadge();};
+    const setQuickBadgeAck=key=>{quickBadgeAck=String(key||'');writeQuickBadgeStore(QUICK_BADGE_ACK_KEY,quickBadgeAck);emitQuickBadge();};
     const renderOverviewSection=({testId,toggleTestId,title,badge,badgeTone,open,onToggle,action,feedback,extraProps={},bodyClass='pt-ov-body',children})=>{
       const toggle=h('button',{type:'button',className:'pt-ov-toggle','aria-expanded':open,'data-testid':toggleTestId,onClick:onToggle},
         h('span',{className:'pt-ov-title'},title),
@@ -2944,7 +3015,7 @@
           if(ctxPopoverOpen||speedPopoverOpen||permPopoverOpen)return;
           const active=document?.activeElement;
           if(active){
-            if(active.closest?.('[role="dialog"],[role="listbox"],[role="menu"],[data-testid="agy-ext-subagent-ctx-popover"],[data-testid="agy-ext-subagent-speed-popover"],[data-testid="agy-subws-perm-popover"],[data-testid="agy-external-permission-popover"]'))return;
+            if(active.closest?.('[role="dialog"],[role="listbox"],[role="menu"],[data-testid="agy-ext-subagent-ctx-popover"],[data-testid="agy-ext-subagent-speed-popover"],[data-testid="agy-subws-perm-popover"],[data-testid="agy-external-permission-popover"],[data-testid="agy-quick-popover"]'))return;
             const tag=String(active.tagName||'').toUpperCase();
             if((tag==='INPUT'||tag==='TEXTAREA')&&String(active.value||'').trim().length>0)return;
             if(active.isContentEditable&&String(active.textContent||'').trim().length>0)return;
@@ -5666,7 +5737,7 @@
         h('div',{className:'pt-forge-about','data-testid':'agy-forge-about'},
           h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(22,{},true)),
           h('div',{className:'pt-forge-about-body'},
-            h('strong',{'data-testid':'agy-forge-about-title'},`AG Forge v${env.version||'2.3.5'}`),
+            h('strong',{'data-testid':'agy-forge-about-title'},`AG Forge v${env.version||'2.3.6'}`),
             h('span',null,text('全能原生研发工作台：13 语汉化、概览额度与价格看板、累计 Token、速率弹窗推理强度拉伸条、插件与技能管理、免 TUN 代理、澎湃状态荧光、CodeGraph 与 Graphify 图谱、无损分支会话与宿主防护。','All-in-one native dev workbench: 13-language localization, unified quota & pricing overview, session tokens, speed-popover effort slider, plugins & skills manager, no-TUN proxy, HyperOS 4 aura, CodeGraph & Graphify, branch sessions, and host guards.')),
             h('span',null,text('基于 MIT 开源项目 Agy Powertools 与 AG Forge 融合构建 | ','Built on the MIT-licensed Agy Powertools merged with AG Forge | '),h('a',{href:FORGE_REPO_URL,target:'_blank',rel:'noopener noreferrer','data-testid':'agy-forge-about-repo'},'taihaoqaq-bot/antigravity-forge-hub'),' / ',h('a',{href:FORGE_UPSTREAM_URL,target:'_blank',rel:'noopener noreferrer','data-testid':'agy-forge-about-upstream'},'WhiteBr1ck/agy-powertools')))),
         h(UP,{label:labelNode,description:descriptionNode,'data-testid':'agy-setting-row-project',rightElement:h('div',{className:'pt-about-actions'},actionButton)}),
@@ -8004,6 +8075,7 @@
     }
     function Settings(){
       useData();
+      useQuickBadgePrefs();
       const options=env.options(),[riskOpen,setRiskOpen]=R.useState(false);
       const [configBusy,setConfigBusy]=R.useState(false),[configStatus,setConfigStatus]=R.useState(null);
       const [clearCacheBusy,setClearCacheBusy]=R.useState(false),[clearCacheFeedback,setClearCacheFeedback]=R.useState(null);
@@ -8018,7 +8090,7 @@
         setSearchQuery(query);
         const pane=settingsPane?.current;
         if(pane)pane.scrollTop=0;
-        const outerPane=pane?.closest('.pt-content');
+        const outerPane=pane?.closest('.pt-content,.pt-qp-scroll');
         if(outerPane)outerPane.scrollTop=0;
       };
       const clearSearch=()=>{changeSearch('');searchRef?.current?.focus?.();};
@@ -8472,6 +8544,14 @@
               id:'customCss',
               search:[text('自定义样式 (CSS)','Custom CSS'),text('持久化保存为本地 custom.css，更新插件不会被覆盖，支持修改后自动热生效。','Saved locally in custom.css, preserved across plugin updates, and hot-reloaded automatically.'),'Custom CSS','custom.css','css','style','theme','archive','hide','自定义','样式','归档','隐藏','外观'],
               render:()=>[h(CustomCssSetting,{key:'customCss'})]
+            },
+            {
+              id:'titlebarQuickPanel',
+              search:[text('标题栏快捷概览','Titlebar quick overview'),text('在右上角标题栏显示 AG Forge 快捷入口，无需离开当前会话即可查看与管理。','Show a AG Forge quick-overview button in the top-right titlebar without leaving your chat.'),text('快捷入口状态圆点提醒','Titlebar status dot alerts'),text('恢复提醒','Restore alerts'),'Titlebar quick overview','titlebar','quick','popover','alert','标题栏','快捷概览','浮窗','提醒'],
+              render:()=>[
+                toggle('titlebarQuickPanel',text('标题栏快捷概览','Titlebar quick overview'),text('在右上角标题栏显示 AG Forge 快捷入口，无需离开当前会话即可查看与管理。','Show a AG Forge quick-overview button in the top-right titlebar without leaving your chat.')),
+                options.titlebarQuickPanel&&quickBadgeMuted&&subDrawer('quickBadgeMuted','agy-setting-row-quickBadgeMuted',text('快捷入口状态圆点提醒','Titlebar status dot alerts'),text('已设为不再提醒，低额度或代理待重启时不再显示圆点与浮卡提示。','Muted. Status dot and first-time alert callout are hidden for low quota or pending proxy.'),h(Uy,{variant:'secondary',size:'sm',type:'button','data-testid':'agy-quick-badge-unmute',onClick:()=>{setQuickBadgeMuted(false);setQuickBadgeAck('');}},text('恢复提醒','Restore alerts')))
+              ]
             }
           ]
         },
@@ -8490,9 +8570,9 @@
             },
             {
               id:'composerStatusAura',
-              search:[text('输入框状态荧光（澎湃光晕）','Composer status aura (HyperOS glow)'),text('未运行或任务完成后常驻荧绿色呼吸光晕，运行中切换为淡红色荧光（兼容无 GPU 模式）。','Rests in luminous mint-green glow while idle or completed and pulses soft fluorescent rose while running (no-GPU friendly).'),'Composer status aura (HyperOS glow)','荧光','澎湃','HyperOS','aura','status','红','绿','glow','状态'],
+              search:[text('输入框状态荧光（澎湃光晕）','Composer status aura (HyperOS glow)'),text('运行中闪烁淡红色荧光，任务完成后切换为荧绿色呼吸光晕（兼容无 GPU 模式）。','Pulses soft fluorescent rose while running and settles into luminous mint-green after completion (no-GPU friendly).'),'Composer status aura (HyperOS glow)','荧光','澎湃','HyperOS','aura','status','红','绿','glow','状态'],
               render:()=>[
-                toggle('composerStatusAura',text('输入框状态荧光（澎湃光晕）','Composer status aura (HyperOS glow)'),text('未运行或任务完成后常驻荧绿色呼吸光晕，运行中切换为淡红色荧光（兼容无 GPU 模式）。','Rests in luminous mint-green glow while idle or completed and pulses soft fluorescent rose while running (no-GPU friendly).'))
+                toggle('composerStatusAura',text('输入框状态荧光（澎湃光晕）','Composer status aura (HyperOS glow)'),text('运行中闪烁淡红色荧光，任务完成后切换为荧绿色呼吸光晕（兼容无 GPU 模式）。','Pulses soft fluorescent rose while running and settles into luminous mint-green after completion (no-GPU friendly).'))
               ]
             },
             {
@@ -9361,8 +9441,8 @@
       let initReqSubagents=false;
       const [tab,setTab]=R.useState(()=>{
         const req=env.consumeRequestedTab?.()||'';
-        if(req==='subagents'){initReqSubagents=true;return readSavedUiKey('agy_powertools_page_tab',PAGE_TABS,'overview');}
-        return PAGE_TABS.includes(req)?req:readSavedUiKey('agy_powertools_page_tab',PAGE_TABS,'overview');
+        if(req==='subagents'){initReqSubagents=true;return readSavedUiKey('agy_powertools_page_tab',QUICK_TABS,'overview');}
+        return QUICK_TABS.includes(req)?req:readSavedUiKey('agy_powertools_page_tab',QUICK_TABS,'overview');
       }),[busy,setBusy]=R.useState(false),[error,setError]=R.useState('');
       const [initialSubId]=R.useState(()=>env.consumeRequestedExternalSubagent?.()||'');
       const [subagentViewId,setSubagentViewId]=R.useState(initialSubId);
@@ -9374,7 +9454,7 @@
       const headerWrapRef=R.useRef?R.useRef(null):R.useState(()=>({current:null}))[0];
       const contentRef=R.useRef?.(null);
       const applyTab=next=>{
-        const resolved=PAGE_TABS.includes(next)?next:'overview';
+        const resolved=QUICK_TABS.includes(next)?next:'overview';
         setViewMode('main');
         setTab(resolved);
         writeSavedUiKey('agy_powertools_page_tab',resolved);
@@ -9463,7 +9543,7 @@
       const dashboard=env.dashboard();
       return h('div',{ref:pageRef,className:'pt-page','data-agy-management-page':'','data-testid':'agy-management-page','data-page-tab':enabled?tab:'settings','data-sticky-filter':hasStickyFilter?'true':undefined},
         h('div',{ref:headerWrapRef,className:'pt-header-wrap','data-testid':'agy-management-header'},
-          h('header',{className:'pt-header'},h('div',{className:'pt-forge-brand','data-testid':'agy-forge-brand'},h('h1',null,h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(20,{},true)),'AG Forge',h('span',{className:'pt-forge-ver','data-testid':'agy-forge-version-pill'},`v${env.version||'2.3.5'}`)),h('p',{className:'pt-forge-subtitle','data-testid':'agy-forge-subtitle'},text('全能原生工作台 | 概览额度 / 缓存保鲜 / 技能体检 / 护眼主题 / 图谱 / 免 TUN','All-in-one native workbench | Quota / Cache TTL / Skill Audit / Themes / Graph / No-TUN'))),enabled&&h('div',{className:'pt-toolbar'},
+          h('header',{className:'pt-header'},h('div',{className:'pt-forge-brand','data-testid':'agy-forge-brand'},h('h1',null,h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(20,{},true)),'AG Forge',h('span',{className:'pt-forge-ver','data-testid':'agy-forge-version-pill'},`v${env.version||'2.3.6'}`)),h('p',{className:'pt-forge-subtitle','data-testid':'agy-forge-subtitle'},text('全能原生工作台 | 概览额度 / 缓存保鲜 / 技能体检 / 护眼主题 / 图谱 / 免 TUN','All-in-one native workbench | Quota / Cache TTL / Skill Audit / Themes / Graph / No-TUN'))),enabled&&h('div',{className:'pt-toolbar'},
             h(Tabs,{value:tab,onChange:handleTabChange,testId:'agy-page-tabs',items:pageTabs}),
             h(Refresh,{onClick:()=>{void load(true);},busy,testId:'agy-refresh-dashboard'})))),
         h('div',{ref:contentRef,className:'pt-content'},
@@ -9475,6 +9555,373 @@
               :tab==='requests'?h(EventTable,{key:drillFilter?.tab==='requests'&&drillFilter?.seq?`requests:${drillFilter.seq}`:'requests',dashboard,initialFilter:drillFilter?.tab==='requests'?drillFilter:null})
               :tab==='errors'?h(EventTable,{key:drillFilter?.tab==='errors'&&drillFilter?.seq?`errors:${drillFilter.seq}`:'errors',dashboard,errors:true,initialFilter:drillFilter?.tab==='errors'?drillFilter:null})
               :h(Settings))));
+    }
+    function QuickPopover(){
+      useData();
+      useQuickBadgePrefs();
+      const opts=env.options?.()||{};
+      const [open,setOpen]=R.useState(false);
+      const [tab,setTabState]=R.useState(readSavedUiKey('agy_powertools_quick_tab',QUICK_TABS,'overview'));
+      const [overviewState,setOverviewState]=R.useState(()=>createOverviewViewState(opts.overviewRange||'weeklyQuota'));
+      const [drillFilter,setDrillFilter]=R.useState(null);
+      const quickBody=R.useRef?.(null);
+      const quickIndicator=useTabIndicator(open?tab:'');
+      const [responsivePane,setResponsivePane]=R.useState(null);
+      const useLayout=R.useLayoutEffect||R.useEffect;
+      useLayout(()=>open?observeResponsiveMotion(responsivePane,QUICK_LAYOUT_BREAKPOINTS):undefined,[open,responsivePane]);
+      const setTab=next=>switchTabContent(quickBody?.current,()=>{
+        if(next===tab)return;
+        setDrillFilter(null);
+        if(quickBody?.current)quickBody.current.scrollTop=0;
+        setTabState(next);
+        writeSavedUiKey('agy_powertools_quick_tab',next);
+      },tabDirection(QUICK_TABS,tab,next));
+      const handleQuickDrillDown=next=>{
+        const targetTab=next?.tab==='errors'?'errors':'requests';
+        setDrillFilter({...next,tab:targetTab,seq:Date.now()+Math.random()});
+        switchTabContent(quickBody?.current,()=>{
+          if(quickBody?.current)quickBody.current.scrollTop=0;
+          setTabState(targetTab);
+          writeSavedUiKey('agy_powertools_quick_tab',targetTab);
+        },tabDirection(QUICK_TABS,tab,targetTab));
+      };
+      const [refreshing,setRefreshing]=R.useState(false);
+      const [loadMeta]=R.useState(()=>({at:0}));
+      const [anchorBox]=R.useState(()=>({el:null}));
+      const [popoverWidth,setPopoverWidth]=R.useState('');
+      const [calloutPos,setCalloutPos]=R.useState(null);
+      const [exitingAlert,setExitingAlert]=R.useState('');
+      const [exitTimerBox]=R.useState(()=>({id:0,kind:''}));
+      const triggerTipId=R.useId();
+      R.useEffect(()=>()=>{if(exitTimerBox.id){clearTimeout(exitTimerBox.id);exitTimerBox.id=0;}},[]);
+      R.useEffect(()=>{
+        if(!open)return;
+        const timer=setInterval(()=>{
+          loadMeta.at=Date.now();
+          void Promise.resolve(env.loadDashboard?.(false)).catch(()=>{});
+          void Promise.resolve(env.loadProxyStatus?.()).catch(()=>{});
+        },15000);
+        return()=>clearInterval(timer);
+      },[open]);
+      const triggerLabel=text('AG Forge 快捷概览','AG Forge quick overview');
+      const H=helpers();
+      const readFrac=b=>{const raw=b?.remaining?.case==='remainingFraction'?b.remaining.value:b?.remainingFraction;return typeof raw==='number'&&Number.isFinite(raw)?Math.max(0,Math.min(1,raw)):null;};
+      const groupShort=g=>H?.quotaGroupMeta?.(g)?.compactName||(/argon/i.test(g?.displayName||'')?'Argon':/claude|gpt/i.test(g?.displayName||'')?'Claude/GPT':/gemini/i.test(g?.displayName||'')?'Gemini':(g?.displayName||'-'));
+      const store=env.accounts?.();
+      const cap=env.capabilities?.()||{};
+      const capEmail=String(cap.email||'').trim().toLowerCase();
+      const activeAcct=H?.resolveCurrentAccount?H.resolveCurrentAccount(store,cap):resolveEffectiveActiveAccount(store,cap,{fallbackFirst:false}).active;
+      const mismatch=windowCredentialMismatch(store,capEmail);
+      const liveGroups=env.account?.()?.groups||[];
+      const quotaGroups=mismatch?[]:liveGroups.length?liveGroups:(activeAcct?.groups||[]);
+      let minQuotaPct=null;
+      const lowQuotaItems=[];
+      const alertParts=[];
+      for(const group of quotaGroups){
+        const gLabel=groupShort(group);
+        const gKey=H?.quotaGroupMeta?.(group)?.key||gLabel.toLowerCase();
+        for(const b of group?.buckets||[]){
+          if(b?.disabled)continue;
+          const frac=readFrac(b);
+          if(frac!=null){
+            const pct=Math.round(frac*100);
+            if(minQuotaPct==null||pct<minQuotaPct)minQuotaPct=pct;
+            if(pct<25){
+              const isWeekly=b?.window==='weekly'||/weekly/i.test(b?.bucketId||'');
+              const winLbl=isWeekly?text('周','Weekly'):'5h';
+              const tier=pct<10?'critical':'warning';
+              lowQuotaItems.push({pct,text:`${gLabel} ${winLbl} ${pct}%`});
+              alertParts.push(`${gKey}:${isWeekly?'weekly':'5h'}:${tier}`);
+            }
+          }
+        }
+      }
+      lowQuotaItems.sort((a,b)=>a.pct-b.pct);
+      const ps=env.proxyStatus?.()||null;
+      const proxyPending=Boolean(ps?.mismatch||(ps&&ps.reason&&ps.reason!=='active'&&ps.reason!=='disabled'));
+      if(proxyPending)alertParts.push(`proxy:${ps?.reason||'pending'}`);
+      const upd=env.updateNotice?.()||null;
+      const updChannelMatch=!upd?.channel||upd.channel===(opts.updateChannel==='beta'?'beta':'stable');
+      const updateReady=Boolean(upd?.status==='available'&&updChannelMatch&&upd.version&&upd.version!==upd.dismissedVersion);
+      const alertTone=(minQuotaPct!=null&&minQuotaPct<10)?'critical':((minQuotaPct!=null&&minQuotaPct<25)||proxyPending)?'warning':'';
+      const triggerBadgeTone=alertTone||(updateReady?'info':'');
+      const acctScope=activeAcct?.id==='live-current'?activeAcct.email.trim().toLowerCase():(activeAcct?.id||capEmail||'active');
+      const alertKey=alertParts.length?`${acctScope}|${[...new Set(alertParts)].sort().join('|')}`:'';
+      R.useEffect(()=>{if(!alertKey&&quickBadgeAck)setQuickBadgeAck('');},[alertKey]);
+      const badgeSuppressed=quickBadgeMuted||Boolean(alertKey&&quickBadgeAck===alertKey);
+      const quickActive=Boolean(opts.enabled&&opts.titlebarQuickPanel);
+      const showBadgeDot=Boolean(quickActive&&((alertTone&&!badgeSuppressed)||(updateReady&&!quickBadgeMuted)));
+      const showAlertCallout=Boolean(quickActive&&alertTone&&!badgeSuppressed&&!open);
+      const syncPopoverWidth=(rectArg,vwArg)=>{
+        let rect=rectArg,vw=vwArg;
+        if(!rect){
+          const el=anchorBox.el;
+          if(!el||el.isConnected===false)return;
+          rect=el.getBoundingClientRect?.();
+          if(!rect||(!rect.width&&!rect.height))return;
+          vw=globalThis.innerWidth||document?.documentElement?.clientWidth||1280;
+        }
+        const leftAvail=Math.round(rect.right-12);
+        const rightAvail=Math.round(vw-rect.left-12);
+        const sideAvail=rect.right>=vw*0.5?leftAvail:Math.max(leftAvail,rightAvail);
+        const maxPopW=Math.max(180,Math.min(Math.max(180,vw-24),sideAvail));
+        setPopoverWidth(`${maxPopW}px`);
+      };
+      const usePositionEffect=typeof R.useLayoutEffect==='function'?R.useLayoutEffect:R.useEffect;
+      usePositionEffect(()=>{
+        const measurePopover=Boolean(quickActive&&open);
+        if(!showAlertCallout)setCalloutPos(null);
+        if(!showAlertCallout&&!measurePopover)return;
+        let ro=null;
+        let observedAnchor=null;
+        let observedBar=null;
+        let settleRaf1=0;
+        let settleRaf2=0;
+        function bindObservers(){
+          if(typeof globalThis.ResizeObserver!=='function')return;
+          const el=anchorBox.el;
+          const bar=el?.closest?.('[class*="justify-between"]')||el?.closest?.('[data-testid="pane-titlebar-toolbar"]')||el?.parentElement?.parentElement||null;
+          if(ro&&el===observedAnchor&&bar===observedBar)return;
+          ro?.disconnect?.();
+          ro=new globalThis.ResizeObserver(measure);
+          observedAnchor=el;
+          observedBar=bar;
+          if(el)ro.observe(el);
+          if(bar&&bar!==el)ro.observe(bar);
+          if(document?.body)ro.observe(document.body);
+        }
+        function measure(){
+          if(document?.hidden)return;
+          bindObservers();
+          const el=anchorBox.el;
+          if(!el||el.isConnected===false)return;
+          const rect=el.getBoundingClientRect?.();
+          if(!rect||(!rect.width&&!rect.height))return;
+          const vw=globalThis.innerWidth||document?.documentElement?.clientWidth||1280;
+          if(measurePopover)syncPopoverWidth(rect,vw);
+          if(!showAlertCallout)return;
+          const cardW=Math.min(276,Math.max(180,vw-24));
+          const toolbarEl=el.closest?.('[data-testid="pane-titlebar-toolbar"]')||null;
+          let groupRight=rect.right;
+          if(toolbarEl&&typeof toolbarEl.querySelectorAll==='function'){
+            for(const b of toolbarEl.querySelectorAll('button')){
+              const br=b?.getBoundingClientRect?.();
+              if(br&&br.width>0&&br.right>groupRight&&br.right-rect.left<360)groupRight=br.right;
+            }
+          }else{
+            const groupEl=el.parentElement?.parentElement||el.parentElement;
+            const groupRect=groupEl?.getBoundingClientRect?.();
+            if(groupRect&&groupRect.width>0&&groupRect.width<320&&groupRect.right>groupRight)groupRight=groupRect.right;
+          }
+          const cardRight=Math.min(vw-12,Math.max(rect.right,groupRight));
+          const right=Math.max(12,Math.round(vw-cardRight));
+          const btnCenter=rect.left+rect.width/2;
+          const caretRight=Math.max(16,Math.min(cardW-16,Math.round(cardRight-btnCenter)));
+          const top=Math.round(rect.bottom+10);
+          setCalloutPos(prev=>prev&&prev.top===top&&prev.right===right&&prev.caretRight===caretRight?prev:{top,right,caretRight,settled:Boolean(prev?.settled)});
+        }
+        measure();
+        const rafId=typeof globalThis.requestAnimationFrame==='function'?globalThis.requestAnimationFrame(measure):0;
+        if(showAlertCallout&&typeof globalThis.requestAnimationFrame==='function'){
+          settleRaf1=globalThis.requestAnimationFrame(()=>{
+            settleRaf2=globalThis.requestAnimationFrame(()=>{
+              setCalloutPos(prev=>prev&&!prev.settled?{...prev,settled:true}:prev);
+            });
+          });
+        }
+        const timerId=setTimeout(measure,180);
+        timerId?.unref?.();
+        let pollId=0;
+        const syncPoll=()=>{
+          const wantPoll=Boolean(showAlertCallout&&!document?.hidden&&typeof globalThis.window?.addEventListener==='function');
+          if(wantPoll&&!pollId){
+            pollId=setInterval(measure,250);
+            pollId?.unref?.();
+          }else if(!wantPoll&&pollId){
+            clearInterval(pollId);
+            pollId=0;
+          }
+        };
+        const onVisibility=()=>{
+          syncPoll();
+          if(!document?.hidden)measure();
+        };
+        syncPoll();
+        document?.addEventListener?.('visibilitychange',onVisibility);
+        globalThis.window?.addEventListener?.('resize',measure);
+        return()=>{
+          if(rafId&&typeof globalThis.cancelAnimationFrame==='function')globalThis.cancelAnimationFrame(rafId);
+          if(settleRaf1&&typeof globalThis.cancelAnimationFrame==='function')globalThis.cancelAnimationFrame(settleRaf1);
+          if(settleRaf2&&typeof globalThis.cancelAnimationFrame==='function')globalThis.cancelAnimationFrame(settleRaf2);
+          clearTimeout(timerId);
+          if(pollId)clearInterval(pollId);
+          ro?.disconnect?.();
+          document?.removeEventListener?.('visibilitychange',onVisibility);
+          globalThis.window?.removeEventListener?.('resize',measure);
+        };
+      },[showAlertCallout,quickActive,open]);
+      if(!opts.enabled||!opts.titlebarQuickPanel)return null;
+      const badgeReasons=[];
+      for(const item of lowQuotaItems){
+        const tone=item.pct<10?'critical':'warning';
+        const prefix=item.pct<10?text('额度告急：','Critical quota: '):text('低额度：','Low quota: ');
+        badgeReasons.push({tone,text:`${prefix}${item.text}`});
+      }
+      if(proxyPending){
+        const proxyReason=ps?.reason==='needs-disable'
+          ?text('独立代理已关闭，需重启恢复直连','Proxy disabled, relaunch to restore direct')
+          :ps?.reason==='config-changed'
+            ?text('独立代理配置已修改，需重启生效','Proxy config changed, relaunch to apply')
+            :text('独立代理待重启生效','Proxy pending relaunch');
+        badgeReasons.push({tone:'warning',text:proxyReason});
+      }
+      if(updateReady){
+        badgeReasons.push({tone:'info',text:text(`发现新版本 v${upd.version}`,`Update v${upd.version} available`)});
+      }
+      const triggerAriaLabel=badgeReasons.length
+        ?(String(opts.language||'').startsWith('zh-')?`${triggerLabel}（${badgeReasons.map(r=>r.text).join('；')}）`:`${triggerLabel} (${badgeReasons.map(r=>r.text).join('; ')})`)
+        :triggerLabel;
+      const triggerTooltipContent=badgeReasons.length
+        ?h('div',{className:'pt-qp-tip','data-testid':'agy-quick-trigger-tooltip'},
+          h('div',{className:'pt-qp-tip-title'},triggerLabel),
+          ...badgeReasons.map((r,idx)=>h('div',{key:idx,className:'pt-qp-tip-row','data-tone':r.tone},
+            h('span',{className:'pt-qp-tip-dot','data-tone':r.tone,'aria-hidden':true}),
+            h('span',null,r.text))))
+        :triggerLabel;
+      const commitDismiss=kind=>{
+        setExitingAlert('');
+        if(kind==='mute')setQuickBadgeMuted(true);
+        else setQuickBadgeAck(alertKey);
+      };
+      const flushExit=()=>{
+        if(!exitTimerBox.id)return;
+        clearTimeout(exitTimerBox.id);
+        exitTimerBox.id=0;
+        const pendingKind=exitTimerBox.kind;
+        exitTimerBox.kind='';
+        if(pendingKind)commitDismiss(pendingKind);
+      };
+      const dismissAlert=kind=>{
+        if(exitingAlert)return;
+        const reduced=typeof globalThis.window?.matchMedia==='function'&&globalThis.window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if(!reduced&&anchorBox.el?.isConnected&&typeof globalThis.requestAnimationFrame==='function'){
+          setExitingAlert(kind);
+          exitTimerBox.kind=kind;
+          exitTimerBox.id=setTimeout(()=>{
+            exitTimerBox.id=0;
+            exitTimerBox.kind='';
+            commitDismiss(kind);
+          },150);
+          exitTimerBox.id?.unref?.();
+        }else{
+          commitDismiss(kind);
+        }
+      };
+      const handleOpenChange=(next,details)=>{
+        if(!next){
+          const target=details?.event?.target;
+          const insideMenu=Boolean(target?.closest?.('[role="menu"],[role="menuitem"],[role="menuitemradio"],[role="listbox"],[role="option"]'));
+          const hasNestedOverlay=activeModalCount>0||insideMenu||Boolean(typeof document?.querySelector==='function'&&document.querySelector('[data-testid="agy-account-switch-dialog"],[data-testid="agy-add-account-dialog"],[data-testid="agy-multi-account-risk-dialog"],[data-testid="agy-date-range-popup"],[data-testid="agy-font-picker"],[data-testid="agy-ai-provider-modal"],[data-testid^="agy-model-assign-picker"],[data-testid="agy-external-target-picker"],[data-testid="agy-external-permission-popover"]'));
+          if(hasNestedOverlay){details?.cancel?.();return;}
+        }
+        if(next){
+          if(exitTimerBox.id)flushExit();
+          syncPopoverWidth();
+        }
+        setOpen(next);
+        if(next){
+          const nowMs=Date.now();
+          if(!env.dashboard?.()||nowMs-loadMeta.at>30000){
+            loadMeta.at=nowMs;
+            void Promise.resolve(env.loadDashboard?.(false)).catch(()=>{});
+          }
+          if(opts.multiAccount&&!env.accounts?.())void Promise.resolve(env.loadAccounts?.()).catch(()=>{});
+          void Promise.resolve(env.loadProxyStatus?.()).catch(()=>{});
+        }
+      };
+      const doRefresh=async()=>{
+        if(refreshing)return;
+        setRefreshing(true);
+        loadMeta.at=Date.now();
+        try{
+          await Promise.all([
+            Promise.resolve(env.loadDashboard?.(true)).catch(()=>{}),
+            opts.multiAccount?Promise.resolve(env.loadAccounts?.()).catch(()=>{}):Promise.resolve(),
+            Promise.resolve(env.loadProxyStatus?.()).catch(()=>{})
+          ]);
+        }finally{setRefreshing(false);}
+      };
+      const openFull=()=>{setOpen(false);env.openManagementTab?.(tab);};
+      const tabItems=[
+        ['overview',text('概览','Overview')],
+        ['forge',text('图谱与工作区','Forge & Graph')],
+        ['requests',text('请求事件','Requests')],
+        ['errors',text('错误事件','Errors')],
+        ['settings',text('设置','Settings')]
+      ];
+      const renderContent=()=>{
+        const dashboard=env.dashboard?.()||null;
+        const body=tab==='overview'?h(Overview,{dashboard,viewState:overviewState,onViewStateChange:setOverviewState,onDrillDown:handleQuickDrillDown})
+          :tab==='forge'?h(ForgeWorkspaceTab)
+          :tab==='requests'?h(EventTable,{key:drillFilter?.tab==='requests'&&drillFilter?.seq?`qp-requests:${drillFilter.seq}`:'qp-requests',dashboard,initialFilter:drillFilter?.tab==='requests'?drillFilter:null})
+          :tab==='errors'?h(EventTable,{key:drillFilter?.tab==='errors'&&drillFilter?.seq?`qp-errors:${drillFilter.seq}`:'qp-errors',dashboard,errors:true,initialFilter:drillFilter?.tab==='errors'?drillFilter:null})
+          :h(Settings);
+        return h('div',{ref:setResponsivePane,className:'pt-qp'},
+          h('div',{className:'pt-qp-head'},
+            h('div',{className:'pt-qp-brand'},
+              forgeGlyph(16,{},true),
+              h('span',{className:'pt-qp-title'},'AG Forge')),
+            h('nav',{ref:quickIndicator,className:'pt-qp-tabs','aria-label':triggerLabel,'data-testid':'agy-quick-tabs'},
+              ...tabItems.map(([key,label],index)=>h('button',{
+                key,type:'button',className:'pt-qp-tab','aria-current':tab===key?'page':undefined,'data-testid':`agy-quick-tab-${key}`,
+                onClick:()=>setTab(key),
+                onKeyDown:event=>navigateTabs(event,index,tabItems,setTab)
+              },label))),
+            h('div',{className:'pt-qp-actions'},
+              h(Uy,{variant:'ghost',size:'icon',type:'button',className:'h-7 w-7 rounded-md',disabled:refreshing,tooltip:t('刷新数据'),'aria-label':t('刷新数据'),'data-testid':'agy-quick-refresh',onClick:()=>{void doRefresh();}},
+                icon('refresh',15,{className:refreshing?'pt-refresh-icon animate-spin':'pt-refresh-icon'})),
+              h(Uy,{variant:'ghost',size:'icon',type:'button',className:'h-7 w-7 rounded-md',tooltip:text('打开完整页','Open full page'),'aria-label':text('打开完整页','Open full page'),'data-testid':'agy-quick-open-full',onClick:openFull},
+                icon('open_in_new',14)))),
+          h('div',{ref:quickBody,className:'pt-qp-scroll','data-testid':'agy-quick-body'},body));
+      };
+      const triggerButton=h(Uy,{
+        variant:'ghost',size:'icon',type:'button',className:'h-7 w-7 rounded-lg pt-qp-trigger',
+        'data-tooltip-id':triggerTipId,'aria-label':triggerAriaLabel,'aria-expanded':open,
+        'data-testid':'agy-titlebar-quick-trigger',
+        onClick:typeof HC==='function'?undefined:()=>handleOpenChange(!open)
+      },forgeGlyph(16),showBadgeDot&&h('span',{className:'pt-qp-trigger-dot','data-tone':triggerBadgeTone,'data-state':exitingAlert?'exiting':undefined,'data-testid':'agy-quick-trigger-badge','aria-hidden':true}));
+      const alertCalloutNode=showAlertCallout&&h('div',{
+        role:'status',
+        className:'pt-qp-alert-callout',
+        'data-tone':triggerBadgeTone,
+        'data-state':exitingAlert?'exiting':'open',
+        'data-ready':calloutPos?.settled?'true':undefined,
+        'data-testid':'agy-quick-alert-callout',
+        style:{top:calloutPos?.top??72,right:calloutPos?.right??12,'--pt-caret-r':`${calloutPos?.caretRight??24}px`}
+      },
+        calloutPos?.caretRight!=null&&h('span',{className:'pt-qp-alert-caret','aria-hidden':true,style:{right:calloutPos.caretRight}}),
+        h('div',{className:'pt-qp-alert-head'},
+          h('span',{className:'pt-qp-tip-dot','data-tone':triggerBadgeTone,'aria-hidden':true}),
+          h('span',null,text('AG Forge 状态提醒','AG Forge status alert'))),
+        h('div',{className:'pt-qp-alert-list'},
+          ...badgeReasons.map((r,idx)=>h('div',{key:idx,className:'pt-qp-tip-row','data-tone':r.tone},
+            h('span',{className:'pt-qp-tip-dot','data-tone':r.tone,'aria-hidden':true}),
+            h('span',null,r.text)))),
+        h('div',{className:'pt-qp-alert-actions'},
+          h(Uy,{variant:'ghost',size:'sm',type:'button',disabled:Boolean(exitingAlert),'data-testid':'agy-quick-alert-mute',onClick:()=>{dismissAlert('mute');}},text('不再提醒','Don\'t remind')),
+          h(Uy,{variant:'secondary',size:'sm',type:'button',disabled:Boolean(exitingAlert),'data-testid':'agy-quick-alert-ack',onClick:()=>{dismissAlert('ack');}},text('我知道了','Got it'))));
+      const alertCallout=alertCalloutNode&&(typeof globalThis.ReactDOM?.createPortal==='function'&&document?.body?globalThis.ReactDOM.createPortal(alertCalloutNode,document.body):alertCalloutNode);
+      const popoverStyle={'--pt-qp-max-w':popoverWidth||undefined};
+      return h('span',{ref:el=>{anchorBox.el=el;},style:{position:'relative',display:'inline-flex',alignItems:'center'}},
+        typeof HC==='function'
+          ?h(HC,{open,onOpenChange:handleOpenChange,placement:'bottom-end',disableMobileSheet:true},
+            h(IC,{asChild:true},triggerButton),
+            h(JC,{className:'pt-qp-pop pt-popover-card','data-testid':'agy-quick-popover','aria-label':triggerLabel,role:'dialog',style:popoverStyle},renderContent()))
+          :h('div',{style:{position:'relative',display:'inline-flex',alignItems:'center'}},
+            triggerButton,
+            open&&h('div',{className:'pt-qp-pop pt-popover-card','data-testid':'agy-quick-popover',role:'dialog','aria-label':triggerLabel,style:{...popoverStyle,position:'absolute',top:'100%',right:0,marginTop:6,zIndex:50,border:'1px solid var(--border)',borderRadius:12,background:'var(--card)',boxShadow:'0 10px 28px rgba(0,0,0,.18)'}},renderContent())),
+        alertCallout,
+        h(Sy,{id:triggerTipId,place:'bottom'},triggerTooltipContent));
     }
     function Sidebar(){
       useData();
@@ -9490,6 +9937,6 @@
       };
       return h('a',{href:'/ag-forge','data-testid':'agy-management-trigger','aria-current':(location.pathname==='/ag-forge'||location.pathname==='/powertools')?'page':undefined,className:`flex w-full items-center justify-start h-8 min-w-0 gap-1.5 px-2 py-1 rounded-lg text-secondary-foreground hover:bg-sidebar-muted transition-colors duration-150 ${(location.pathname==='/ag-forge'||location.pathname==='/powertools')?'bg-sidebar-muted text-foreground font-medium':''}`,onClick:event=>{if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();void env.adapter.router().navigate({to:'/ag-forge'});}}},forgeGlyph(16),h('span',{className:'truncate'},'AG Forge'),hasUpdate&&h('span',{role:'button',tabIndex:0,className:'pt-sidebar-update-pill','data-testid':'agy-sidebar-update-badge','data-pt-tip':text(`发现新版本 v${upd.version}，点击前往更新`,`Update v${upd.version} available. Click to open updates.`),onClick:jumpToUpdate,onKeyDown:event=>{if(event.key==='Enter'||event.key===' ')jumpToUpdate(event);}},text('新版','New')));
     }
-    return{Page,Overview,OverviewForgeStrip,ForgeWorkspaceTab,EventTable,Sidebar,AccountSwitcher,Quotas,Pricing,Settings,Progress,ProgressOrb,resolveProgressOrbMode,OverviewQuota,OverviewExternalWorkers,SubagentWorkspaceView,AuxSubagentTab,DockedSubagentPane,NativeSubagentMarkdown,NativeMarkdownBoundary,Outline,About,dispose(){externalStatusByScope.clear();externalClearStateByScope.clear();externalDetailCache.clear();externalDetailReqSeq.clear();externalClearHistory.length=0;externalStatusListeners.clear();style.remove();}};
+    return{Page,Overview,OverviewForgeStrip,ForgeWorkspaceTab,EventTable,Sidebar,AccountSwitcher,QuickPopover,Quotas,Pricing,Settings,Progress,ProgressOrb,resolveProgressOrbMode,OverviewQuota,OverviewExternalWorkers,SubagentWorkspaceView,AuxSubagentTab,DockedSubagentPane,NativeSubagentMarkdown,NativeMarkdownBoundary,Outline,About,dispose(){externalStatusByScope.clear();externalClearStateByScope.clear();externalDetailCache.clear();externalDetailReqSeq.clear();externalClearHistory.length=0;externalStatusListeners.clear();style.remove();}};
   };
 })();
