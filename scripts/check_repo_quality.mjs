@@ -50,22 +50,15 @@ for (const file of jsFiles) {
   }
 }
 
-// 4. Locale coverage report across lib/locales/*.mjs
+// 4. Lean trilingual locale verification (zh-CN / zh-TW / en; retired 10 bulky foreign packs)
 const localesDir = join(PLUGIN_ROOT, 'lib', 'locales');
-const localeFiles = readdirSync(localesDir).filter(name => name.endsWith('.mjs') && name !== 'index.mjs').sort();
-const localeReport = {};
-let baselineKeys = null;
-for (const name of localeFiles) {
-  const mod = await import(pathToFileURL(join(localesDir, name)).href);
-  const pack = mod.default || Object.values(mod).find(v => v && typeof v === 'object');
-  const keys = new Set([
-    ...Object.keys(pack?.entries || {}),
-    ...Object.keys(pack?.uiEntries || {})
-  ]);
-  if (!baselineKeys || keys.size > baselineKeys.size) baselineKeys = keys;
-  localeReport[name] = keys.size;
-}
-assert.ok(localeFiles.length >= 10, `Expected >=10 locale files, found ${localeFiles.length}`);
+const localeMod = await import(pathToFileURL(join(localesDir, 'index.mjs')).href);
+assert.deepEqual([...localeMod.SUPPORTED_LANGUAGES], ['zh-CN', 'zh-TW', 'en'], 'AG Forge must stay lean trilingual (zh-CN/zh-TW/en)');
+const extraLocaleFiles = readdirSync(localesDir).filter(name => name.endsWith('.mjs') && name !== 'index.mjs');
+assert.deepEqual(extraLocaleFiles, [], `Unexpected bulky foreign locale files: ${extraLocaleFiles.join(', ')}`);
+const localeFiles = ['index.mjs'];
+const localeReport = { supported: localeMod.SUPPORTED_LANGUAGES };
+const baselineKeys = new Set(localeMod.SUPPORTED_LANGUAGES);
 
 // 5. Compliance: pure ASCII filenames, MIT notices, no duplicate root skills/ag-host-bridge, no personal paths
 assert.equal(existsSync(join(REPO_ROOT, 'skills', 'ag-host-bridge')), false, 'Duplicate root skills/ag-host-bridge should not exist');

@@ -30,7 +30,7 @@
     ['Controls whether terminal commands require your approval before running.','控制终端命令在运行前是否需要你批准。'],['Outside of folders file access policy','工作目录外文件访问策略'],['Configures how the agent tries to access files outside of its working folders.','设置智能体访问工作目录以外文件时的策略。'],
     ['Commands Outside Sandbox','沙盒外命令'],['MCP Tools','MCP 工具'],['Terminal sandbox is not supported in this environment','当前环境不支持终端沙盒'],['Disabled by organization policy','已被组织策略禁用'],['managed by your organization','由你所在的组织管理'],
     ['Configure global allowed and denied resource permissions.','设置全局允许和拒绝的资源权限。'],['Manually customize individual settings.','手动自定义各项详细设置。'],
-    ['Background Tasks','后台任务'],['Subagents','子智能体'],['Side Questions','侧边对话'],['Goals','目标'],['Documents','文档'],['Links','链接'],['Modified Files','已修改文件'],['Uploads','上传文件'],['Customize Sections','自定义显示项'],
+    ['Background Tasks','后台任务'],['Subagents','子智能体'],['Side Questions','侧边对话'],['Goals','目标'],['Documents','文档'],['Links','链接'],['Modified Files','已修改文件'],['Uploads','上传文件'],['Customize Sections','自定义显示项'],['Customize Sidebar','自定义侧栏'],['Show plan','查看计划'],['Hide plan','收起计划'],
     ['Edit Conversation Title','编辑会话标题'],['Rename Conversation','重命名会话'],['Conversation name','会话名称'],['New Conversation Button','新建会话按钮'],['Which workspace the New Conversation button and keyboard shortcut start you in.','设置点击“新建会话”按钮或使用快捷键时默认进入的工作区。'],
     ['New Workspace','新建工作区'],['No Project','不关联项目'],['Last Workspace','上次使用的工作区'],['Create a new workspace from your first message.','根据你的第一条消息自动创建新工作区。'],['Start without a workspace, for general questions.','不关联工作区，适用于日常提问。'],['Reuse your last workspace.','继续使用上一次的工作区。'],
     ['Workspaces','工作区列表'],['Labs','实验室'],['Try out early-stage features before they ship. These may be changed or removed at any time. These features are experimental, and we make no guarantees about performance or functionality.','抢先体验尚在早期阶段的功能。这些实验性功能可能随时调整或移除，不保证性能或稳定性。']
@@ -727,6 +727,9 @@
     if((m=text.match(/^Opening (.+)'s conversation needs the app\.$/)))return `打开 ${m[1]} 的会话需要在客户端中操作。`;
     if((m=text.match(/^Copied “(.+)”\. Paste it to the coordinator and say what you want changed\.$/)))return `已复制“${m[1]}”，可粘贴给协调者说明你想修改的内容。`;
     if((m=text.match(/^over (\d+[smhd](?:\s+\d+[smhd])?)$/)))return `跨度 ${m[1]}`;
+    if((m=text.match(/^Turn (\d+) of (\d+)$/i)))return `第 ${m[1]} / ${m[2]} 轮`;
+    if((m=text.match(/^(\d+)\/(\d+) steps?\.\s*Show plan$/i)))return `${m[1]}/${m[2]} 步 | 查看计划`;
+    if((m=text.match(/^(\d+)\/(\d+) steps?\.\s*Hide plan$/i)))return `${m[1]}/${m[2]} 步 | 收起计划`;
     if((m=text.match(/^Price per 1M tokens \(([A-Z]{3})\)$/)))return `每百万 Token 单价 (${m[1]})`;
     if((m=text.match(/^Priced (\d+) \/ (\d+) requests$/)))return `已定价 ${m[1]} / ${m[2]} 次请求`;
     return null;
@@ -746,7 +749,7 @@
     if (leavingWithBase) {
       const base = Object.hasOwn(pack.entries, leavingWithBase[1]) ? pack.entries[leavingWithBase[1]] : (Object.hasOwn(pack.entries, `${leavingWithBase[1]}.`) ? pack.entries[`${leavingWithBase[1]}.`] : null);
       const tail = base ? dynamicText(leavingWithBase[2], pack) : null;
-      if (base && tail) return `${base.replace(/[.。]$/, '')}${language === 'ja' ? '。' : '. '}${tail}`;
+      if (base && tail) return `${base.replace(/[.。]$/, '')}. ${tail}`;
     }
     return null;
   }
@@ -770,81 +773,17 @@
     return language==='zh-TW'?tw(source):source;
   };
   const uiText=(zh,en,language)=>language==='zh-CN'?zh:language==='zh-TW'?tw(zh):translation(en,language,true)||en;
-  function ruPlural(n, one, few, many) {
-    const abs = Math.abs(Number(n)) || 0, mod10 = abs % 10, mod100 = abs % 100;
-    return mod10 === 1 && mod100 !== 11 ? one : mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14) ? few : many;
-  }
-  function formatDuration(raw, compact = false, lang = 'fr') {
+  function formatDuration(raw, compact = false, lang = 'en') {
     let out = String(raw || '').trim();
-    if (lang === 'ja') {
-      out = out
-        .replace(/(\d+)\s*(?:days?|d\b)/gi, '$1日')
-        .replace(/(\d+)\s*(?:hours?|h\b)/gi, '$1時間')
-        .replace(/(\d+)\s*(?:minutes?|m\b)/gi, '$1分')
-        .replace(/(\d+)\s*(?:seconds?|s\b)/gi, '$1秒');
-      return out.replace(/,\s*|\band\b/gi, ' ').replace(/\s+/g, compact ? '' : ' ').trim();
-    }
-    if (lang === 'ko') {
-      out = out
-        .replace(/(\d+)\s*(?:days?|d\b)/gi, '$1일')
-        .replace(/(\d+)\s*(?:hours?|h\b)/gi, '$1시간')
-        .replace(/(\d+)\s*(?:minutes?|m\b)/gi, '$1분')
-        .replace(/(\d+)\s*(?:seconds?|s\b)/gi, '$1초');
-      return out.replace(/,\s*|\band\b/gi, ' ').replace(/\s+/g, ' ').trim();
-    }
-    if (lang === 'de') {
-      out = compact
-        ? out.replace(/(\d+)\s*(?:days?|d\b)/gi, '$1 T').replace(/(\d+)\s*(?:hours?|h\b)/gi, '$1 Std.').replace(/(\d+)\s*(?:minutes?|m\b)/gi, '$1 Min.').replace(/(\d+)\s*(?:seconds?|s\b)/gi, '$1 Sek.')
-        : out.replace(/(\d+)\s*days?/gi, (_, n) => `${n} ${n === '1' ? 'Tag' : 'Tage'}`).replace(/(\d+)\s*hours?/gi, (_, n) => `${n} ${n === '1' ? 'Stunde' : 'Stunden'}`).replace(/(\d+)\s*minutes?/gi, (_, n) => `${n} ${n === '1' ? 'Minute' : 'Minuten'}`).replace(/(\d+)\s*seconds?/gi, (_, n) => `${n} ${n === '1' ? 'Sekunde' : 'Sekunden'}`).replace(/(\d+)\s*d\b/g, '$1 T').replace(/(\d+)\s*h\b/g, '$1 Std.').replace(/(\d+)\s*m\b/g, '$1 Min.').replace(/(\d+)\s*s\b/g, '$1 Sek.');
-      return out.replace(/,\s*|\band\b/gi, ' ').replace(/\s+/g, ' ').trim();
-    }
-    if (lang === 'es' || lang === 'pt-BR') {
-      out = compact
-        ? out.replace(/(\d+)\s*(?:days?|d\b)/gi, '$1d').replace(/(\d+)\s*(?:hours?|h\b)/gi, '$1h').replace(/(\d+)\s*(?:minutes?|m\b)/gi, '$1m').replace(/(\d+)\s*(?:seconds?|s\b)/gi, '$1s')
-        : out.replace(/(\d+)\s*days?/gi, (_, n) => `${n} ${lang === 'pt-BR' ? (n === '1' ? 'dia' : 'dias') : (n === '1' ? 'día' : 'días')}`).replace(/(\d+)\s*hours?/gi, (_, n) => `${n} ${n === '1' ? 'hora' : 'horas'}`).replace(/(\d+)\s*minutes?/gi, (_, n) => `${n} ${n === '1' ? 'minuto' : 'minutos'}`).replace(/(\d+)\s*seconds?/gi, (_, n) => `${n} ${n === '1' ? 'segundo' : 'segundos'}`).replace(/(\d+)\s*d\b/g, '$1 d').replace(/(\d+)\s*h\b/g, '$1 h').replace(/(\d+)\s*m\b/g, '$1 min').replace(/(\d+)\s*s\b/g, '$1 s');
-      return out.replace(/,\s*|\band\b/gi, ' ').replace(/\s+/g, ' ').trim();
-    }
-    if (lang === 'ru') {
-      out = compact
-        ? out.replace(/(\d+)\s*(?:days?|d\b)/gi, '$1д').replace(/(\d+)\s*(?:hours?|h\b)/gi, '$1ч').replace(/(\d+)\s*(?:minutes?|m\b)/gi, '$1м').replace(/(\d+)\s*(?:seconds?|s\b)/gi, '$1с')
-        : out.replace(/(\d+)\s*days?/gi, (_, n) => `${n} ${ruPlural(n, 'день', 'дня', 'дней')}`).replace(/(\d+)\s*hours?/gi, (_, n) => `${n} ${ruPlural(n, 'час', 'часа', 'часов')}`).replace(/(\d+)\s*minutes?/gi, (_, n) => `${n} ${ruPlural(n, 'минута', 'минуты', 'минут')}`).replace(/(\d+)\s*seconds?/gi, (_, n) => `${n} ${ruPlural(n, 'секунда', 'секунды', 'секунд')}`).replace(/(\d+)\s*d\b/g, '$1 д').replace(/(\d+)\s*h\b/g, '$1 ч').replace(/(\d+)\s*m\b/g, '$1 мин').replace(/(\d+)\s*s\b/g, '$1 с');
-      return out.replace(/,\s*|\band\b/gi, ' ').replace(/\s+/g, ' ').trim();
-    }
-    if (lang === 'vi') {
-      out = compact
-        ? out.replace(/(\d+)\s*(?:days?|d\b)/gi, '$1ng').replace(/(\d+)\s*(?:hours?|h\b)/gi, '$1g').replace(/(\d+)\s*(?:minutes?|m\b)/gi, '$1p').replace(/(\d+)\s*(?:seconds?|s\b)/gi, '$1s')
-        : out.replace(/(\d+)\s*(?:days?|d\b)/gi, '$1 ngày').replace(/(\d+)\s*(?:hours?|h\b)/gi, '$1 giờ').replace(/(\d+)\s*(?:minutes?|m\b)/gi, '$1 phút').replace(/(\d+)\s*(?:seconds?|s\b)/gi, '$1 giây');
-      return out.replace(/,\s*|\band\b/gi, ' ').replace(/\s+/g, ' ').trim();
-    }
-    if (lang === 'tr') {
-      out = compact
-        ? out.replace(/(\d+)\s*(?:days?|d\b)/gi, '$1g').replace(/(\d+)\s*(?:hours?|h\b)/gi, '$1sa').replace(/(\d+)\s*(?:minutes?|m\b)/gi, '$1dk').replace(/(\d+)\s*(?:seconds?|s\b)/gi, '$1sn')
-        : out.replace(/(\d+)\s*(?:days?|d\b)/gi, '$1 gün').replace(/(\d+)\s*(?:hours?|h\b)/gi, '$1 saat').replace(/(\d+)\s*(?:minutes?|m\b)/gi, '$1 dakika').replace(/(\d+)\s*(?:seconds?|s\b)/gi, '$1 saniye');
-      return out.replace(/,\s*|\band\b/gi, ' ').replace(/\s+/g, ' ').trim();
-    }
-    if (lang === 'th') {
-      out = compact
-        ? out.replace(/(\d+)\s*(?:days?|d\b)/gi, '$1 วัน').replace(/(\d+)\s*(?:hours?|h\b)/gi, '$1 ชม.').replace(/(\d+)\s*(?:minutes?|m\b)/gi, '$1 น.').replace(/(\d+)\s*(?:seconds?|s\b)/gi, '$1 วิ')
-        : out.replace(/(\d+)\s*(?:days?|d\b)/gi, '$1 วัน').replace(/(\d+)\s*(?:hours?|h\b)/gi, '$1 ชั่วโมง').replace(/(\d+)\s*(?:minutes?|m\b)/gi, '$1 นาที').replace(/(\d+)\s*(?:seconds?|s\b)/gi, '$1 วินาที');
-      return out.replace(/,\s*|\band\b/gi, ' ').replace(/\s+/g, ' ').trim();
-    }
     if (compact) {
       out = out
-        .replace(/(\d+)\s*d\b/g, '$1j')
-        .replace(/(\d+)\s*h\b/g, '$1h')
-        .replace(/(\d+)\s*m\b/g, '$1m')
-        .replace(/(\d+)\s*s\b/g, '$1s')
-        .replace(/(\d+)\s*days?/gi, '$1j')
+        .replace(/(\d+)\s*days?/gi, '$1d')
         .replace(/(\d+)\s*hours?/gi, '$1h')
         .replace(/(\d+)\s*minutes?/gi, '$1m')
         .replace(/(\d+)\s*seconds?/gi, '$1s');
     } else {
       out = out
-        .replace(/(\d+)\s*days?/gi, (_, n) => `${n} ${n === '1' ? 'jour' : 'jours'}`)
-        .replace(/(\d+)\s*hours?/gi, (_, n) => `${n} ${n === '1' ? 'heure' : 'heures'}`)
-        .replace(/(\d+)\s*minutes?/gi, (_, n) => `${n} ${n === '1' ? 'minute' : 'minutes'}`)
-        .replace(/(\d+)\s*seconds?/gi, (_, n) => `${n} ${n === '1' ? 'seconde' : 'secondes'}`)
-        .replace(/(\d+)\s*d\b/g, '$1 j')
+        .replace(/(\d+)\s*d\b/g, '$1 d')
         .replace(/(\d+)\s*h\b/g, '$1 h')
         .replace(/(\d+)\s*m\b/g, '$1 min')
         .replace(/(\d+)\s*s\b/g, '$1 s');
@@ -852,13 +791,13 @@
     return out.replace(/,\s*|\band\b/gi, ' ').replace(/\s+/g, ' ').trim();
   }
 
-  function formatPattern(template, match, lang = 'fr') {
+  function formatPattern(template, match, lang = 'en') {
     if (typeof template === 'string') return template.replace(/\$(\d+)/g, (_, i) => match[i] || '');
     if ('group' in template) return match[template.group] || '';
     if (template.parts) return template.parts.map(part => formatPattern(part, match, lang)).join('');
     if (template.equals) return formatPattern(template.equals[0], match, lang) === formatPattern(template.equals[1], match, lang);
     if ('when' in template) return formatPattern(formatPattern(template.when, match, lang) ? template.yes : template.no, match, lang);
-    if (template.plural) return ruPlural(formatPattern(template.plural, match, lang), template.one, template.few, template.many);
+    if (template.plural) return String(template.many ?? template.one ?? '');
     if (template.duration) return formatDuration(formatPattern(template.duration, match, lang), template.compact, lang);
     return formatPattern(template.replace, match, lang).replace(new RegExp('\\b' + template.word + '\\b'), template.with);
   }
@@ -1179,11 +1118,23 @@
       if(children&&typeof children.length==='number'&&children.length>0){let out='';for(let i=0;i<children.length;i++)out+=originalText(children[i]);return out;}
       return String(target.textContent||'');
     }
+    function nativeUiAlreadyLocalized(targetLang){
+      if(!targetLang||targetLang==='en')return false;
+      try{
+        const raw=typeof chrome!=='undefined'&&typeof chrome?.i18n?.getUILanguage==='function'?String(chrome.i18n.getUILanguage()||''):'';
+        if(!raw)return false;
+        const norm=raw.trim().replaceAll('_','-').toLowerCase();
+        if(!norm||norm==='en'||norm.startsWith('en-'))return false;
+        if(targetLang==='zh-CN')return norm==='zh'||norm==='zh-cn'||norm.startsWith('zh-hans');
+        if(targetLang==='zh-TW')return norm==='zh-tw'||norm==='zh-hk'||norm.startsWith('zh-hant');
+        return norm===targetLang.toLowerCase();
+      }catch{return false;}
+    }
     function rescan(){
       if(disposed)return;
       previousCustom=undefined;
       initialized=true;
-      if(language==='en'){
+      if(language==='en'||nativeUiAlreadyLocalized(language)){
         ensureObserving(false);
         if(originals.size||attrs.size)restoreAllTracked();
         return;
@@ -1194,8 +1145,8 @@
     function apply(next,persist=true,force=false){const changed=language!==next;language=next;if(changed&&persist){try{localStorage.setItem('agy-powertools-language',language);}catch{}}if(changed||force||!initialized){rescan();}}
     function dispose(){disposed=true;ensureObserving(false);restoreAllTracked();}
     initialized=true;
-    if(language!=='en'){scan(document.body||document);ensureObserving(true);}
-    return{apply,rescan,dispose,originalText,get language(){return language;}};
+    if(language!=='en'&&!nativeUiAlreadyLocalized(language)){scan(document.body||document);ensureObserving(true);}
+    return{apply,rescan,dispose,originalText,nativeUiAlreadyLocalized,get language(){return language;}};
   }
   globalThis.__agyLocalization?.dispose();
   globalThis.__agyI18n={t,tAttr,uiText,localizer};

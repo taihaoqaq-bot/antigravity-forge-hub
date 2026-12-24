@@ -2,6 +2,29 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
+## [v2.4.0] - 2026-12-24
+
+### Added & Compatible（Antigravity v2.40-v2.43.1 全兼容、Gemini Helium 支持与原生语言礼让）
+- **全面适配 Antigravity v2.40-v2.43.1 客户端内核（`lib/native-host.mjs` + `lib/native-cache.mjs` + `lib/native-bindings.js` + `lib/native-ui.js`）**：
+  - 兼容 v2.40/v2.41+ 切换至本机 `http://127.0.0.1` / `localhost` 与 `https://` 双协议回环源（严格拒绝非回环域），修复页面 target 识别与主包读取失败；
+  - 兼容 `CompactTooltip` 组件重命名与最新侧栏内部结构，新增兼容性失败计数与断路器（`__agyCompatibilityBlocked` / `recordCompatFailure`），防止客户端版本演进时陷入重复注入循环；
+  - 补全 v2.43 新增 UI 词条与动态模式翻译，并支持检测 `chrome.i18n.getUILanguage()`：当客户端已启用匹配的原生界面语言时自动礼让，杜绝重复 DOM 改写。
+- **支持 Gemini Helium 与无版本号模型归并计费（`lib/pricing.mjs` + `lib/dashboard.mjs`）**：补齐 `gemini-4-helium` 官方基准费率与 `Orchestrator (Gemini 4 Helium)` / `Orchestrator (Helium)` 看板归并规则，并将 `gemini-(carbon|argon|neon|helium|hydrogen)` 无版本号显示名统一映射至对应 `gemini-4-*` 定价条目。
+
+### Changed & Slimmed（彻底移除 5 大原生重复冲突模块与 10 份外语巨包，净减 41k+ 行）
+- **移除与 Antigravity 原生能力重叠的 5 大冲突模块（`lib/native-ui.js` + `lib/native-panels.js` + `lib/settings.mjs` + `lib/native-host.mjs` + `lib/package.mjs`）**：
+  - 从源码底层彻底移除 `theme-presets`（护眼主题预设）、`native-sidebar-monitor`（左侧栏状态分组与流光）、`branch-session` / `fork-session` / `responseBranch`（独立分支技能与按钮）、`keepTurnOutline`（对话轮次大纲）、`efficientIO` 以及 `OverviewPinButton` / `composerWorkingBeam` / `composerQuotaHalo` 及其遗留 WebGL Shader 与死 CSS 样式，统一交还 Antigravity 官方原生主题、原生 `Fork conversation`、原生侧栏与原生大纲；
+  - 修复精简过程中引发的 `ReferenceError: overviewHostPanel is not defined` 作用域回归，并同步清理 `package.mjs` 打包清单（补全 `fast/`、`scripts/ag-run.cmd`、`lib/host-guard.mjs`、`lib/session-hook.mjs` 并移除已删除的旧 Python Hook 名称）。
+- **语言包极致瘦身为简/繁/英三语（`lib/locales/index.mjs` + `lib/native-i18n.js` + `scripts/check_repo_quality.mjs`）**：下线 10 份高体积外语包与对应格式化死分支，保留 `zh-CN` / `zh-TW` / `en` 三语核心词库，显著降低插件体积与渲染进程加载开销；同步更新全仓文档、`plugin.json`、`package.json`、`marketplace.json` 与 `SECURITY.md` 去除全部过时描述。
+
+### Fixed（Windows `agy-node.exe` 中文路径韧性自愈与批处理/诊断全链路加固）
+- **根治原厂 `agy-node.cmd` 在中文/非 ASCII 用户路径下的解析故障（`host/maintain.ps1` + `lib/lifecycle.mjs` + `lib/forge-doctor.mjs` + `skills/ag-host-bridge/scripts/host_doctor.py`）**：
+  - 自动探测 `%APPDATA%\Antigravity\bin\agy-node.exe` 与 `agy-node.cmd` 健康状态，当检测到非 ASCII 用户目录、损坏/旧版 `agy-node.exe` 或 `agy-node.cmd` 报错（如 `'ELECTRON_RUN_AS_NODE' is not recognized`）时，自动从 `%AG_TOOLS_ROOT%\codegraph\current\node.exe` 或纯 ASCII 路径独立 `node.exe`（`>=22.13`）原子复制部署为 `agy-node.exe`（客户端重启不覆写，含符号链接拦截与部署后校验失败清理）；
+  - 修复 `host_doctor.py` 在 `py -X utf8` 下读取中文 Windows GBK 报错触发 `UnicodeDecodeError` 的阻断缺陷，补充 `encoding="utf-8", errors="replace"`、`CREATE_NO_WINDOW`、路径字符校验与 `>=22.13` 版本门控；
+  - 修复 `host/maintain.ps1` 在 Windows PowerShell 5.1 / pwsh 7 下带空格路径被 `cmd.exe` 引号截断及损坏 `agy-node.exe` 穿透误判的问题，并清理存量中点字符；
+  - 加固 `scripts/ag-run.cmd`、`scripts/run-python-hook.cmd` 与 `scripts/relaunch-antigravity.cmd`：统一转为严格 **CRLF** 行尾与 `DisableDelayedExpansion`，在探活子程序内通过 `setlocal`/`endlocal` 隔离 `ELECTRON_RUN_AS_NODE` 泄漏，升级已验证缓存标记为 `cmd2|` 使旧版脏 `cmd|` 缓存自动重探自愈，并完善重启器逐级降级链。
+- **新增全量静态作用域与文档一致性回归门禁（`tests/static-scope-and-docs.test.mjs` + `tests/agy-node-resilience.test.mjs` + `tests/v233-compat-patches.test.mjs`）**：新增全文件自由变量与同作用域 TDZ 静态扫描回归测试（杜绝误删声明引发前端黑屏崩溃）、文档/清单死引用校验，以及 `agy-node` GBK 容错、脏缓存自愈、损坏 `.exe` 触发与 Gemini Helium 归并单元测试。
+
 ## [v2.3.7] - 2026-12-10
 
 ### Fixed（彻底根除右上角快捷概览按钮与第三方按钮来回交错闪烁）

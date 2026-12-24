@@ -843,7 +843,7 @@ function Invoke-InstallContextViewer {
     Write-Log '检测到旧版重复宿主汉化叠加，正在执行单引擎去重重装...'
   }
 
-  $modeTag = if ($Settings.localizationMode -eq 'plugin') { '纯插件汉化' } else { '去重模式·仅社区汉化' }
+  $modeTag = if ($Settings.localizationMode -eq 'plugin') { '纯插件汉化' } else { '去重模式-仅社区汉化' }
   $cliPath = Join-Path $cvDir 'cli.js'
   Write-Log "正在安装/优化顶端监控插件 antigravity-context-viewer v$targetVer（$modeTag）..."
   $stamp = [guid]::NewGuid().ToString('N')
@@ -1014,7 +1014,7 @@ function Write-StatusFiles {
           }
         }
         if ($hasPendingUpdates) {
-          $fgText = "$fgText·有新版"
+          $fgText = "$fgText (有新版)"
         }
       }
     } elseif ($cgNodeReady -and $grReady) {
@@ -2376,6 +2376,183 @@ function Save-ToolchainStatusObject {
   }
 }
 
+function Test-NodeBinarySupported {
+  param([string]$NodeExePath)
+  if (-not $NodeExePath -or -not (Test-Path -LiteralPath $NodeExePath)) { return $null }
+  try {
+    $ver = (& $NodeExePath -v 2>$null | Select-Object -First 1)
+    if ($LASTEXITCODE -ne 0 -or -not $ver) { return $null }
+    $verText = ([string]$ver).Trim()
+    if ($verText -match '^v?(\d+)\.(\d+)') {
+      $maj = [int]$Matches[1]
+      $min = [int]$Matches[2]
+      if ($maj -gt 22 -or ($maj -eq 22 -and $min -ge 13)) { return $verText }
+    }
+  } catch {}
+  return $null
+}
+
+function Get-WindowsAgyNodeStatus {
+  $appData = $env:APPDATA
+  $userProfile = $env:USERPROFILE
+  $nonAscii = (($userProfile -match '[^\x00-\x7F]') -or ($appData -match '[^\x00-\x7F]'))
+  if (-not $appData) {
+    return @{
+      healthy              = $null
+      nonAsciiProfile      = $nonAscii
+      exeExists            = $false
+      cmdExists            = $false
+      activeRunner         = $null
+      version              = $null
+      electronRunAsNodeBug = $false
+      repaired             = $false
+      source               = $null
+    }
+  }
+  $binDir = Join-Path $appData 'Antigravity\bin'
+  $exePath = Join-Path $binDir 'agy-node.exe'
+  $cmdPath = Join-Path $binDir 'agy-node.cmd'
+  $exeExists = Test-Path -LiteralPath $exePath
+  $cmdExists = Test-Path -LiteralPath $cmdPath
+
+  if (-not $exeExists -and -not $cmdExists) {
+    return @{
+      healthy              = $null
+      nonAsciiProfile      = $nonAscii
+      exeExists            = $false
+      cmdExists            = $false
+      activeRunner         = $null
+      version              = $null
+      electronRunAsNodeBug = $false
+      repaired             = $false
+      source               = $null
+    }
+  }
+
+  if ($exeExists) {
+    $exeVer = Test-NodeBinarySupported -NodeExePath $exePath
+    return @{
+      healthy              = [bool]$exeVer
+      nonAsciiProfile      = $nonAscii
+      exeExists            = $true
+      cmdExists            = $cmdExists
+      activeRunner         = 'agy-node.exe'
+      version              = $exeVer
+      electronRunAsNodeBug = $false
+      repaired             = $false
+      source               = $null
+    }
+  }
+
+  $cmdVer = $null
+  $cmdSupported = $false
+  $electronBug = $false
+  if ($cmdExists -and ($cmdPath -notmatch '[\r\n]')) {
+    try {
+      $rawOut = (& $cmdPath -v 2>&1 | Out-String)
+      if ($rawOut -match 'ELECTRON_RUN_AS_NODE') { $electronBug = $true }
+      if ($LASTEXITCODE -eq 0 -and $rawOut -match '(v?(\d+)\.(\d+)\.\d+)') {
+        $cmdVer = $Matches[1]
+        $maj = [int]$Matches[2]
+        $min = [int]$Matches[3]
+        $cmdSupported = ($maj -gt 22 -or ($maj -eq 22 -and $min -ge 13))
+      }
+    } catch {}
+  }
+
+  $cmdHealthy = ($null -ne $cmdVer) -and $cmdSupported -and (-not $electronBug) -and (-not $nonAscii)
+  return @{
+    healthy              = $cmdHealthy
+    nonAsciiProfile      = $nonAscii
+    exeExists            = $false
+    cmdExists            = $true
+    activeRunner         = 'agy-node.cmd'
+    version              = $cmdVer
+    electronRunAsNodeBug = $electronBug
+    repaired             = $false
+    source               = $null
+  }
+}
+
+function Ensure-WindowsAgyNodeRuntime {
+  $st = Get-WindowsAgyNodeStatus
+  if ($st.healthy -eq $true) { return $st }
+  if (-not $env:APPDATA) { return $st }
+
+  $binDir = Join-Path $env:APPDATA 'Antigravity\bin'
+  $exePath = Join-Path $binDir 'agy-node.exe'
+
+  # 在非 ASCII 用户目录、已有损坏/旧版 agy-node.exe 或原厂 agy-node.cmd 探测异常时补齐/覆盖 agy-node.exe（客户端重启不会覆写 .exe）
+  if (-not ($st.nonAsciiProfile -or $st.electronRunAsNodeBug -or ($st.exeExists -and -not $st.healthy) -or ($st.cmdExists -and -not $st.healthy))) {
+    return $st
+  }
+
+  $candidates = @()
+  $cgNode = Join-Path $CodeGraphCurrent 'node.exe'
+  if ($cgNode -match '^[\x20-\x7E]+$' -and (Test-Path -LiteralPath $cgNode)) {
+    $candidates += $cgNode
+  }
+  try {
+    $whereOut = (& where.exe node.exe 2>$null)
+    if ($LASTEXITCODE -eq 0 -and $whereOut) {
+      foreach ($line in @($whereOut)) {
+        $p = ([string]$line).Trim()
+        if ($p -and $p -match '^[\x20-\x7E]+$' -and $p -match '(?:^|[\\/])node\.exe$' -and (Test-Path -LiteralPath $p)) {
+          $candidates += $p
+        }
+      }
+    }
+  } catch {}
+
+  $picked = $null
+  $seen = @{}
+  foreach ($cand in $candidates) {
+    $key = $cand.ToLowerInvariant()
+    if ($seen.ContainsKey($key)) { continue }
+    $seen[$key] = $true
+    if (Test-NodeBinarySupported -NodeExePath $cand) {
+      $picked = $cand
+      break
+    }
+  }
+  if (-not $picked) {
+    Write-Log '检测到 agy-node 运行时存在非 ASCII / LF 批处理异常，但未找到纯 ASCII 路径的独立 node.exe (>=22.13) 可用于补齐 agy-node.exe。' 'WARN'
+    return $st
+  }
+
+  $tmpPath = $null
+  try {
+    if (Test-Path -LiteralPath $exePath) {
+      $item = Get-Item -LiteralPath $exePath -Force -ErrorAction SilentlyContinue
+      if ($item -and ($item.Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+        Write-Log '跳过写入 agy-node.exe：目标路径为符号链接/重解析点。' 'WARN'
+        return $st
+      }
+    }
+    New-Item -ItemType Directory -Force -Path $binDir | Out-Null
+    $tmpPath = Join-Path $binDir (".agy-node." + [Guid]::NewGuid().ToString('N') + '.tmp')
+    Copy-Item -LiteralPath $picked -Destination $tmpPath -Force
+    Move-Item -LiteralPath $tmpPath -Destination $exePath -Force
+    $after = Get-WindowsAgyNodeStatus
+    if ($after.healthy -eq $true) {
+      $after.repaired = $true
+      $after.source = $picked
+      Write-Log "已自动部署 agy-node.exe ($($after.version)) 至 $exePath（来源：$picked），修复内置 chrome_devtools 等 MCP 启动异常。"
+      return $after
+    }
+    try {
+      if (Test-Path -LiteralPath $exePath) { Remove-Item -LiteralPath $exePath -Force -ErrorAction SilentlyContinue }
+    } catch {}
+    Write-Log "自动部署 agy-node.exe 后校验未通过，已清理无效目标文件：$exePath" 'WARN'
+  } catch {
+    Write-Log ("自动部署 agy-node.exe 失败：" + $_.Exception.Message) 'WARN'
+    try {
+      if ($tmpPath -and (Test-Path -LiteralPath $tmpPath)) { Remove-Item -LiteralPath $tmpPath -Force -ErrorAction SilentlyContinue }
+    } catch {}
+  }
+  return $st
+}
+
 function Invoke-SyncForge {
   Write-Log '开始检查并同步 AI 工程套件（Forge Hub + CodeGraph + Graphify 档位 1 + ag-forge strict 校验）...'
   Optimize-UnifiedModulesConfig | Out-Null
@@ -2399,6 +2576,7 @@ function Invoke-SyncForge {
     }
   }
   $cg = Sync-CodeGraphToolchain
+  $agyNode = Ensure-WindowsAgyNodeRuntime
   $gr = Sync-GraphifyToolchain
   $cvInfo = Get-CurrentContextViewerSnapshot
   $val = Test-ForgePluginStrict
@@ -2412,6 +2590,7 @@ function Invoke-SyncForge {
     forgeHub      = $hub
     contextViewer = $cvInfo
     codegraph     = $cg
+    agyNode       = $agyNode
     graphify      = $gr
     agForge       = $val
     updatePolicy  = $policy
@@ -2426,7 +2605,7 @@ function Invoke-SyncForge {
   }
   Save-ToolchainStatusObject -StatusObj $statusObj
   Write-StatusFiles
-  Write-Log ("AI 工程套件检查/同步完成：ForgeHub=v$($hub.version) | CodeGraph=$($cg.installed)(v$($cg.version)) | Graphify=$($gr.installed)(v$($gr.version)) | ag-forge校验=$($val.strictValid)")
+  Write-Log ("AI 工程套件检查/同步完成：ForgeHub=v$($hub.version) | CodeGraph=$($cg.installed)(v$($cg.version)) | Graphify=$($gr.installed)(v$($gr.version)) | agy-node=$($agyNode.healthy) | ag-forge校验=$($val.strictValid)")
   $pendingNames = @()
   foreach ($pair in @(@('ForgeHub', $hub), @('context-viewer', $cvInfo), @('CodeGraph', $cg), @('Graphify', $gr))) {
     if ($pair[1] -and $pair[1].updateAvailable) {
@@ -2443,6 +2622,7 @@ function Invoke-CheckUpdatesOnly {
   $hub = Sync-ForgeHubRelease
   $cv = Update-ContextViewerFromGitHub
   $cg = Sync-CodeGraphToolchain
+  $agyNode = Get-WindowsAgyNodeStatus
   $gr = Sync-GraphifyToolchain
   $val = Test-ForgePluginStrict
   $px = Get-UnifiedProxyInfo
@@ -2455,6 +2635,7 @@ function Invoke-CheckUpdatesOnly {
     forgeHub      = $hub
     contextViewer = $cv
     codegraph     = $cg
+    agyNode       = $agyNode
     graphify      = $gr
     agForge       = $val
     updatePolicy  = $policy

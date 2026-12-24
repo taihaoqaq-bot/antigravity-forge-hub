@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal DisableDelayedExpansion
 for %%I in ("%~dp0..") do set "AG_PLUGIN_DIR=%%~fI"
 set "MODE=%~1"
 if "%MODE%"=="" exit /b 1
@@ -78,6 +78,8 @@ if "%CACHED_LINE%"=="" goto :probe_runtime
 for /f "tokens=1,* delims=|" %%A in ("%CACHED_LINE%") do set "CACHED_KIND=%%A"& set "CACHED_PATH=%%B"
 if "%CACHED_PATH%"=="" goto :probe_runtime
 if not exist "%CACHED_PATH%" goto :probe_runtime
+if /i "%CACHED_KIND%"=="cmd" goto :probe_runtime
+if /i "%CACHED_KIND%"=="cmd2" if exist "%APPDATA%\Antigravity\bin\agy-node.exe" goto :probe_runtime
 set "RUNNER_KIND=%CACHED_KIND%"
 set "RUNNER=%CACHED_PATH%"
 goto :exec_runner
@@ -88,7 +90,8 @@ if exist "%TOOLS_ROOT%\codegraph\current\node.exe" call :try_node "%TOOLS_ROOT%\
 if defined RUNNER goto :save_cache
 if exist "%APPDATA%\Antigravity\bin\agy-node.exe" call :try_node "%APPDATA%\Antigravity\bin\agy-node.exe"
 if defined RUNNER goto :save_cache
-if exist "%APPDATA%\Antigravity\bin\agy-node.cmd" set "RUNNER=%APPDATA%\Antigravity\bin\agy-node.cmd"& set "RUNNER_KIND=cmd"& goto :save_cache
+if exist "%APPDATA%\Antigravity\bin\agy-node.cmd" call :try_cmd "%APPDATA%\Antigravity\bin\agy-node.cmd"
+if defined RUNNER goto :save_cache
 if exist "%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe" set "RUNNER=%LOCALAPPDATA%\Programs\antigravity\Antigravity.exe"& set "RUNNER_KIND=electron"& goto :save_cache
 if exist "%ProgramFiles%\Antigravity\Antigravity.exe" set "RUNNER=%ProgramFiles%\Antigravity\Antigravity.exe"& set "RUNNER_KIND=electron"& goto :save_cache
 if exist "%ProgramFiles(x86)%\Antigravity\Antigravity.exe" set "RUNNER=%ProgramFiles(x86)%\Antigravity\Antigravity.exe"& set "RUNNER_KIND=electron"& goto :save_cache
@@ -100,6 +103,14 @@ if defined RUNNER exit /b 0
 if not errorlevel 1 set "RUNNER=%~1"& set "RUNNER_KIND=node"
 exit /b 0
 
+:try_cmd
+if defined RUNNER exit /b 0
+setlocal
+call "%~1" -e "const p=process.versions.node.split('.').map(Number);process.exit(p[0]>22||(p[0]===22&&p[1]>=13)?0:1)" >nul 2>&1
+if errorlevel 1 endlocal & exit /b 0
+endlocal & set "RUNNER=%~1"& set "RUNNER_KIND=cmd2"
+exit /b 0
+
 :save_cache
 if "%LOCALAPPDATA%"=="" goto :exec_runner
 if not exist "%CACHE_DIR%" mkdir "%CACHE_DIR%" >nul 2>&1
@@ -107,6 +118,7 @@ if not exist "%CACHE_DIR%" mkdir "%CACHE_DIR%" >nul 2>&1
 goto :exec_runner
 
 :exec_runner
+if /i "%RUNNER_KIND%"=="cmd2" goto :exec_cmd
 if /i "%RUNNER_KIND%"=="cmd" goto :exec_cmd
 if /i "%RUNNER_KIND%"=="electron" set "ELECTRON_RUN_AS_NODE=1"
 "%RUNNER%" "%ENTRY%"%EXTRA_ARGS%

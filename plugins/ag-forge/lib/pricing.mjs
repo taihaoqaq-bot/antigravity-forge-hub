@@ -9,6 +9,7 @@ const baseline = [
   { model: 'gemini-4-carbon', input:2, cache:.1, output:10, until:'2026-12-01', next:{input:4,cache:.2,output:20} },
   { model: 'gemini-4-argon', input:2, cache:.1, output:10, until:'2026-12-01', next:{input:4,cache:.2,output:20} },
   { model: 'gemini-4-neon', input:3, cache:.15, output:15 },
+  { model: 'gemini-4-helium', input:2, cache:.1, output:10 },
   { model: 'gemini-4-hydrogen', input:1.5, cache:.075, output:7.5 }
 ].map(r=>({...r,source:SOURCE,verifiedAt}));
 const flashBaseline = [
@@ -28,13 +29,16 @@ function pricingKey(request) {
     const gFlash = raw.match(/gemini[\s-]*(\d+(?:\.\d+)?)[\s-]*flash(?<lite>[\s-]+lite)?/i);
     if (gFlash) return `gemini-${gFlash[1]}-flash${gFlash.groups.lite ? '-lite' : ''}`;
     if (/hydrogen/i.test(raw)) return 'gemini-4-hydrogen';
+    if (/helium/i.test(raw)) return 'gemini-4-helium';
     if (/neon/i.test(raw)) return 'gemini-4-neon';
     if (/argon/i.test(raw)) return 'gemini-4-argon';
     if (/carbon/i.test(raw)) return 'gemini-4-carbon';
     if (request?.role === 'execution') return 'gemini-4-hydrogen';
     return 'gemini-4-carbon';
   }
-  return modelKey(raw);
+  const key = modelKey(raw);
+  if (/^gemini-(?:carbon|argon|neon|helium|hydrogen)(?=-|$)/.test(key)) return key.replace(/^gemini-/, 'gemini-4-');
+  return key;
 }
 export function resolveRate(rate, { pricingMode = 'promo', date } = {}) {
   if (!rate) return null;

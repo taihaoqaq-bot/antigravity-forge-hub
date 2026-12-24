@@ -5,7 +5,9 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import socket
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -102,8 +104,168 @@ def read_log_warnings(log_path: Path, max_lines: int = 5) -> list[str]:
         return [f"log read error: {exc}"]
 
 
+def _has_non_ascii(value: str | Path | None) -> bool:
+    return any(ord(ch) > 127 for ch in str(value or ""))
+
+
+def _parse_node_version(raw: str) -> str | None:
+    m = re.search(r"v?(\d+\.\d+\.\d+)", str(raw or ""))
+    if not m:
+        return None
+    return "v" + m.group(1)
+
+
+def _version_at_least(ver: str | None, min_major: int = 22, min_minor: int = 13) -> bool:
+    if not ver:
+        return False
+    m = re.match(r"^v?(\d+)\.(\d+)", ver.strip())
+    if not m:
+        return False
+    maj, minor = int(m.group(1)), int(m.group(2))
+    return maj > min_major or (maj == min_major and minor >= min_minor)
+
+
+def check_agy_node_runtime(app_data: Path, user_home: Path) -> dict[str, Any]:
+    if sys.platform != "win32":
+        return {
+            "present": False,
+            "nonAsciiProfile": False,
+            "exeExists": False,
+            "cmdExists": False,
+            "activeRunner": None,
+            "version": None,
+            "healthy": None,
+            "electronRunAsNodeBug": False,
+            "error": None,
+        }
+
+    bin_dir = app_data / "Antigravity" / "bin"
+    exe_path = bin_dir / "agy-node.exe"
+    cmd_path = bin_dir / "agy-node.cmd"
+    exe_exists = exe_path.exists()
+    cmd_exists = cmd_path.exists()
+    non_ascii = _has_non_ascii(user_home) or _has_non_ascii(app_data)
+    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+
+    if not exe_exists and not cmd_exists:
+        return {
+            "present": False,
+            "nonAsciiProfile": non_ascii,
+            "exeExists": False,
+            "cmdExists": False,
+            "activeRunner": None,
+            "version": None,
+            "healthy": None,
+            "electronRunAsNodeBug": False,
+            "error": None,
+        }
+
+    if exe_exists:
+        try:
+            proc = subprocess.run(
+                [str(exe_path), "-v"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                creationflags=creationflags,
+                timeout=5,
+                check=False,
+            )
+            combined = f"{proc.stdout or ''}\n{proc.stderr or ''}".strip()
+            ver = _parse_node_version(combined)
+            ok = proc.returncode == 0 and _version_at_least(ver)
+            return {
+                "present": True,
+                "nonAsciiProfile": non_ascii,
+                "exeExists": True,
+                "cmdExists": cmd_exists,
+                "activeRunner": "agy-node.exe",
+                "version": ver,
+                "healthy": ok,
+                "electronRunAsNodeBug": False,
+                "error": None if ok else (combined[:200] or f"exit={proc.returncode}"),
+            }
+        except Exception as exc:
+            return {
+                "present": True,
+                "nonAsciiProfile": non_ascii,
+                "exeExists": True,
+                "cmdExists": cmd_exists,
+                "activeRunner": "agy-node.exe",
+                "version": None,
+                "healthy": False,
+                "electronRunAsNodeBug": False,
+                "error": str(exc)[:200],
+            }
+
+    cmd_str = str(cmd_path)
+    if '"' in cmd_str or "\r" in cmd_str or "\n" in cmd_str:
+        return {
+            "present": True,
+            "nonAsciiProfile": non_ascii,
+            "exeExists": False,
+            "cmdExists": True,
+            "activeRunner": "agy-node.cmd",
+            "version": None,
+            "healthy": False,
+            "electronRunAsNodeBug": False,
+            "error": "invalid characters in agy-node.cmd path",
+        }
+
+    try:
+        proc = subprocess.run(
+            f'cmd.exe /d /s /c ""{cmd_str}" -v"',
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            creationflags=creationflags,
+            timeout=5,
+            check=False,
+        )
+        combined = f"{proc.stdout or ''}\n{proc.stderr or ''}".strip()
+        electron_bug = "ELECTRON_RUN_AS_NODE" in combined
+        ver = _parse_node_version(combined)
+        ok = proc.returncode == 0 and _version_at_least(ver) and not electron_bug and not non_ascii
+        err = None
+        if not ok:
+            if electron_bug:
+                err = "ELECTRON_RUN_AS_NODE batch parse failure in agy-node.cmd"
+            elif non_ascii:
+                err = "non-ASCII user path without agy-node.exe shim"
+            elif ver is not None and not _version_at_least(ver):
+                err = f"unsupported Node version in agy-node.cmd: {ver}"
+            else:
+                err = combined[:200] or f"exit={proc.returncode}"
+        return {
+            "present": True,
+            "nonAsciiProfile": non_ascii,
+            "exeExists": False,
+            "cmdExists": True,
+            "activeRunner": "agy-node.cmd",
+            "version": ver,
+            "healthy": ok,
+            "electronRunAsNodeBug": electron_bug,
+            "error": err,
+        }
+    except Exception as exc:
+        return {
+            "present": True,
+            "nonAsciiProfile": non_ascii,
+            "exeExists": False,
+            "cmdExists": True,
+            "activeRunner": "agy-node.cmd",
+            "version": None,
+            "healthy": False,
+            "electronRunAsNodeBug": False,
+            "error": str(exc)[:200],
+        }
+
+
 def collect_report() -> dict[str, Any]:
     local_app = Path(os.environ.get("LOCALAPPDATA", Path.home() / "AppData/Local"))
+    app_data = Path(os.environ.get("APPDATA", Path.home() / "AppData/Roaming"))
     user_home = Path.home()
     tools_root = get_tools_root()
 
@@ -154,6 +316,7 @@ def collect_report() -> dict[str, Any]:
     cg_node = tools_root / "codegraph" / "current" / "node.exe"
     gr_exe = tools_root / "uv-tools" / "graphifyy" / "Scripts" / "graphify.exe"
     forge_manifest = gemini_cfg / "plugins" / "ag-forge" / "plugin.json"
+    agy_node = check_agy_node_runtime(app_data, user_home)
 
     available_updates: list[dict[str, Any]] = []
     if toolchain:
@@ -207,6 +370,10 @@ def collect_report() -> dict[str, Any]:
     if not rehydrate_hook_ok:
         recommendations.append(
             "Global ~/.gemini/config/hooks.json lacks enabled post-compact-rehydrate: run .bat [6] or [1]."
+        )
+    if agy_node.get("present") and agy_node.get("healthy") is False:
+        recommendations.append(
+            "Antigravity agy-node runtime is broken (non-ASCII path / LF agy-node.cmd breaks chrome_devtools MCP): run .bat option [9] (or [1]) to deploy agy-node.exe."
         )
     if (
         not cg_node.exists()
@@ -262,6 +429,7 @@ def collect_report() -> dict[str, Any]:
             "agyInTargetProcesses": "agy.exe" in ((app_proxy or {}).get("target_processes") or []),
             "errors": [e for e in (app_proxy_err,) if e],
         },
+        "agyNode": agy_node,
         "forgeToolchain": {
             "codegraphNodeExists": cg_node.exists(),
             "graphifyExeExists": gr_exe.exists(),
@@ -285,6 +453,7 @@ def render_markdown(report: dict[str, Any]) -> str:
     m = report["maintenance"]
     c = report["contextViewer"]
     p = report["proxyNoTun"]
+    a = report.get("agyNode") or {}
     f = report["forgeToolchain"]
 
     lines = [
@@ -293,6 +462,7 @@ def render_markdown(report: dict[str, Any]) -> str:
         f"- **Localization & Guard**: applied `{m['appliedVersion']}`, mode=`{m['localizationMode']}`, autoRestart=`{m['autoRestartAfterLocalize']}`, waitingHash=`{m['waitingHash']}`, failed=`{m['failedCount']}`",
         f"- **Context Viewer**: v`{c['meterVersion']}`, pluginChinese=`{c['chineseEnabled']}`, promptTier=`{c['enhancePromptTier']}`, rehydrateModule=`{c['rehydrateModuleEnabled']}`, globalRehydrateHook=`{c['globalRehydrateHookEnabled']}`",
         f"- **No-TUN Proxy**: enabled=`{p['enabled']}`, url=`{p['proxyUrl']}`, tcpReachable=`{p['tcpReachable']}`, loopbackBypass=`{p['hasLoopbackBypass']}`, version.dll=`{p['versionDllPresent']}`, agyTargeted=`{p['agyInTargetProcesses']}`",
+        f"- **agy-node Runtime**: healthy=`{a.get('healthy')}`, runner=`{a.get('activeRunner')}`, version=`{a.get('version')}`, exeExists=`{a.get('exeExists')}`, nonAsciiProfile=`{a.get('nonAsciiProfile')}`",
         f"- **AI Forge Toolchain**: codegraphNode=`{f['codegraphNodeExists']}`, graphifyExe=`{f['graphifyExeExists']}`, agForgePlugin=`{f['agForgePluginExists']}`, strictValid=`{(f.get('agForge') or {}).get('strictValid')}`",
     ]
     if report.get("availableUpdates"):

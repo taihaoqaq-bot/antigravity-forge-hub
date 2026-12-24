@@ -1,4 +1,4 @@
-import { existsSync,mkdirSync,readFileSync,writeFileSync,renameSync,rmSync,readdirSync,lstatSync,statSync,realpathSync,unlinkSync,openSync,closeSync,cpSync,rmdirSync } from 'node:fs';
+import { existsSync,mkdirSync,readFileSync,writeFileSync,copyFileSync,renameSync,rmSync,readdirSync,lstatSync,statSync,realpathSync,unlinkSync,openSync,closeSync,cpSync,rmdirSync } from 'node:fs';
 import { join,resolve,relative,dirname,isAbsolute } from 'node:path';
 import { homedir } from 'node:os';
 import { randomUUID } from 'node:crypto';
@@ -218,27 +218,44 @@ function probeVersion(result) {
   if (typeof result === 'string') return result;
   return String(result?.version ?? result?.stdout ?? '');
 }
+function isCmdProbeHealthy(result) {
+  const versionText = probeVersion(result).trim();
+  if (!probeSucceeded(result)) return false;
+  if (/ELECTRON_RUN_AS_NODE/i.test(versionText)) return false;
+  return isSupportedNodeVersion(versionText);
+}
 export function resolveWindowsSidecarNodeCommand({
   platform = process.platform,
   env = process.env,
   home = homedir(),
   execPath = process.execPath,
   probeNode = defaultProbeNode,
-  findNodeInPath = defaultFindNodeInPath
+  findNodeInPath = defaultFindNodeInPath,
+  exists = existsSync
 } = {}) {
   if (platform !== 'win32') return { patched: false, command: 'node', reason: 'non-windows' };
   const appData = getEnvValue(env, 'APPDATA');
   const userProfile = getEnvValue(env, 'USERPROFILE');
-  const sidecarPath = appData ? join(appData, 'Antigravity', 'bin', 'agy-node.cmd') : null;
+  const binDir = appData ? join(appData, 'Antigravity', 'bin') : null;
+  const exePath = binDir ? join(binDir, 'agy-node.exe') : null;
+  const sidecarPath = binDir ? join(binDir, 'agy-node.cmd') : null;
   const nonAsciiTrigger = [home, userProfile, appData].some(hasNonAscii);
   let brokenAgyNodeTrigger = false;
-  if (!nonAsciiTrigger && sidecarPath && existsSync(sidecarPath)) {
-    try {
-      const result = probeNode(sidecarPath);
-      const versionText = probeVersion(result).trim();
-      brokenAgyNodeTrigger = !probeSucceeded(result) || (versionText.length > 0 && !parseNodeVersion(versionText));
-    } catch {
-      brokenAgyNodeTrigger = true;
+  if (!nonAsciiTrigger) {
+    if (exePath && exists(exePath)) {
+      try {
+        const result = probeNode(exePath);
+        brokenAgyNodeTrigger = !probeSucceeded(result) || !isSupportedNodeVersion(probeVersion(result));
+      } catch {
+        brokenAgyNodeTrigger = true;
+      }
+    } else if (sidecarPath && exists(sidecarPath)) {
+      try {
+        const result = probeNode(sidecarPath);
+        brokenAgyNodeTrigger = !isCmdProbeHealthy(result);
+      } catch {
+        brokenAgyNodeTrigger = true;
+      }
     }
   }
   if (!nonAsciiTrigger && !brokenAgyNodeTrigger) {
@@ -254,6 +271,11 @@ export function resolveWindowsSidecarNodeCommand({
       if (isAsciiNodePath(candidate)) candidates.push(candidate);
     }
   } catch {}
+  const toolsRoot = (getEnvValue(env, 'AG_TOOLS_ROOT') || 'C:\\Tools').trim().replace(/[\\/]+$/, '');
+  if (toolsRoot) {
+    const toolsNode = join(toolsRoot, 'codegraph', 'current', 'node.exe');
+    if (isAsciiNodePath(toolsNode) && exists(toolsNode)) candidates.push(toolsNode);
+  }
   const seen = new Set();
   for (const candidate of candidates) {
     const key = candidate.toLowerCase();
@@ -271,8 +293,82 @@ export function resolveWindowsSidecarNodeCommand({
     command: 'node',
     reason: 'node-not-found',
     trigger,
-    warning: '检测到 Windows 用户目录包含非 ASCII 字符或 Antigravity 的 agy-node.cmd 无法正常执行，但未找到可用的纯 ASCII 路径 Node.js（>= 22.13）。请将 Node.js 22.13 或更高版本安装到纯 ASCII 路径（例如 C:\\Program Files\\nodejs\\），然后重新安装插件。'
+    warning: '检测到 Windows 用户目录包含非 ASCII 字符或 Antigravity 的 agy-node 运行时无法正常执行，但未找到可用的纯 ASCII 路径 Node.js（>= 22.13）。请将 Node.js 22.13 或更高版本安装到纯 ASCII 路径（例如 C:\\Program Files\\nodejs\\），然后重新安装插件。'
   };
+}
+export function ensureWindowsAgyNodeShim({
+  platform = process.platform,
+  env = process.env,
+  home = homedir(),
+  sourceCommand = '',
+  probeNode = defaultProbeNode,
+  exists = existsSync,
+  copyFile = copyFileSync
+} = {}) {
+  if (platform !== 'win32') return { repaired: false, reason: 'non-windows', targetPath: null };
+  const appData = getEnvValue(env, 'APPDATA');
+  const userProfile = getEnvValue(env, 'USERPROFILE');
+  if (!appData) return { repaired: false, reason: 'missing-appdata', targetPath: null };
+  const binDir = join(appData, 'Antigravity', 'bin');
+  const targetPath = join(binDir, 'agy-node.exe');
+  const cmdPath = join(binDir, 'agy-node.cmd');
+  const nonAsciiTrigger = [home, userProfile, appData].some(hasNonAscii);
+
+  let brokenExeTrigger = false;
+  if (exists(targetPath)) {
+    try {
+      const current = probeNode(targetPath);
+      if (probeSucceeded(current) && isSupportedNodeVersion(probeVersion(current))) {
+        return { repaired: false, reason: 'already-healthy', targetPath };
+      }
+      brokenExeTrigger = true;
+    } catch {
+      brokenExeTrigger = true;
+    }
+  }
+
+  let brokenCmdTrigger = false;
+  if (!nonAsciiTrigger && !brokenExeTrigger && exists(cmdPath)) {
+    try {
+      const result = probeNode(cmdPath);
+      brokenCmdTrigger = !isCmdProbeHealthy(result);
+    } catch {
+      brokenCmdTrigger = true;
+    }
+  }
+  if (!nonAsciiTrigger && !brokenExeTrigger && !brokenCmdTrigger) {
+    return { repaired: false, reason: 'not-needed', targetPath };
+  }
+
+  const source = typeof sourceCommand === 'string' ? sourceCommand.trim() : '';
+  if (!isAsciiNodePath(source) || !exists(source)) {
+    return { repaired: false, reason: 'source-unavailable', targetPath };
+  }
+  if (safeLstat(targetPath)?.isSymbolicLink()) {
+    return { repaired: false, reason: 'symlink-refused', targetPath };
+  }
+
+  const tmpPath = join(binDir, `.agy-node-${randomUUID()}.tmp`);
+  try {
+    mkdirSync(binDir, { recursive: true });
+    copyFile(source, tmpPath);
+    if (existsSync(tmpPath)) renameSync(tmpPath, targetPath);
+    const verified = probeNode(targetPath);
+    if (!probeSucceeded(verified) || !isSupportedNodeVersion(probeVersion(verified))) {
+      try { if (existsSync(targetPath)) unlinkSync(targetPath); } catch {}
+      return { repaired: false, reason: 'verify-failed', targetPath };
+    }
+    return {
+      repaired: true,
+      reason: 'deployed-agy-node-exe',
+      trigger: brokenExeTrigger ? 'broken-agy-node-exe' : (nonAsciiTrigger ? 'non-ascii-path' : 'broken-agy-node'),
+      sourceCommand: source,
+      targetPath
+    };
+  } catch (error) {
+    try { if (existsSync(tmpPath)) unlinkSync(tmpPath); } catch {}
+    return { repaired: false, reason: 'copy-failed', targetPath, error: error?.message || String(error) };
+  }
 }
 function patchStagedSidecar(stage, receipt, command) {
   if (!command || command === 'node') return;
@@ -457,6 +553,8 @@ export async function installPlugin({source,bundle,crossVersion=false,home=homed
         }catch{}
       }
       if(!skipLauncherConfig){try{launcherResult=configureLaunchers({home:paths.home,dataDir:paths.data});}catch{}}
+      let agyNodeRepair=null;
+      if(sidecarNode.patched){try{agyNodeRepair=ensureWindowsAgyNodeShim({platform,env,home:paths.home,sourceCommand:sidecarNode.command,...(probeNode?{probeNode}:{})});}catch{}}
       if(!retainBackup&&moved)removeTree(paths.root,assertPinnedPath(paths,dirname(backup)));
       try{
         const statePath=assertPinnedPath(paths,join(paths.data,'update-state.json'));
@@ -466,7 +564,7 @@ export async function installPlugin({source,bundle,crossVersion=false,home=homed
         }
       }catch{}
       clearMarker();
-      return{version:payload.version,destination:paths.installed,backup:moved&&retainBackup?backup:null,restartRequired:!verify,replacement:inPlace?'in-place':'directory',...(sidecarNode.warning?{sidecarNodeWarning:sidecarNode.warning}:{}),...(process.platform==='darwin'?{removedLegacyMacApps:launcherResult?.removedLegacyMacApps||[]}:{})};
+      return{version:payload.version,destination:paths.installed,backup:moved&&retainBackup?backup:null,restartRequired:!verify,replacement:inPlace?'in-place':'directory',...(sidecarNode.warning?{sidecarNodeWarning:sidecarNode.warning}:{}),...(agyNodeRepair?.repaired?{agyNodeRepaired:agyNodeRepair.targetPath}:{}),...(process.platform==='darwin'?{removedLegacyMacApps:launcherResult?.removedLegacyMacApps||[]}:{})};
     }catch(error){
       if(!disabled)throw error;
       setPlugin(paths,{...previous,enabled:false});await stop(assertPinnedPath(paths,runtime)).catch(()=>{});

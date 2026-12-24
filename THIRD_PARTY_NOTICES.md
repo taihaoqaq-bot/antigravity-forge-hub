@@ -6,7 +6,7 @@
 
 | 组件 | 上游仓库 | 协议 | 角色与归属说明 |
 | :--- | :--- | :---: | :--- |
-| **Agy Powertools** | [`WhiteBr1ck/agy-powertools`](https://github.com/WhiteBr1ck/agy-powertools) | `MIT` | 原生界面注入引擎、13 语本地化、本地用量看板、5h/周额度双环、免 TUN 代理与无损会话分支（`Copyright (c) 2026 WhiteBr1ck and contributors`） |
+| **Agy Powertools** | [`WhiteBr1ck/agy-powertools`](https://github.com/WhiteBr1ck/agy-powertools) | `MIT` | 原生界面注入引擎、简/繁/英三语本地化、本地用量看板、5h/周额度双环与免 TUN 代理（`Copyright (c) 2026 WhiteBr1ck and contributors`） |
 | **agy-fast** (`v0.3.4`) | [`INK-Q/agy-fast`](https://github.com/INK-Q/agy-fast) | `MIT` | 内置批处理加速 MCP 服务器（`batch_search`、`quick_outline`、`read_slices`、`apply_edits`、`run_checks`）与 `SessionStart` 极速工作区快照（`Copyright (c) 2026 agy-fast contributors`，保留完整 `plugins/ag-forge/fast/LICENSE`） |
 
 ## 2. 运行时按需拉取的第三方集成

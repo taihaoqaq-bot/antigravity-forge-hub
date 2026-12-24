@@ -1,17 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import http from 'node:http';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
-import { nativeSource } from '../plugins/ag-forge/lib/native-host.mjs';
+import { isHubTarget, nativeSource } from '../plugins/ag-forge/lib/native-host.mjs';
+import { readLocalBundle } from '../plugins/ag-forge/lib/native-cache.mjs';
 import { getLocalePack, SUPPORTED_LANGUAGES } from '../plugins/ag-forge/lib/locales/index.mjs';
 import { buildCleanTargetEnv, runRelaunchWorkerCli } from '../plugins/ag-forge/lib/relaunch-worker.mjs';
 import { renderAuxPaneHtml } from '../plugins/ag-forge/lib/sidecar-ui.mjs';
 import { parseUpdateFocus, readProgress } from '../plugins/ag-forge/lib/progress.mjs';
 import { createPricingStore, estimateCost } from '../plugins/ag-forge/lib/pricing.mjs';
 import { createQuotaTracker } from '../plugins/ag-forge/lib/quota.mjs';
+import { modelIdentity } from '../plugins/ag-forge/lib/dashboard.mjs';
+import { collectPackage } from '../plugins/ag-forge/lib/package.mjs';
 
 test('v2.3.3 P1-A: nativeSource compiles cleanly, hooks nativeContextMenu, and tracks renderHealthy', () => {
   const src = nativeSource('https://127.0.0.1:42100', ['HC', 'Uy'], {
@@ -25,10 +30,12 @@ test('v2.3.3 P1-A: nativeSource compiles cleanly, hooks nativeContextMenu, and t
   assert.ok(src.includes("options?.path||'/ag-forge'"), 'AG Forge /ag-forge route factory must be preserved');
 });
 
-test('v2.3.3 P1-B: i18n localizes v2.38/2.39 start-screen greetings, personas, and Fork menu across all 13 languages', () => {
+test('v2.43 P1-B: i18n stays lean trilingual, localizes v2.43 labels/patterns, and yields when native chrome.i18n matches', () => {
   const i18nSrc = readFileSync(new URL('../plugins/ag-forge/lib/native-i18n.js', import.meta.url), 'utf8');
+  let mockNativeLocale = 'en';
   const sandbox = {
     globalThis: {},
+    chrome: { i18n: { getUILanguage: () => mockNativeLocale } },
     document: {
       body: null,
       createTreeWalker: () => ({ nextNode: () => null }),
@@ -42,21 +49,18 @@ test('v2.3.3 P1-B: i18n localizes v2.38/2.39 start-screen greetings, personas, a
   sandbox.__agyInitialSettings = { enabled: true, language: 'zh-CN' };
   vm.runInNewContext(i18nSrc, sandbox);
 
+  assert.deepEqual([...SUPPORTED_LANGUAGES], ['zh-CN', 'zh-TW', 'en']);
+  assert.equal(getLocalePack('fr'), null);
   assert.equal(sandbox.__agyI18n.t('Fork in Current Folder', 'zh-CN'), '在当前文件夹创建分支');
   assert.equal(sandbox.__agyI18n.t('Fork in New Git Worktree', 'zh-CN'), '在新 Git 工作树创建分支');
+  assert.equal(sandbox.__agyI18n.t('Customize Sidebar', 'zh-CN'), '自定义侧栏');
+  assert.equal(sandbox.__agyI18n.t('Turn 113 of 113', 'zh-CN'), '第 113 / 113 轮');
+  assert.equal(sandbox.__agyI18n.t('3/3 steps. Show plan', 'zh-CN'), '3/3 步 | 查看计划');
 
-  // Verify 10 foreign locale packs all carry homeScreen & Fork & partialPricing translations
-  const foreignLangs = SUPPORTED_LANGUAGES.filter(l => !['zh-CN', 'zh-TW', 'en'].includes(l));
-  assert.equal(foreignLangs.length, 10);
-  for (const lang of foreignLangs) {
-    const pack = getLocalePack(lang);
-    assert.ok(pack?.entries?.['Build me a web app'], `${lang} missing Build me a web app`);
-    assert.ok(pack?.entries?.['Welcome back. Where should we pick up?'], `${lang} missing static greeting`);
-    assert.ok(pack?.entries?.["Good to see you, $1. What's next?"], `${lang} missing personalized greeting`);
-    assert.ok(pack?.entries?.['Fork in Current Folder'], `${lang} missing Fork in Current Folder`);
-    assert.ok(pack?.entries?.['Fork in New Git Worktree'], `${lang} missing Fork in New Git Worktree`);
-    assert.ok(pack?.uiEntries?.['The estimate excludes a few unpriced requests.'], `${lang} missing partial pricing note`);
-  }
+  assert.equal(sandbox.__agyLocalization.nativeUiAlreadyLocalized('zh-CN'), false);
+  mockNativeLocale = 'zh-CN';
+  assert.equal(sandbox.__agyLocalization.nativeUiAlreadyLocalized('zh-CN'), true);
+  assert.equal(sandbox.__agyLocalization.nativeUiAlreadyLocalized('en'), false);
 });
 
 test('v2.3.3 P1-C: relaunch-worker double-forks on AGY_RELAUNCH_DETACH_SELF and scrubs case-mixed proxy env', async () => {
@@ -193,8 +197,22 @@ test('v2.3.3 P2-B: pricing distinguishes flash vs flash-lite and quota handles p
     const rates = store.get().rates;
     const flashCost = estimateCost({ model: 'Gemini 3.5 Flash', inputTokens: 1_000_000, cacheReadTokens: 0, outputTokens: 0 }, rates);
     const liteCost = estimateCost({ model: 'Gemini 3.5 Flash Lite', inputTokens: 1_000_000, cacheReadTokens: 0, outputTokens: 0 }, rates);
+    const heliumCost = estimateCost({ model: 'Gemini Helium High', inputTokens: 1_000_000, cacheReadTokens: 0, outputTokens: 0 }, rates);
+    const orchHeliumCost = estimateCost({ model: 'Orchestrator (Helium)', inputTokens: 1_000_000, cacheReadTokens: 0, outputTokens: 0 }, rates);
+    const neonBareCost = estimateCost({ model: 'Gemini Neon Extra High', inputTokens: 1_000_000, cacheReadTokens: 0, outputTokens: 0 }, rates);
     assert.equal(flashCost, 1.5);
     assert.equal(liteCost, 0.3);
+    assert.equal(heliumCost, 2);
+    assert.equal(orchHeliumCost, 2);
+    assert.equal(neonBareCost, 3);
+    assert.deepEqual(modelIdentity('Orchestrator (Gemini 4 Helium)'), { id: 'gemini-pro-orchestrator-helium', effort: '' });
+    assert.deepEqual(modelIdentity('Orchestrator (Gemini Helium)'), { id: 'gemini-pro-orchestrator-helium', effort: '' });
+
+    const bundle = collectPackage(fileURLToPath(new URL('../plugins/ag-forge', import.meta.url)));
+    const paths = new Set(bundle.files.map(f => f.path));
+    assert.ok(paths.has('fast/mcp-server.mjs'), 'collectPackage must include fast/mcp-server.mjs');
+    assert.ok(paths.has('scripts/ag-run.cmd'), 'collectPackage must include scripts/ag-run.cmd');
+    assert.ok(!paths.has('scripts/hook_host_guard.py'), 'collectPackage must not include retired Python hooks');
 
     const tracker = createQuotaTracker(dir);
     const t0 = 1_750_000_000_000;
@@ -267,4 +285,311 @@ test('v2.3.6: restores AG Forge QuickPopover and titlebarQuickPanel without thir
     || uiSrc.includes("const auraState = !showAura\r\n        ? null\r\n        : isRunningNow\r\n          ? 'running'\r\n          : 'completed';"),
     'composer status aura must stay green (completed) whenever idle/not running'
   );
+});
+
+test('v2.40/2.41 compat: isHubTarget and readLocalBundle support loopback http & https while rejecting non-loopback', async () => {
+  assert.equal(isHubTarget({ type: 'page', title: 'Workspace - Antigravity', url: 'http://127.0.0.1:55662/c/abc' }), true);
+  assert.equal(isHubTarget({ type: 'page', title: 'Workspace - Antigravity', url: 'https://127.0.0.1:42100/c/abc' }), true);
+  assert.equal(isHubTarget({ type: 'page', title: 'Workspace - Antigravity', url: 'http://localhost:55662/ag-forge' }), true);
+  assert.equal(isHubTarget({ type: 'page', title: 'Evil - Antigravity', url: 'https://example.com/c/abc' }), false);
+  assert.equal(isHubTarget({ type: 'page', title: 'File - Antigravity', url: 'file:///C:/index.html' }), false);
+
+  assert.throws(() => readLocalBundle('https://example.com'), /只支持本机界面/);
+
+  const server = http.createServer((req, res) => {
+    if (req.url === '/main.js') {
+      res.writeHead(200, { 'content-type': 'application/javascript', etag: '"v240"' });
+      res.end('function demo(){return 1;}');
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const { port } = server.address();
+    const res = await readLocalBundle(`http://127.0.0.1:${port}`);
+    assert.equal(res.status, 200);
+    assert.equal(res.source, 'function demo(){return 1;}');
+    assert.equal(res.headers.etag, '"v240"');
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
+test('v2.41 compat: native-bindings supports CompactTooltip + localized sidebarItems and nativeSource blocks compat re-inject loops', () => {
+  const bindingsSrc = readFileSync(new URL('../plugins/ag-forge/lib/native-bindings.js', import.meta.url), 'utf8');
+  const buildCtx = ({ tooltipName = 'CompactTooltip', legacySidebar = false, includeBothTooltips = false } = {}) => {
+    const tooltip = () => null;
+    tooltip.displayName = tooltipName;
+    const extras = {};
+    if (includeBothTooltips) {
+      const legacyTip = () => null;
+      legacyTip.displayName = 'CompactTooltipBaseUi';
+      extras.LegacyTip = legacyTip;
+    }
+    const cloneFn = () => ({});
+    const sidebarFn = legacySidebar
+      ? () => ({ onlyShowFirstFewConvos: 1, key: 'show-more-1', label: 'See all (3)' })
+      : () => ({ onlyShowFirstFewConvos: 1, key: 'show-more-1', type:"show-more" });
+    const ctx = vm.createContext({
+      React: {},
+      createFileRoute: () => opts => opts,
+      HC: () => ({ defaultOpen: 1, matchTriggerWidth: 1, disableMobileSheet: 1 }),
+      IC: () => ({ startDragTracking: 1, tag: 'popover-trigger-element', asChild: 1 }),
+      JC: () => ({ arrowNavigable: 1, matchTriggerWidth: 1, scrollContainerClassName: 1 }),
+      KC: () => ({ asChild: 1, isMobile: 1, setIsOpen: 1 }),
+      GC: () => ({ tooltipPlace: 1, secondaryAction: 1, id: 'main-row-trigger' }),
+      Uy: () => ({ paddingClassName: 1, computedAriaLabel: 1, asChild: 1 }),
+      XP: () => ({ onCheckedChange: 1, 'aria-describedby': 1, role:"switch" }),
+      UP: ({label:l}) => ({ l, rightElement: 1, extraContent: 1, descriptionId: 1 }),
+      QJc: ({label:l,placeholder:p,onChange:c}) => ({ l, p, c, rightElement: 1, extraContent: 1, descriptionId: 1 }),
+      TP: () => 'agy-card bg-transparent rounded-xl border border-border overflow-hidden divide-y divide-border',
+      VP: () => ({ headerRight: 1, defaultCollapsed: 1, forceExpanded: 1 }),
+      dq: ({name:n}) => ({ n, cls: 'google-symbols', Icon: 1 }),
+      k0: ({trigger:t}) => ({ t, triggerVisible: 1, onCollapseComplete: 1, defaultExpanded: 1 }),
+      NewTip: tooltip,
+      kT: () => ({ ownsHighlight: 1, onHighlightExit: 1, onSearchQueryChange: 1 }),
+      lT: () => ({ asChild: 1, openOnHover: 1, closeDelay: 1, attr: "data-no-drag" }),
+      mT: () => ({ collisionBoundary: 1, pad: 1, alignOffset: 1, keepMounted: 1 }),
+      nT: () => ({ highlighted: 1, selected: 1, action: 1, description: 1, managedHighlight: 1 }),
+      HU: x => x?.sourceTrajectoryStepInfo?.stepIndex,
+      cloneFn,
+      resolveFn: (a, checkpointConfig=void 0) => { const x=cloneFn(schemaObj.CascadeConfigSchema,a); return [lookupCustomModelInfo, customModelInfoOverride, checkpointConfig, x]; },
+      segmentFn: () => ({ getStepRendererConfig: 1, hasBeenCollapsed: 1, leadingSteps: 1 }),
+      menuFn: function m(a,{onRenameClick:r,onRestoreClick:s,onCreateGroup:g}){return [a,r,s,g];},
+      schemaObj: { CascadeConfigSchema: {} },
+      sidebarFn,
+      Wb: () => { const o = Object.create(null); o.$typeName='x'; return [o.members, 'oneof']; },
+      IJ: s => ({ _dirtyElements: 1, _dirtyLeaves: 1, _parsed: !0, v: JSON.parse(s) }),
+      LN: x => JSON.stringify({ version:1, contextScope: x, chunk: { case: 1 } }),
+      ...extras
+    });
+    // Ensure IJ and LN source text matches exact minified markers
+    ctx.IJ = new Function('s', 's._dirtyElements;s._dirtyLeaves;s._parsed=!0;return JSON.parse(s);');
+    ctx.LN = new Function('x', 'return JSON.stringify({version:1,contextScope:x,chunk:x.chunk.case});');
+    ctx.globalThis = ctx;
+    vm.runInContext(bindingsSrc, ctx);
+    return ctx.__agyResolveNativeBindings();
+  };
+
+  const r241 = buildCtx({ tooltipName: 'CompactTooltip', legacySidebar: false });
+  assert.equal(r241.names.Sy, 'NewTip');
+  assert.equal(r241.names.UP, 'UP');
+  assert.equal(r241.names.menu, undefined);
+  assert.equal(r241.names.sidebarItems, undefined);
+
+  const rBoth = buildCtx({ tooltipName: 'CompactTooltip', legacySidebar: true, includeBothTooltips: true });
+  assert.equal(rBoth.names.Sy, 'LegacyTip');
+
+  const src = nativeSource('http://127.0.0.1:55662', ['HC', 'Uy'], { settingsObj: { enabled: true, language: 'zh-CN' } });
+  assert.doesNotThrow(() => new vm.Script(src), 'nativeSource with http loopback origin must compile cleanly');
+  assert.ok(src.includes('__agyCompatibilityBlocked'), 'nativeSource must guard against compat error re-inject loops');
+  assert.ok(src.includes('recordCompatFailure'), 'nativeSource must record compat failure counts');
+});
+
+test('v2.43 native deduplication: removed conflicting theme presets, sidebar monitor, responseBranch, keepTurnOutline, and efficientIO at source', () => {
+  const uiSrc = readFileSync(new URL('../plugins/ag-forge/lib/native-ui.js', import.meta.url), 'utf8');
+  const panelsSrc = readFileSync(new URL('../plugins/ag-forge/lib/native-panels.js', import.meta.url), 'utf8');
+  const settingsSrc = readFileSync(new URL('../plugins/ag-forge/lib/settings.mjs', import.meta.url), 'utf8');
+  const hostSrc = readFileSync(new URL('../plugins/ag-forge/lib/native-host.mjs', import.meta.url), 'utf8');
+
+  for (const sym of [
+    'uiThemePreset',
+    '__agyThemePresets',
+    'native-sidebar-monitor',
+    'sidebarRunningGroup',
+    'sidebarRunningBeam',
+    'sidebarProjectLimit',
+    'responseBranch',
+    'ResponseActions',
+    'keepTurnOutline',
+    'efficientIO',
+    'composerWorkingBeam',
+    'composerQuotaHalo',
+    'OverviewPinButton',
+    'pinOverview'
+  ]) {
+    assert.ok(!uiSrc.includes(sym), `native-ui.js must not contain ${sym}`);
+    assert.ok(!panelsSrc.includes(sym), `native-panels.js must not contain ${sym}`);
+    assert.ok(!settingsSrc.includes(sym), `settings.mjs must not contain ${sym}`);
+    assert.ok(!hostSrc.includes(sym), `native-host.mjs must not contain ${sym}`);
+  }
+  assert.ok(uiSrc.includes('const AURA_PALETTES =') && uiSrc.includes('function buildRoundedCardPath('), 'ComposerStatusAura helpers must remain defined');
+});
+
+test('v2.43 regression: overviewHostPanel is declared before resolveOverviewHost and Settings() renders all categories without ReferenceError', () => {
+  const uiSrc = readFileSync(new URL('../plugins/ag-forge/lib/native-ui.js', import.meta.url), 'utf8');
+  const panelsSrc = readFileSync(new URL('../plugins/ag-forge/lib/native-panels.js', import.meta.url), 'utf8');
+
+  const mountCallIdx = uiSrc.indexOf('const { panel: overview, contentHost } = resolveOverviewHost(');
+  assert.ok(mountCallIdx > 0, 'resolveOverviewHost call must exist in native-ui.js');
+  const beforeCall = uiSrc.slice(Math.max(0, mountCallIdx - 220), mountCallIdx);
+  assert.ok(
+    beforeCall.includes("const overviewHostPanel = document.querySelector('[data-testid=\"overview-panel\"]');"),
+    'overviewHostPanel must be declared right before resolveOverviewHost(...)'
+  );
+
+  const runSettings = (opts, initialCat = 'general') => {
+    let stateIdx = 0;
+    const states = [];
+    const el = () => ({
+      dataset: {},
+      style: { setProperty() {}, removeProperty() {} },
+      classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
+      setAttribute() {},
+      removeAttribute() {},
+      getAttribute: () => null,
+      append() {},
+      appendChild() {},
+      remove() {},
+      addEventListener() {},
+      removeEventListener() {},
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      closest: () => null,
+      contains: () => false,
+      getBoundingClientRect: () => ({ top: 0, left: 0, width: 0, height: 0 })
+    });
+    const R = {
+      Fragment: Symbol('Fragment'),
+      createElement: (type, props, ...children) => ({ type, props: props || {}, children }),
+      useState: init => {
+        const idx = stateIdx++;
+        if (!(idx in states)) {
+          states[idx] = typeof init === 'function' ? init() : init;
+        }
+        return [states[idx], v => { states[idx] = typeof v === 'function' ? v(states[idx]) : v; }];
+      },
+      useSyncExternalStore: (_sub, getSnap) => getSnap(),
+      useEffect: () => {},
+      useLayoutEffect: () => {},
+      useMemo: fn => fn(),
+      useCallback: fn => fn,
+      useRef: init => ({ current: init }),
+      useId: () => 'test-id',
+      createContext: d => ({ Provider: ({ children }) => children, _default: d }),
+      useContext: ctx => ctx?._default
+    };
+    const comp = tag => props => ({ tag, props });
+    const ctx = vm.createContext({
+      React: R,
+      globalThis: null,
+      document: { head: el(), body: el(), documentElement: el(), createElement: el, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, addEventListener() {}, removeEventListener() {} },
+      window: { addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) },
+      location: { pathname: '/ag-forge', origin: 'http://127.0.0.1:0', href: 'http://127.0.0.1:0/ag-forge' },
+      navigator: { platform: 'Win32', userAgent: 'Mozilla/5.0 Windows' },
+      localStorage: { getItem: k => (k === 'agy_powertools_settings_cat' ? initialCat : null), setItem() {}, removeItem() {} },
+      sessionStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+      getComputedStyle: () => ({ getPropertyValue: () => '' }),
+      setTimeout: () => 0,
+      clearTimeout() {},
+      requestAnimationFrame: () => 0,
+      cancelAnimationFrame() {},
+      console,
+      URL,
+      Map,
+      Set,
+      WeakMap,
+      Promise,
+      Date,
+      Math,
+      JSON,
+      Object,
+      Array,
+      String,
+      Number,
+      Boolean,
+      RegExp,
+      Error,
+      Symbol,
+      parseInt,
+      parseFloat,
+      isFinite,
+      isNaN,
+      Uy: comp('Uy'),
+      XP: comp('XP'),
+      UP: comp('UP'),
+      TP: comp('TP'),
+      VP: comp('VP'),
+      dq: comp('dq'),
+      Sy: comp('Sy'),
+      k0: comp('k0'),
+      HC: comp('HC'),
+      IC: comp('IC'),
+      JC: comp('JC'),
+      KC: comp('KC'),
+      GC: comp('GC'),
+      kT: comp('kT'),
+      lT: comp('lT'),
+      mT: comp('mT'),
+      nT: comp('nT'),
+      um: comp('um')
+    });
+    ctx.globalThis = ctx;
+    vm.runInContext(panelsSrc, ctx);
+    const panels = ctx.__agyPanels({
+      options: () => opts,
+      subscribe: () => () => {},
+      revision: () => 0,
+      snapshot: () => null,
+      state: () => ({ contextWindow: { maxTokens: 200000 } }),
+      settingsError: () => '',
+      change: async () => {},
+      t: s => s,
+      uiText: (zh, en) => (opts.language === 'en' ? en : zh),
+      toTw: s => s,
+      platform: 'win32',
+      adapter: { router: () => ({ navigate: async () => {} }) }
+    });
+    stateIdx = 0;
+    const tree = panels.Settings();
+    assert.ok(tree && typeof tree === 'object', 'Settings() must return a valid element tree');
+    const visit = node => {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node)) { for (const c of node) visit(c); return; }
+      if (Array.isArray(node.children)) { for (const c of node.children) visit(c); }
+    };
+    visit(tree);
+    return tree;
+  };
+
+  runSettings({ enabled: false, language: 'zh-CN' }, 'general');
+
+  const allOn = {
+    enabled: true,
+    language: 'zh-CN',
+    userBubbleTint: true,
+    userBubblePreset: 'slate',
+    userBubbleColor: '#2F75C3',
+    userBubbleStrength: 25,
+    titlebarQuickPanel: true,
+    composerStatusAura: true,
+    composerEffortBar: true,
+    contextRing: true,
+    speedStats: true,
+    composerQuota: true,
+    progress: true,
+    progressOrb: true,
+    overviewQuota: true,
+    overviewCodexQuota: true,
+    timing: true,
+    toolDetails: true,
+    autoAllow: true,
+    pasteCollapse: true,
+    pasteCollapseThreshold: 2000,
+    sidebarFolderDrop: true,
+    autoSwitchAccount: true,
+    multiAccount: true,
+    betaThinkingTranslate: true,
+    betaThinkingEngine: 'free',
+    betaThinkingDisplay: 'replace',
+    betaThinkingTrigger: 'auto',
+    betaSidebarTitleTranslate: true,
+    betaComposerPredict: true,
+    externalSubagents: true
+  };
+  for (const cat of ['general', 'beams', 'features', 'accounts', 'plugins', 'system', 'beta']) {
+    assert.doesNotThrow(() => runSettings(allOn, cat), `Settings() category "${cat}" must render without error`);
+  }
 });

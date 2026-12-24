@@ -1,5 +1,5 @@
 @echo off
-setlocal
+setlocal DisableDelayedExpansion
 rem Backward-compatible forwarding shim for running sessions upgrading from v2.1.x to v2.2.0+
 if /i "%~1"=="hook_host_guard.py" goto :fwd_guard
 if /i "%~1"=="hook_session_probe.py" goto :fwd_session

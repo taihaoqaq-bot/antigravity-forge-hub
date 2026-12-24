@@ -201,7 +201,7 @@ test('nativeSource compiles cleanly with 2.39.0 bridge and preserves AG Forge /a
     assert.ok(src.includes('native.bridgeScope'));
     assert.ok(src.includes('native.installScopeHooks'));
     assert.ok(src.includes('__agyCacheTtl'));
-    assert.ok(src.includes('__agyThemePresets'));
+    assert.ok(!src.includes('__agyThemePresets'));
     assert.ok(src.includes("options?.path||'/ag-forge'"));
     assert.ok(src.includes('cloudCodeService'));
     assert.ok(src.includes('modelQuotaApi'));

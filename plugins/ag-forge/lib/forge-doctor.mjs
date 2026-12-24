@@ -3,6 +3,7 @@
  * Inspects Node version gate, runtime.cache, built-in fast MCP & hooks, managed no-TUN shortcuts,
  * proxy port reachability, and CodeGraph/Graphify toolchain readiness.
  */
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -11,6 +12,49 @@ import { isNodeVersionSupported, MIN_NODE_VERSION, readJsonSafe, resolveForgeDat
 import { inspectManagedWindowsShortcuts } from './launcher.mjs';
 import { checkProxyPortOpen } from './proxy.mjs';
 import { readBootProxyChoice, readRecentLauncherTraces } from '../scripts/launch-windows.mjs';
+
+export function inspectAgyNodeRuntime({ home = homedir(), env = process.env, platform = process.platform } = {}) {
+  if (platform !== 'win32') {
+    return { supported: false, present: false, healthy: null, nonAsciiProfile: false, exeExists: false, cmdExists: false, activeRunner: null, version: null, electronRunAsNodeBug: false };
+  }
+  const appData = String(env?.APPDATA || join(home, 'AppData', 'Roaming')).trim();
+  const userProfile = String(env?.USERPROFILE || home || '').trim();
+  const nonAsciiProfile = /[^\x00-\x7f]/.test(userProfile) || /[^\x00-\x7f]/.test(appData);
+  const binDir = join(appData, 'Antigravity', 'bin');
+  const exePath = join(binDir, 'agy-node.exe');
+  const cmdPath = join(binDir, 'agy-node.cmd');
+  const exeExists = existsSync(exePath);
+  const cmdExists = existsSync(cmdPath);
+
+  if (!exeExists && !cmdExists) {
+    return { supported: true, present: false, healthy: null, nonAsciiProfile, exeExists: false, cmdExists: false, activeRunner: null, version: null, electronRunAsNodeBug: false };
+  }
+
+  if (exeExists) {
+    const res = spawnSync(exePath, ['-v'], { encoding: 'utf8', windowsHide: true, timeout: 5000 });
+    const out = `${res.stdout || ''}\n${res.stderr || ''}`.trim();
+    const match = out.match(/v?(\d+\.\d+\.\d+)/);
+    const version = match ? `v${match[1]}` : null;
+    const healthy = !res.error && res.status === 0 && Boolean(version) && isNodeVersionSupported(version);
+    return { supported: true, present: true, healthy, nonAsciiProfile, exeExists: true, cmdExists, activeRunner: 'agy-node.exe', version, electronRunAsNodeBug: false };
+  }
+
+  if (/["\r\n]/.test(cmdPath)) {
+    return { supported: true, present: true, healthy: false, nonAsciiProfile, exeExists: false, cmdExists: true, activeRunner: 'agy-node.cmd', version: null, electronRunAsNodeBug: false };
+  }
+  const res = spawnSync(env?.ComSpec || 'cmd.exe', ['/d', '/s', '/c', `""${cmdPath}" -v"`], {
+    encoding: 'utf8',
+    windowsHide: true,
+    windowsVerbatimArguments: true,
+    timeout: 5000
+  });
+  const out = `${res.stdout || ''}\n${res.stderr || ''}`.trim();
+  const electronRunAsNodeBug = out.includes('ELECTRON_RUN_AS_NODE');
+  const match = out.match(/v?(\d+\.\d+\.\d+)/);
+  const version = match ? `v${match[1]}` : null;
+  const healthy = !res.error && res.status === 0 && Boolean(version) && isNodeVersionSupported(version) && !electronRunAsNodeBug && !nonAsciiProfile;
+  return { supported: true, present: true, healthy, nonAsciiProfile, exeExists: false, cmdExists: true, activeRunner: 'agy-node.cmd', version, electronRunAsNodeBug };
+}
 
 export async function runForgeDoctor({
   home = homedir(),
@@ -49,6 +93,7 @@ export async function runForgeDoctor({
 
   const nodeVer = process.versions?.node || '';
   const nodeOk = isNodeVersionSupported(nodeVer);
+  const agyNode = inspectAgyNodeRuntime({ home, env });
 
   return {
     ok: nodeOk && fastMcpReady && fastSessionReady && hostGuardReady && sessionHookReady,
@@ -61,6 +106,7 @@ export async function runForgeDoctor({
       runtimeCacheExists: existsSync(cacheFile),
       runtimeCache: cachedRuntime || null
     },
+    agyNode,
     coreModules: {
       fastMcpReady,
       fastSessionReady,
@@ -111,6 +157,9 @@ if (isDirectEntry()) {
       console.log(`AG Forge Doctor (v${report.pluginVersion})`);
       console.log(`- Node Runtime : v${report.node.version} (>= ${report.node.minRequired}: ${report.node.supported ? 'OK' : 'UNSUPPORTED'})`);
       console.log(`- Runtime Cache: ${report.node.runtimeCacheExists ? report.node.runtimeCache : 'not cached yet'}`);
+      if (report.agyNode?.present) {
+        console.log(`- agy-node     : healthy=${report.agyNode.healthy} runner=${report.agyNode.activeRunner} ver=${report.agyNode.version || 'unknown'} nonAscii=${report.agyNode.nonAsciiProfile}`);
+      }
       console.log(`- Core Modules : fastMCP=${report.coreModules.fastMcpReady} sessionHook=${report.coreModules.sessionHookReady} hostGuard=${report.coreModules.hostGuardReady}`);
       const bootNote = report.proxy.bootDirectOverride?.active ? ' bootOverride=direct' : '';
       const traceNote = report.proxy.lastLaunchTrace

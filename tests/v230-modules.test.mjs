@@ -6,7 +6,6 @@ import { join, resolve } from 'node:path';
 import { computeCacheTtlState, DEFAULT_CACHE_TTL_MS, estimateSessionQuotaShare, formatCountdownMmSs } from '../plugins/ag-forge/lib/cache-ttl.mjs';
 import { searchSpillFile, searchSpillText } from '../plugins/ag-forge/lib/spill-index.mjs';
 import { auditSkillContent, auditSkillDirectory } from '../plugins/ag-forge/lib/skill-auditor.mjs';
-import { buildThemePresetCss, THEME_PRESET_META, UI_THEME_PRESETS } from '../plugins/ag-forge/lib/theme-presets.mjs';
 import { runForgeDoctor } from '../plugins/ag-forge/lib/forge-doctor.mjs';
 import { createSettingsStore, normalizeSettings } from '../plugins/ag-forge/lib/settings.mjs';
 import { auditInstalledSkill, installSkillFromGitHub, parseGitHubSkillSource } from '../plugins/ag-forge/lib/extensions-manager.mjs';
@@ -158,29 +157,23 @@ test('extensions-manager: installSkillFromGitHub blocks danger skills and instal
   }
 });
 
-test('theme-presets & settings: validates uiThemePreset and generates non-empty CSS overlays', () => {
-  assert.deepEqual([...UI_THEME_PRESETS], ['none', 'warm-paper', 'nord-dusk', 'everforest']);
-  assert.equal(THEME_PRESET_META.length, 4);
-  assert.equal(buildThemePresetCss('none'), '');
-  for (const preset of ['warm-paper', 'nord-dusk', 'everforest']) {
-    const css = buildThemePresetCss(preset);
-    assert.ok(css.includes('--background:'), `Missing --background in ${preset}`);
-    assert.ok(css.includes('--foreground:'), `Missing --foreground in ${preset}`);
-  }
-
-  assert.equal(normalizeSettings({ uiThemePreset: 'warm-paper' }).uiThemePreset, 'warm-paper');
-  assert.equal(normalizeSettings({ uiThemePreset: 'invalid-theme' }).uiThemePreset, 'none');
-
-  const tmp = mkdtempSync(join(tmpdir(), 'ag-forge-theme-settings-'));
-  try {
-    const store = createSettingsStore(tmp);
-    const saved = store.set({ uiThemePreset: 'nord-dusk' });
-    assert.equal(saved.uiThemePreset, 'nord-dusk');
-    assert.equal(store.get().uiThemePreset, 'nord-dusk');
-    assert.throws(() => store.set({ uiThemePreset: 'bad-id' }));
-  } finally {
-    rmSync(tmp, { recursive: true, force: true });
-  }
+test('settings: ignores retired native-duplicate keys like uiThemePreset, responseBranch, sidebarRunningGroup, keepTurnOutline', () => {
+  const norm = normalizeSettings({
+    uiThemePreset: 'warm-paper',
+    responseBranch: true,
+    sidebarRunningGroup: true,
+    sidebarRunningBeam: true,
+    sidebarProjectLimit: 5,
+    keepTurnOutline: true,
+    efficientIO: true
+  });
+  assert.equal('uiThemePreset' in norm, false);
+  assert.equal('responseBranch' in norm, false);
+  assert.equal('sidebarRunningGroup' in norm, false);
+  assert.equal('sidebarRunningBeam' in norm, false);
+  assert.equal('sidebarProjectLimit' in norm, false);
+  assert.equal('keepTurnOutline' in norm, false);
+  assert.equal('efficientIO' in norm, false);
 });
 
 test('forge-doctor: returns structured pure-Node diagnostics report', async () => {

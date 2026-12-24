@@ -2,11 +2,11 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Platform: Windows](https://img.shields.io/badge/Platform-Windows%2010%2F11-0078D6.svg)](#环境要求)
-[![Version: v2.3.7](https://img.shields.io/badge/Version-v2.3.7-brightgreen.svg)](./CHANGELOG.md)
+[![Version: v2.4.0](https://img.shields.io/badge/Version-v2.4.0-brightgreen.svg)](./CHANGELOG.md)
 
-面向 **Windows Antigravity Desktop / CLI** 的开源一体式维护与全能原生 AI 研发工作台套件（**AG Forge v2.3.7**）：
+面向 **Windows Antigravity Desktop / CLI** 的开源一体式维护与全能原生 AI 研发工作台套件（**AG Forge v2.4.0**）：
 
-- **一体式原生 5 标签工作台（`ag-forge` v2.3.7）**：将图谱驱动研发套件、基于 MIT 开源项目 [`INK-Q/agy-fast`](https://github.com/INK-Q/agy-fast) 融合的本地批处理加速引擎与基于 MIT 开源项目 [`WhiteBr1ck/agy-powertools`](https://github.com/WhiteBr1ck/agy-powertools) 深度重构的客户端增强引擎合三为一，通过**单一跨机运行时总线（`scripts/ag-run.cmd`，内置 `doctor` 诊断与 `search-log` 本地 BM25 大日志二次检索）与纯 Node 核心链路**（核心常驻功能零 Python 依赖）一站提供：**内置 `ag-forge_fast` 5 工具批处理加速 MCP 与单进程融合快照**、**Prompt Cache 5 分钟保鲜倒计时与任务级周额度占比估算**、**设置页「插件与技能」一键安全体检与 GitHub 仓库先体检后安装闭环**、**暖纸护眼 / 北欧暮蓝 / 森系柔绿零 GPU 纯 CSS 主题预设**、**`概览` / `图谱与工作区` / `请求` / `错误` / `设置` 五大精简页签**、**13 种界面语言原生汉化**、**5h/周限额同心双环与对话累计 Token**、**保留 100% 原生模型菜单并在 Token 速率弹层内置可拖动推理强度拉伸条**、**小米澎湃 OS 4 输入框状态荧光**、**免 TUN 独立代理与零黑窗标准快捷方式直启托管**、**无损会话分支（`branch-session`）**、**`CodeGraph` / `Graphify` 双轨图谱**与纯 Node 共享安全护栏。
+- **一体式原生 5 标签工作台（`ag-forge` v2.4.0）**：全面兼容 **Antigravity v2.40-v2.43+**（含 HTTP/HTTPS 回环源、`CompactTooltip` 与客户端内置语言礼让），将图谱驱动研发套件、基于 MIT 开源项目 [`INK-Q/agy-fast`](https://github.com/INK-Q/agy-fast) 融合的本地批处理加速引擎与基于 MIT 开源项目 [`WhiteBr1ck/agy-powertools`](https://github.com/WhiteBr1ck/agy-powertools) 深度重构的客户端增强引擎合三为一，通过**单一跨机运行时总线（`scripts/ag-run.cmd`，内置 `doctor` 诊断、`search-log` 本地 BM25 大日志二次检索与 `agy-node.exe` 中文路径自愈）与纯 Node 核心链路**（核心常驻功能零 Python 依赖）一站提供：**内置 `ag-forge_fast` 5 工具批处理加速 MCP 与单进程融合快照**、**Prompt Cache 5 分钟保鲜倒计时与任务级周额度占比估算**、**设置页「插件与技能」一键安全体检与 GitHub 仓库先体检后安装闭环**、**`概览` / `图谱与工作区` / `请求` / `错误` / `设置` 五大精简页签**、**简/繁/英三语原生汉化（与客户端原生语言自动礼让）**、**5h/周限额同心双环与对话累计 Token（支持 Gemini Helium 归并计费）**、**保留 100% 原生模型菜单并在 Token 速率弹层内置可拖动推理强度拉伸条**、**小米澎湃 OS 4 输入框状态荧光**、**免 TUN 独立代理与零黑窗标准快捷方式直启托管**、**`CodeGraph` / `Graphify` 双轨图谱**与纯 Node 共享安全护栏（已将主题、会话分支、侧栏状态分组与大纲交还 Antigravity 原生能力，净瘦身约 41k 行代码）。
 - **客户端长效运维中心**：桌面 `Antigravity汉化维护.bat`（菜单 `1`–`9` + `0`），联动社区汉化去重、`antigravity-context-viewer` 顶部表盘与压缩复水、双层免 TUN 代理同步、工具链部署与开机守护。
 
 ---
@@ -22,14 +22,14 @@ flowchart TD
 
     LWIN --> AGY["Antigravity.exe + language_server.exe (首毫秒免 TUN 直进, 保留 100% 原生模型菜单)"]
 
-    subgraph PLUGIN["2. 一体式原生插件: plugins/ag-forge/ v2.3.7 (插件市场直装即可零 Python 依赖运行)"]
+    subgraph PLUGIN["2. 一体式原生插件: plugins/ag-forge/ v2.4.0 (插件市场直装即可零 Python 依赖运行)"]
         BOOT["唯一跨机运行时总线: scripts/ag-run.cmd (运行时缓存 + Node >=22.13 门禁 + doctor / search-log / 无限参数)"]
         SC["forge-panel Sidecar (辅助侧栏 + CDP 桥 + 快捷方式自愈 + 旧版 Powertools 礼让)"]
-        UI["原生 5 标签工作台 (概览额度与价格 / 护眼主题预设 / 技能安全体检与 GitHub 体检安装 / 图谱与工作区)"]
+        UI["原生 5 标签工作台 (概览额度与价格 / 三语原生汉化 / 技能安全体检与 GitHub 体检安装 / 图谱与工作区)"]
         COMP["输入框原生微件 (速率弹窗强度拉伸条 / 5h 与周额度双环 / 缓存保鲜倒计时与周额度占比 / 澎湃 OS 4 荧光)"]
         FAST["内置 fast MCP (5 个 eager 批处理工具: batch_search / quick_outline / read_slices / apply_edits / run_checks)"]
         HOOKS["纯 Node 双 Hook 内核 (lib/session-hook.mjs 单进程融合快照探针 + lib/host-guard.mjs 共享安全护栏)"]
-        KG["图谱与工程纪律 (CodeGraph MCP 独立故障隔离 + Graphify CLI + 3 内置 Skills + 1x 费率)"]
+        KG["图谱与工程纪律 (CodeGraph MCP 独立故障隔离 + Graphify CLI + 2 内置 Skills + 1x 费率)"]
 
         BOOT -->|"sidecar"| SC
         SC --> UI
@@ -77,7 +77,7 @@ flowchart TD
 2. 安装器会自动完成：
    - 部署 `maintain.ps1`、`guard-supervisor.ps1`、`stage-localize.js` 至 `%LOCALAPPDATA%\Antigravity-maintenance\`（旧脚本自动备份为 `*.pre-install.bak`）；
    - 生成桌面的 CP936/GBK `Antigravity汉化维护.bat` 与开机守护快捷方式；
-   - 部署一体式插件 `ag-forge`（v2.3.7）至 `%USERPROFILE%\.gemini\config\plugins\ag-forge\`（通过单一跨机总线 `scripts/ag-run.cmd` 自动适配自定义 `AG_TOOLS_ROOT`、系统 Node 或 Antigravity 内置运行时）；由于 `ag-host-bridge` 已内置进 `plugins/ag-forge/skills/ag-host-bridge/`，安装器会自动跳过并清理旧版独立冗余副本；
+   - 部署一体式插件 `ag-forge`（v2.4.0）至 `%USERPROFILE%\.gemini\config\plugins\ag-forge\`（通过单一跨机总线 `scripts/ag-run.cmd` 自动适配自定义 `AG_TOOLS_ROOT`、系统 Node 或 Antigravity 内置运行时）；由于 `ag-host-bridge` 已内置进 `plugins/ag-forge/skills/ag-host-bridge/`，安装器会自动跳过并清理旧版独立冗余副本；
    - 自动下载部署 `CodeGraph` 与 `Graphify` 并运行 `agy plugin validate --strict` 严格校验。
 
 ### 方式二：通过 Antigravity CLI / `marketplace.json` 安装
@@ -88,8 +88,8 @@ flowchart TD
   ```
 - **通过仓库级 `marketplace.json` 目录清单与发布打包**：
   - 仓库根目录提供符合 Antigravity 官方 `archive` 规范的 [marketplace.json](./marketplace.json)；
-  - 执行 `py -X utf8 .\scripts\build_release_zip.py` 可自动将 `plugins/ag-forge/` 打包为比特级可复现的 `dist/ag-forge-v2.3.7.zip` 并原子回填真实 SHA-256；
-  - 将代码推送并打上 `v2.3.7` 标签后，GitHub Actions（`.github/workflows/release.yml`）会自动跑完测试门禁并发布 `v2.3.7` Release 上传资产，随后可通过 `agy plugin validate --strict marketplace.json` 完成在线市场校验与直接安装；本地开发阶段可运行：
+  - 执行 `py -X utf8 .\scripts\build_release_zip.py` 可自动将 `plugins/ag-forge/` 打包为比特级可复现的 `dist/ag-forge-v2.4.0.zip` 并原子回填真实 SHA-256；
+  - 将代码推送并打上 `v2.4.0` 标签后，GitHub Actions（`.github/workflows/release.yml`）会自动跑完测试门禁并发布 `v2.4.0` Release 上传资产，随后可通过 `agy plugin validate --strict marketplace.json` 完成在线市场校验与直接安装；本地开发阶段可运行：
     ```powershell
     node scripts/check_repo_quality.mjs
     node --test tests/*.test.mjs
@@ -100,9 +100,9 @@ flowchart TD
 
 ## 从旧版 `Agy Powertools` 平滑迁移
 
-`AG Forge v2.3.7` 已完整内嵌原 **Agy Powertools** 与 **agy-fast** 的核心能力，升级后**不再需要同时保留多套独立插件**：
+`AG Forge v2.4.0` 已完整内嵌原 **Agy Powertools** 与 **agy-fast** 的核心能力，升级后**不再需要同时保留多套独立插件**：
 
-1. **防冲突自动礼让**：安装并启动 `AG Forge v2.3.7` 后，若检测到本机仍启用旧版 `agy-powertools` 或独立版 `agy-fast`，AG Forge 会自动让出对应注入/快照（并在工作台与辅助侧栏给出提醒），杜绝双注入冲突与重复工具 Schema 税。
+1. **防冲突自动礼让**：安装并启动 `AG Forge v2.4.0` 后，若检测到本机仍启用旧版 `agy-powertools` 或独立版 `agy-fast`，AG Forge 会自动让出对应注入/快照（并在工作台与辅助侧栏给出提醒），杜绝双注入冲突与重复工具 Schema 税。
 2. **自动配置迁移与 3 秒自动接管**：
    - 首次启动自动将 `%USERPROFILE%\.gemini\antigravity\plugin_data\agy-powertools\settings.json` 及历史 `sidecar_data` 中的代理（`proxyEnabled` / `proxyUrl`）、澎湃状态荧光（`composerStatusAura`）、双环额度（`composerQuotaWindow`）、语言与工作流设置无损迁移到 `plugin_data/ag-forge/settings.json`（同时锁定 `autoCheckUpdates: false` 与 `autoInstallUpdates: false`，防止上游自动覆盖）；
    - 前往 Antigravity **「自定义 → 插件 → Agy Powertools」** 关闭或卸载旧版插件后，AG Forge 将在 **3 秒内自动无缝接管**全部原生面板与工作区图谱能力。
@@ -183,7 +183,7 @@ antigravity-forge-hub/
 │   └── stage-localize.js
 ├── scripts/
 │   ├── build_release_zip.py         # 比特级可复现打包 dist/ag-forge-v<version>.zip 并回填 marketplace.json SHA-256
-│   └── check_repo_quality.mjs       # 全量 JS 语法、13 语 Locale 覆盖率与零 PII 合规门禁
+│   └── check_repo_quality.mjs       # 全量 JS 语法、精简三语 Locale 与零 PII 合规门禁
 ├── plugins/ag-forge/
 │   ├── README.md
 │   ├── THIRD_PARTY_NOTICES.md
@@ -205,7 +205,7 @@ antigravity-forge-hub/
 │   │   ├── session-hook.mjs         # 纯 Node 单进程二合一 SessionStart（极速快照 + 轻探针合并输出）
 │   │   ├── native-host.mjs / native-client.js / native-ui.js / native-panels.js
 │   │   ├── sidecar-ui.mjs           # AG Forge 辅助侧栏快捷中枢 UI
-│   │   ├── locales/                 # 13 种界面语言本地化词库
+│   │   ├── locales/                 # 简/繁/英三语本地化词库入口
 │   │   └── vendor/                  # 日历等 MIT 第三方前端依赖许可
 │   ├── sidecars/forge-panel/
 │   │   ├── sidecar.json
@@ -214,12 +214,11 @@ antigravity-forge-hub/
 │   │   ├── ag-run.cmd               # 唯一跨机零硬编码运行时总线（sidecar / fast-mcp / hook-* / codegraph-mcp）
 │   │   ├── run-python-hook.cmd      # 热升级向后兼容极简转发垫片（转发至 ag-run.cmd）
 │   │   ├── update_policy.json
-│   │   ├── fork-session.mjs / launch-windows.mjs / launch-windows-silent.vbs / launch-macos.mjs
+│   │   ├── launch-windows.mjs / launch-windows-silent.vbs / launch-macos.mjs
 │   │   └── relaunch-worker.mjs / sync.mjs / external-agent-mcp.mjs / telemetry-hook.mjs
 │   └── skills/
 │       ├── ag-dev-forge/            # 五阶段工作流 + Graphify CLI + 1x 五轴自检清单 + agy-fast 路由
-│       ├── ag-host-bridge/          # 内置唯一源只读宿主健康诊断技能（已消除根目录重复副本）
-│       └── branch-session/          # 原生全历史无损会话分支技能
+│       └── ag-host-bridge/          # 内置唯一源只读宿主健康诊断技能（已消除根目录重复副本）
 ```
 
 *(个人运行态产物如 `state.json`、`settings.json`、`modules.json`、`maintain.log`、`*.bak`、`version.dll`、`node_modules/`、`__pycache__/`、`.codegraph/` 等均已纳入 [.gitignore](./.gitignore)。)*
@@ -232,7 +231,7 @@ antigravity-forge-hub/
 
 | 上游项目 | 协议 | 与本项目关系 |
 | :--- | :---: | :--- |
-| [WhiteBr1ck/agy-powertools](https://github.com/WhiteBr1ck/agy-powertools) | `MIT` | **深度融合集成**：原生界面注入引擎、13 语本地化、本地用量看板、5h/周额度双环、免 TUN 代理与无损会话分支（保留完整 `Copyright (c) 2026 WhiteBr1ck and contributors` MIT 许可声明） |
+| [WhiteBr1ck/agy-powertools](https://github.com/WhiteBr1ck/agy-powertools) | `MIT` | **深度融合集成**：原生界面注入引擎、简/繁/英三语本地化、本地用量看板、5h/周额度双环与免 TUN 代理（保留完整 `Copyright (c) 2026 WhiteBr1ck and contributors` MIT 许可声明） |
 | [INK-Q/agy-fast](https://github.com/INK-Q/agy-fast) | `MIT` | **深度融合集成**：内置 `v0.3.4` 批处理加速 MCP（`batch_search`、`quick_outline`、`read_slices`、`apply_edits`、`run_checks`）与 `SessionStart` 极速工作区快照（保留完整 `Copyright (c) 2026 agy-fast contributors` 与 `fast/LICENSE`） |
 | [antigravity-cn-community/Antigravity-Chinese-Localization](https://github.com/antigravity-cn-community/Antigravity-Chinese-Localization) | `MIT` | **运行时集成**：社区最新汉化引擎 |
 | [elviscjn-cjn/antigravity-context-viewer](https://github.com/elviscjn-cjn/antigravity-context-viewer) | `MIT` | **运行时集成**：顶部容量表盘、压缩复水、免 TUN 核心与内置汉化模式 |

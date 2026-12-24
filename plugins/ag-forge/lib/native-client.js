@@ -11,9 +11,9 @@ function readCachedNativeQuotaSummary(state, forceRefresh) {
 }
 
 (() => {
-  const version='2.3.7';
+  const version='2.4.0';
   const bundleHash=typeof globalThis.__agyBundleHash==='string'?globalThis.__agyBundleHash:'';
-  const hookNames=globalThis.__agyNativeBindings?.names||{resolve:'sjc',segment:'Yyc',menu:'lHc'};
+  const hookNames=globalThis.__agyNativeBindings?.names||{resolve:'sjc',segment:'Yyc'};
   const readNativeHook=name=>(name&&globalThis.__agyScopeHooks&&Object.hasOwn(globalThis.__agyScopeHooks,name))?globalThis.__agyScopeHooks[name]:(name?globalThis[name]:undefined);
   const writeNativeHook=(name,fn)=>{if(!name)return;if(globalThis.__agyScopeHooks&&Object.hasOwn(globalThis.__agyScopeHooks,name))globalThis.__agyScopeHooks[name]=fn;else globalThis[name]=fn;};
   if(globalThis.__agyNativeAdapter?.version===version&&(!bundleHash||globalThis.__agyNativeAdapter?.bundleHash===bundleHash)&&globalThis.__agyNativeAdapter.active)return;
@@ -1347,13 +1347,12 @@ function readCachedNativeQuotaSummary(state, forceRefresh) {
     }
     throw new Error('当前输入框暂不支持直接引用该文件');
   }
-  let originalSend,wrappedSend,sendService,originalResolve,originalSegmentRender,stageSegmentRender,originalSidebarItems,wrappedSidebarItems;
-  let contextLimit=0,stageUpdatesEnabled=false,efficientIOEnabled=false,runtimeEnabled=true,sidebarProjectLimit=0;
+  let originalSend,wrappedSend,sendService,originalResolve,originalSegmentRender,stageSegmentRender;
+  let contextLimit=0,stageUpdatesEnabled=false,runtimeEnabled=true;
   let pendingEdit=null;
   const editListeners=new Set(),notifyEdit=()=>{for(const listener of editListeners)listener(pendingEdit);};
   function onEditChange(listener){editListeners.add(listener);return()=>editListeners.delete(listener);}
   const stageUpdateRule='During this task, communicate brief visible progress updates in the user-facing response alongside tool calls. Before the first substantial tool action, write one concise sentence explaining the immediate next action and its purpose. After a meaningful finding, change of direction, or a few execution steps, write one or two concise sentences stating the result and next action. These are intermediate updates, not final answers: continue executing the task after each update. Do not narrate every command. Do not put updates only in private thinking, tool summaries, task artifacts, or notify_user. Use the user language. Never invent progress or expose private reasoning.';
-  const efficientIORule='Reduce unnecessary model round trips while respecting the task and platform permissions. Locate relevant files and symbols with available purpose-built search tools first; otherwise prefer rg when available, respect ignore rules, and use commands appropriate to the operating system. Batch already-known, independent searches and file reads in the same tool round when supported. Keep dependent operations sequential and honor any user-requested sequence. Read sufficient surrounding code once; read small relevant files whole and bounded regions of large files. Reuse unchanged information. Prefer focused edits that preserve unrelated work. Run the checks appropriate to the change and avoid redundant checks after they pass. Report meaningful milestones rather than narrating every command. Lead the final response with the result; keep detail proportional to the task and honor explicit requests for detailed explanations. Do not assume any fixed command allowlist or promised performance gain.';
   function configureRequest(base) {
     const config=tc(I.CascadeConfigSchema,base);
     if(contextLimit>0)config.checkpointConfig=Wb(I.CheckpointConfigSchema,{...config.checkpointConfig,maxTokenLimit:contextLimit,tokenThreshold:contextLimit});
@@ -1361,14 +1360,10 @@ function readCachedNativeQuotaSummary(state, forceRefresh) {
       config.plannerConfig ||= Wb(I.CascadePlannerConfigSchema,{});
       config.plannerConfig.noToolExplanation=false;
       config.plannerConfig.noToolSummary=false;
-    }
-    if(stageUpdatesEnabled||efficientIOEnabled){
-      config.plannerConfig ||= Wb(I.CascadePlannerConfigSchema,{});
       const prompts=config.plannerConfig.promptSectionCustomizationConfig||Wb(I.PromptSectionCustomizationConfigSchema,{});
       const names=['powertools_stage_updates','powertools_efficient_io'];
       prompts.appendPromptSections=[...(prompts.appendPromptSections||[]).filter(p=>!names.includes(p.title)),
-        ...(stageUpdatesEnabled?[Wb(I.PromptSectionSchema,{title:names[0],content:stageUpdateRule})]:[]),
-        ...(efficientIOEnabled?[Wb(I.PromptSectionSchema,{title:names[1],content:efficientIORule})]:[])];
+        Wb(I.PromptSectionSchema,{title:names[0],content:stageUpdateRule})];
       config.plannerConfig.promptSectionCustomizationConfig=prompts;
     }
     return config;
@@ -1381,7 +1376,7 @@ function readCachedNativeQuotaSummary(state, forceRefresh) {
         originalSend = resolved.sendUserCascadeMessage;
       } catch { /* Conversation service may not be mounted yet during early boot (e.g. SSH window). */ }
     }
-    const hasConfigOverride=contextLimit>0||stageUpdatesEnabled||efficientIOEnabled;
+    const hasConfigOverride=contextLimit>0||stageUpdatesEnabled;
     if(typeof readNativeHook(hookNames.resolve)==='function'){
       originalResolve ||= readNativeHook(hookNames.resolve);
       writeNativeHook(hookNames.resolve,runtimeEnabled&&hasConfigOverride?function(...args){
@@ -1392,7 +1387,7 @@ function readCachedNativeQuotaSummary(state, forceRefresh) {
     if(originalSend){
       async function sendWithOverrides(payload,...args){
         const edit=runtimeEnabled&&pendingEdit&&payload?.cascadeId===pendingEdit.cascadeId?pendingEdit:null;
-        const activeConfigOverride=runtimeEnabled&&(contextLimit>0||stageUpdatesEnabled||efficientIOEnabled);
+        const activeConfigOverride=runtimeEnabled&&(contextLimit>0||stageUpdatesEnabled);
         if(edit){
           pendingEdit=null;suspendedEdits.delete(edit.cascadeId);restoreComposerHome(edit);installRequestOverrides();notifyEdit();
           const optimisticRevert=edit.optimistic?.applyOptimisticRevert?.(edit.cascadeId,edit.stepIndex-1);
@@ -1431,70 +1426,7 @@ function readCachedNativeQuotaSummary(state, forceRefresh) {
     if (![0,256000,500000,1000000].includes(limit)) throw new Error('不支持的上下文上限');
     contextLimit=limit;installRequestOverrides();
   }
-  function setEfficientIO(enabled){efficientIOEnabled=enabled===true;installRequestOverrides();}
-  function refreshSidebarList(){
-    try{
-      const nav=document.querySelector('[role="navigation"][aria-label="Sidebar"]');
-      if(!nav)return;
-      const root=fiber(nav);
-      if(!root)return;
-      const seen=new Set(),stack=[root];
-      while(stack.length){
-        const node=stack.pop();
-        if(!node||seen.has(node))continue;
-        seen.add(node);
-        for(let h=node.memoizedState;h&&typeof h==='object';h=h.next){
-          if(h.memoizedState&&typeof h.memoizedState==='object'&&'onlyShowFirstFewConvos' in h.memoizedState&&typeof h.queue?.dispatch==='function'){
-            h.queue.dispatch(prev=>prev?{...prev}:{onlyShowFirstFewConvos:{}});
-            return;
-          }
-        }
-        if(node.child)stack.push(node.child);
-        if(node.sibling)stack.push(node.sibling);
-      }
-    }catch{/* Best effort refresh. */}
-  }
-  function setSidebarProjectLimit(limit){
-    const next=[0,1,2,3,4,5,10,-1].includes(limit)?limit:0;
-    const changed=sidebarProjectLimit!==next;
-    sidebarProjectLimit=next;
-    const name=hookNames.sidebarItems;
-    if(name&&typeof readNativeHook(name)==='function'){
-      originalSidebarItems ||= readNativeHook(name);
-      wrappedSidebarItems ||= function(args){
-        if(!runtimeEnabled||sidebarProjectLimit===0||!args||args.groupBy==='none'||!Array.isArray(args.groups))return originalSidebarItems(args);
-        const origFlags=args.onlyShowFirstFewConvos||{};
-        const allExpanded={...origFlags};
-        for(const g of args.groups)if(g?.id&&g.id!=='standalone')allExpanded[g.id]=false;
-        const full=originalSidebarItems({...args,onlyShowFirstFewConvos:allExpanded});
-        const totals=new Map();
-        for(const g of args.groups)if(g?.id&&g.id!=='standalone')totals.set(g.id,Array.isArray(g.items)?g.items.length:0);
-        if(!Array.isArray(full))return full;
-        if(sidebarProjectLimit===-1)return full.filter(item=>!(item?.type==='show-more'&&totals.has(item.groupId)));
-        const out=[],seen=new Map();
-        for(let i=0;i<full.length;i++){
-          const item=full[i];
-          if(item?.type==='show-more'&&totals.has(item.groupId))continue;
-          if(item?.type==='row'&&item.isIndented&&totals.has(item.groupId)){
-            const gid=item.groupId,total=totals.get(gid),collapsed=origFlags[gid]??true;
-            const idx=seen.get(gid)||0;seen.set(gid,idx+1);
-            if(!collapsed||idx<sidebarProjectLimit)out.push(item);
-            const nextItem=full[i+1];
-            const isLastOfGroup=!nextItem||nextItem.type!=='row'||!nextItem.isIndented||nextItem.groupId!==gid;
-            if(isLastOfGroup&&total>sidebarProjectLimit){
-              out.push({type:'show-more',id:`show-more-${gid}`,label:collapsed?`See all (${total})`:'See less',groupId:gid,isIndented:true});
-            }
-            continue;
-          }
-          out.push(item);
-        }
-        return out;
-      };
-      writeNativeHook(name,runtimeEnabled&&sidebarProjectLimit!==0?wrappedSidebarItems:originalSidebarItems);
-    }
-    if(changed)refreshSidebarList();
-  }
-  function setEnabled(enabled){const prev=runtimeEnabled;runtimeEnabled=enabled!==false;if(!runtimeEnabled){cancelEdit();suspendedEdits.clear();}setStageUpdates(stageUpdatesEnabled);setSidebarProjectLimit(sidebarProjectLimit);if(prev!==runtimeEnabled)refreshSidebarList();}
+  function setEnabled(enabled){runtimeEnabled=enabled!==false;if(!runtimeEnabled){cancelEdit();suspendedEdits.clear();}setStageUpdates(stageUpdatesEnabled);}
   function setStageUpdates(enabled){
     stageUpdatesEnabled=enabled===true;installRequestOverrides();
     if(typeof readNativeHook(hookNames.segment)==='function'){
@@ -2644,7 +2576,7 @@ function readCachedNativeQuotaSummary(state, forceRefresh) {
     }
     return { ok: false, reason: 'menu-item-not-found' };
   }
-  globalThis.__agyNativeAdapter = { version,bundleHash,get active(){return !disposed;},get stageUpdates(){return runtimeEnabled&&stageUpdatesEnabled;},get pendingEdit(){return pendingEdit;},onEditChange,beginEdit,suspendEdit,resumeEdit,getSuspendedEdit,clearSuspendedEdits,cancelEdit,ensureRequestHook,fiber, providers, service, authService, cloudCodeService, retrieveUserQuotaSummary, projectService, pinProjectsInSidebar, createProjectsFromDroppedEntries, loginSession, onLoginSessionChange, cancelAccountLogin, startAccountLogin, reconnectSshWindow, wrap, store, subscribeStore, router, overview, capabilities, parseModelEffortLabel, modelEffortOptions, allModelEffortFamilies, selectModelEffort, isAutoCommitConversation, executionState, runningConversationIds, runningConversations, unreadCount, unreadConversations, conversationSummary, conversationDirectory, subagents, openSubagent, focusSideQuestion, composerCascadeId, fileTreeEntry, findComposer, composerAttachments, composerSupportsTextAttach, canAttachMention, attachFilesToComposer, attachFileToComposer, setEnabled, setContextLimit, setStageUpdates, setEfficientIO, setSidebarProjectLimit, installPage, fork, forkViaSideQuestion, forkPoint, nextBranchTitle, renameForkedConversation, renameConversation, setConversationUnread, setConversationPinned, setConversationArchived, stopConversation, deleteConversation, userMessage, extractFinalResponseFromSteps, finalResponseText, navigateTurn, replaceText, editAndResend,
-    dispose(){disposed=true;liveActivityByConv.clear();optimisticTitles.clear();optimisticUnread.clear();trackedSideQuestions.clear();storeListeners.clear();suspendedEdits.clear();cancelEdit({restoreDraft:false});editListeners.clear();if(sendService&&originalSend)sendService.sendUserCascadeMessage=originalSend;if(originalResolve)writeNativeHook(hookNames.resolve,originalResolve);if(originalSegmentRender&&readNativeHook(hookNames.segment)===stageSegmentRender)writeNativeHook(hookNames.segment,originalSegmentRender);if(originalSidebarItems&&hookNames.sidebarItems&&readNativeHook(hookNames.sidebarItems)===wrappedSidebarItems){writeNativeHook(hookNames.sidebarItems,originalSidebarItems);refreshSidebarList();}} };
+  globalThis.__agyNativeAdapter = { version,bundleHash,get active(){return !disposed;},get stageUpdates(){return runtimeEnabled&&stageUpdatesEnabled;},get pendingEdit(){return pendingEdit;},onEditChange,beginEdit,suspendEdit,resumeEdit,getSuspendedEdit,clearSuspendedEdits,cancelEdit,ensureRequestHook,fiber, providers, service, authService, cloudCodeService, retrieveUserQuotaSummary, projectService, pinProjectsInSidebar, createProjectsFromDroppedEntries, loginSession, onLoginSessionChange, cancelAccountLogin, startAccountLogin, reconnectSshWindow, wrap, store, subscribeStore, router, overview, capabilities, parseModelEffortLabel, modelEffortOptions, allModelEffortFamilies, selectModelEffort, isAutoCommitConversation, executionState, runningConversationIds, runningConversations, unreadCount, unreadConversations, conversationSummary, conversationDirectory, subagents, openSubagent, focusSideQuestion, composerCascadeId, fileTreeEntry, findComposer, composerAttachments, composerSupportsTextAttach, canAttachMention, attachFilesToComposer, attachFileToComposer, setEnabled, setContextLimit, setStageUpdates, installPage, fork, forkViaSideQuestion, forkPoint, nextBranchTitle, renameForkedConversation, renameConversation, setConversationUnread, setConversationPinned, setConversationArchived, stopConversation, deleteConversation, userMessage, extractFinalResponseFromSteps, finalResponseText, navigateTurn, replaceText, editAndResend,
+    dispose(){disposed=true;liveActivityByConv.clear();optimisticTitles.clear();optimisticUnread.clear();trackedSideQuestions.clear();storeListeners.clear();suspendedEdits.clear();cancelEdit({restoreDraft:false});editListeners.clear();if(sendService&&originalSend)sendService.sendUserCascadeMessage=originalSend;if(originalResolve)writeNativeHook(hookNames.resolve,originalResolve);if(originalSegmentRender&&readNativeHook(hookNames.segment)===stageSegmentRender)writeNativeHook(hookNames.segment,originalSegmentRender);} };
   try { if (pageSource()) installRequestOverrides(); } catch {}
 })();

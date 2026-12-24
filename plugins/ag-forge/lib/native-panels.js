@@ -352,7 +352,6 @@
       .pt-ov-qpill[data-tone=critical] .pt-ov-qpill-bar{background:var(--error)}.pt-ov-qpill[data-tone=critical]{color:var(--pt-error-text,var(--error))}
       @keyframes pt-beacon{0%{box-shadow:0 0 0 2.5px var(--background),0 0 0 2.5px color-mix(in srgb,var(--primary) 45%,transparent)}75%{box-shadow:0 0 0 2.5px var(--background),0 0 0 7px transparent}100%{box-shadow:0 0 0 2.5px var(--background),0 0 0 7px transparent}}
       @media(prefers-reduced-motion:reduce){.pt-trail-dot{animation:none!important}.pt-dot-progress-fill{transition:none!important}}
-      .pt-outline{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:28px;max-height:min(300px,46%);padding:8px 0;overflow-y:auto;scrollbar-width:none;box-sizing:border-box;-webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 10px,#000 calc(100% - 10px),transparent 100%)}.pt-outline::-webkit-scrollbar{display:none}.pt-outline-item{width:24px;height:10px;padding:0 0 0 7px;flex:none;display:flex;align-items:center;justify-content:flex-start;cursor:pointer;border:0;border-radius:4px;background:transparent;color:var(--muted-foreground)}.pt-outline-item:focus-visible{outline:none}.pt-outline-bar{display:block;width:10px;height:2px;border-radius:999px;background:color-mix(in srgb,var(--foreground) 22%,transparent);transition:width 140ms ease,background-color 140ms ease,opacity 140ms ease}.pt-outline:hover .pt-outline-bar{background:color-mix(in srgb,var(--foreground) 34%,transparent)}.pt-outline-item[data-active=true] .pt-outline-bar{width:14px;background:color-mix(in srgb,var(--foreground) 68%,transparent)}.pt-outline-item:hover .pt-outline-bar,.pt-outline-item:focus-visible .pt-outline-bar{width:16px;background:var(--foreground)}
       .pt-calendar{padding:12px;color:var(--foreground);font-size:13px;--pt-cell:34px}.pt-calendar-months,.pt-calendar-month{position:relative;width:calc(var(--pt-cell)*7)}.pt-calendar-caption{height:36px;display:flex;align-items:center;justify-content:center;margin-bottom:8px;padding-inline:28px}.pt-calendar-dropdowns{display:flex;align-items:center;justify-content:center;gap:4px}.pt-calendar-dropdowns .pt-field{height:28px;padding-inline:8px;border-radius:6px;font-size:12px;gap:4px}.pt-calendar-caption-label{display:none}.pt-calendar-nav{position:absolute;inset-inline:0;top:0;pointer-events:none;z-index:1}.pt-calendar-nav-button{width:28px;height:34px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;border-radius:6px;color:var(--foreground);cursor:pointer;pointer-events:auto}.pt-calendar-prev{position:absolute;top:0;inset-inline-start:0}.pt-calendar-next{position:absolute;top:0;inset-inline-end:0}.pt-calendar-nav-button:hover,.pt-calendar-day-button:hover{background:var(--secondary)}.pt-calendar-grid{width:100%;border-collapse:collapse;table-layout:fixed}.pt-calendar-weekday{height:28px;font-size:11px;font-weight:var(--agy-fw-normal,400);color:var(--muted-foreground);text-align:center}.pt-calendar-day{width:var(--pt-cell);height:var(--pt-cell);padding:0;text-align:center;position:relative}.pt-calendar-day-button{width:100%;height:var(--pt-cell);border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer}.pt-calendar-nav-button:focus-visible,.pt-calendar-day-button:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}.pt-calendar-today:not(.pt-calendar-selected) .pt-calendar-day-button{box-shadow:inset 0 0 0 1px var(--border)}.pt-calendar-range-middle{background:var(--secondary)}.pt-calendar-range-start .pt-calendar-day-button,.pt-calendar-range-end .pt-calendar-day-button{background:var(--primary);color:var(--primary-foreground,#fff)}.pt-calendar-range-start{border-start-start-radius:6px;border-end-start-radius:6px}.pt-calendar-range-end{border-start-end-radius:6px;border-end-end-radius:6px}.pt-calendar-outside{color:var(--muted-foreground);opacity:.55}.pt-calendar-disabled{opacity:.35}.pt-calendar-hidden{visibility:hidden}
       .pt-acct-trigger{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--foreground);cursor:pointer;text-align:left;transition:background 120ms ease,border-color 120ms ease;font:inherit}.pt-acct-trigger:hover{background:var(--sidebar-muted,var(--secondary))}.pt-acct-trigger:focus-visible{outline:2px solid var(--primary);outline-offset:-1px}
       .pt-acct-avatar{width:28px;height:28px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:var(--agy-fw-semibold,600);flex:none;border:1px solid var(--border);background:var(--secondary);color:var(--foreground);overflow:hidden}.pt-acct-avatar[data-size=lg]{width:36px;height:36px;font-size:14px}.pt-acct-avatar[data-photo=true]{background:var(--secondary)}
@@ -462,61 +461,7 @@
       .pt-bubble-pill:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
       .pt-bubble-pill input[type=color]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
       .pt-bubble-dot{width:10px;height:10px;border-radius:9999px;flex:none;background:var(--pt-dot,var(--primary));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--foreground) 18%,transparent)}
-      .pt-beam-dot{width:12px;height:12px;border-radius:9999px;flex:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--foreground) 16%,transparent)}
-      @keyframes pt-beam-stage-sweep{0%{transform:translate3d(-56%,0,0);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translate3d(104%,0,0);opacity:0}}
-      @keyframes pt-beam-hue{0%{filter:hue-rotate(0deg)}100%{filter:hue-rotate(360deg)}}
-      @keyframes pt-beam-p1{0%{transform:translate3d(-36%,-44%,0) scale(.78,.86);opacity:.08}24%{transform:translate3d(-8%,-46%,0) scale(1.2,1.1);opacity:.94}52%{transform:translate3d(26%,-40%,0) scale(.96,.94);opacity:.44}74%{transform:translate3d(12%,42%,0) scale(.76,.85);opacity:.06}100%{transform:translate3d(-36%,-44%,0) scale(.78,.86);opacity:.08}}
-      @keyframes pt-beam-p2{0%{transform:translate3d(38%,44%,0) scale(.76,.86);opacity:.07}28%{transform:translate3d(12%,46%,0) scale(1.22,1.12);opacity:.96}58%{transform:translate3d(-28%,42%,0) scale(1.02,.96);opacity:.48}80%{transform:translate3d(-12%,-42%,0) scale(.75,.85);opacity:.06}100%{transform:translate3d(38%,44%,0) scale(.76,.86);opacity:.07}}
-      @keyframes pt-beam-p3{0%{transform:translate3d(44%,-26%,0) scale(.78,.88);opacity:.06}22%{transform:translate3d(32%,-44%,0) scale(1.16,1.08);opacity:.92}46%{transform:translate3d(42%,32%,0) scale(.88,.94);opacity:.22}68%{transform:translate3d(-34%,44%,0) scale(1.18,1.1);opacity:.88}88%{transform:translate3d(-44%,-22%,0) scale(.8,.86);opacity:.12}100%{transform:translate3d(44%,-26%,0) scale(.78,.88);opacity:.06}}
-      .pt-beam-stage{display:flex;align-items:center;justify-content:center;padding:16px 18px;border-radius:10px;border:1px solid color-mix(in srgb,var(--border) 85%,transparent);background:color-mix(in srgb,var(--background) 78%,var(--card))}
-      .pt-beam-sample{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;max-width:340px;padding:7px 12px;border-radius:9px;background:var(--card);border:1px solid color-mix(in srgb,var(--border) 72%,transparent);font-size:12.5px;line-height:1.35;color:var(--foreground);overflow:hidden;box-sizing:border-box}
-      .pt-beam-sample-layer{position:absolute;inset:0;border-radius:inherit;pointer-events:none;overflow:hidden;z-index:2}
-      .pt-beam-sample-glow{position:absolute;inset:0;border-radius:inherit;pointer-events:none;overflow:hidden}
-      .pt-beam-sample-fade{position:absolute;inset:0;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.42) 5%,#000 13%,#000 87%,rgba(0,0,0,.42) 95%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.42) 5%,#000 13%,#000 87%,rgba(0,0,0,.42) 95%,transparent 100%)}
-      .pt-beam-sample-border{position:absolute;inset:0;border-radius:inherit;padding:1.25px;pointer-events:none;overflow:hidden;background:transparent;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
-      .pt-beam-sample-slide{position:absolute;inset:0;pointer-events:none;transform:translate3d(22%,0,0);opacity:.88;will-change:transform,opacity;animation:pt-beam-stage-sweep calc(2.8s / var(--agy-sb-beam-speed,1)) linear infinite}
-      .pt-beam-sample-plume,.pt-beam-sample-edge{position:absolute;left:0;background:linear-gradient(90deg,transparent 0%,var(--pt-bs-0) 12%,var(--pt-bs-1) 28%,var(--pt-bs-2) 44%,var(--pt-bs-3) 60%,var(--pt-bs-4) 76%,var(--pt-bs-5) 88%,transparent 100%)}
-      .pt-beam-sample-plume{bottom:-9px;width:54%;height:19px;filter:blur(9px);opacity:.32}
-      .pt-beam-sample-edge{bottom:-1.5px;width:58%;height:4px;filter:blur(.4px);opacity:.94}
-      .dark .pt-beam-sample-plume{opacity:.5}
-      .dark .pt-beam-sample-edge{opacity:.98}
-      .pt-beam-p1,.pt-beam-p2,.pt-beam-p3{display:none}
-      .pt-beam-sample[data-style="pulse-inner"],.pt-beam-sample[data-style="pulse-outside"]{border-color:color-mix(in srgb,var(--border) 48%,transparent)}
-      .pt-beam-sample[data-style="pulse-inner"] .pt-beam-sample-layer{inset:-1px}
-      .pt-beam-sample[data-style="pulse-inner"] .pt-beam-sample-border,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-border{padding:1px}
-      .pt-beam-sample[data-style="pulse-inner"] .pt-beam-sample-slide,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-slide{transform:none;opacity:1;animation:none;will-change:filter}
-      .pt-beam-sample[data-style="pulse-inner"] .pt-beam-sample-border .pt-beam-sample-fade,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-border .pt-beam-sample-fade{-webkit-mask-image:none;mask-image:none}
-      .pt-beam-sample[data-style="pulse-inner"] .pt-beam-sample-edge,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-edge{inset:0;width:auto;height:auto;background:none;filter:saturate(1.4) brightness(.9);opacity:.96}
-      .dark .pt-beam-sample[data-style="pulse-inner"] .pt-beam-sample-edge,.dark .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-edge{filter:saturate(1.25) brightness(1.12);opacity:.98}
-      .pt-beam-sample[data-style="pulse-inner"] .pt-beam-p1,.pt-beam-sample[data-style="pulse-inner"] .pt-beam-p2,.pt-beam-sample[data-style="pulse-inner"] .pt-beam-p3,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-p1,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-p2,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-p3{display:block;position:absolute;inset:0;pointer-events:none;background:var(--pt-spot-bg);will-change:transform,opacity}
-      .pt-beam-sample[data-style="pulse-inner"] .pt-beam-p1,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-p1{--pt-spot-bg:radial-gradient(ellipse 32% 64% at 50% 50%,var(--pt-bs-0) 0%,color-mix(in srgb,var(--pt-bs-1) 46%,transparent) 42%,transparent 74%);transform:translate3d(-24%,-44%,0) scale(1.06,1.04);opacity:.82}
-      .pt-beam-sample[data-style="pulse-inner"] .pt-beam-p2,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-p2{--pt-spot-bg:radial-gradient(ellipse 34% 64% at 50% 50%,var(--pt-bs-2) 0%,color-mix(in srgb,var(--pt-bs-3) 46%,transparent) 42%,transparent 74%);transform:translate3d(26%,44%,0) scale(1.08,1.04);opacity:.78}
-      .pt-beam-sample[data-style="pulse-inner"] .pt-beam-p3,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-p3{--pt-spot-bg:radial-gradient(ellipse 30% 66% at 50% 50%,var(--pt-bs-4) 0%,color-mix(in srgb,var(--pt-bs-5) 46%,transparent) 42%,transparent 74%);transform:translate3d(38%,-36%,0) scale(.9,.92);opacity:.24}
-      .pt-beam-sample[data-style="pulse-inner"] .pt-beam-sample-glow .pt-beam-sample-fade{-webkit-mask-image:linear-gradient(to bottom,#fff 0%,transparent 10px,transparent calc(100% - 10px),#fff 100%),linear-gradient(to right,#fff 0%,transparent 16px,transparent calc(100% - 16px),#fff 100%);-webkit-mask-composite:source-over;mask-image:linear-gradient(to bottom,#fff 0%,transparent 10px,transparent calc(100% - 10px),#fff 100%),linear-gradient(to right,#fff 0%,transparent 16px,transparent calc(100% - 16px),#fff 100%);mask-composite:add}
-      .pt-beam-sample[data-style="pulse-inner"] .pt-beam-sample-plume{inset:0;width:auto;height:auto;background:none;filter:blur(7px) saturate(1.3);opacity:.3}
-      .dark .pt-beam-sample[data-style="pulse-inner"] .pt-beam-sample-plume{filter:blur(7px) saturate(1.2);opacity:.38}
-      .pt-beam-sample[data-style="pulse-outside"]{overflow:visible}
-      .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-layer{inset:-1px;overflow:visible;z-index:auto}
-      .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-border{z-index:2}
-      .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-glow{inset:-6px -6px;padding:6px;border-radius:15px;overflow:visible;z-index:-1;-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude}
-      .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-glow .pt-beam-sample-fade{-webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 5px,#000 calc(100% - 5px),transparent 100%),linear-gradient(to right,transparent 0%,#000 5px,#000 calc(100% - 5px),transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(to bottom,transparent 0%,#000 5px,#000 calc(100% - 5px),transparent 100%),linear-gradient(to right,transparent 0%,#000 5px,#000 calc(100% - 5px),transparent 100%);mask-composite:intersect}
-      .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume{inset:6px;width:auto;height:auto;background:none;overflow:visible;filter:none;opacity:.48}
-      .dark .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume{opacity:.56}
-      .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p1,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p2,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p3{background:none;overflow:visible}
-      .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p1::before,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p2::before,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p3::before,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p1::after,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p2::after,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p3::after{content:'';position:absolute;pointer-events:none;background:var(--pt-spot-bg)}
-      .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p1::before,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p2::before,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p3::before{inset:-1px;filter:blur(4px) saturate(1.32) brightness(.94);opacity:.86}
-      .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p1::after,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p2::after,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p3::after{inset:-2px;filter:blur(7px) saturate(1.32) brightness(.94);opacity:.56}
-      .dark .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p1::before,.dark .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p2::before,.dark .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p3::before{filter:blur(4px) saturate(1.2)}
-      .dark .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p1::after,.dark .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p2::after,.dark .pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-plume .pt-beam-p3::after{filter:blur(7px) saturate(1.2)}
-      .pt-beam-sample[data-style="pulse-inner"] .pt-beam-sample-slide,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-sample-slide{animation:pt-beam-hue calc(10s / var(--agy-sb-beam-speed,1)) linear infinite}
-      .pt-beam-sample[data-style="pulse-inner"][data-palette="accent"] .pt-beam-sample-slide,.pt-beam-sample[data-style="pulse-outside"][data-palette="accent"] .pt-beam-sample-slide,.pt-beam-sample[data-style="pulse-inner"][data-palette="quota"] .pt-beam-sample-slide,.pt-beam-sample[data-style="pulse-outside"][data-palette="quota"] .pt-beam-sample-slide{animation:none;filter:none}
-      .pt-beam-sample[data-style="pulse-inner"] .pt-beam-p1,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-p1{animation:pt-beam-p1 calc(4.1s / var(--agy-sb-beam-speed,1)) ease-in-out infinite}
-      .pt-beam-sample[data-style="pulse-inner"] .pt-beam-p2,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-p2{animation:pt-beam-p2 calc(5.7s / var(--agy-sb-beam-speed,1)) ease-in-out calc(-1.9s / var(--agy-sb-beam-speed,1)) infinite}
-      .pt-beam-sample[data-style="pulse-inner"] .pt-beam-p3,.pt-beam-sample[data-style="pulse-outside"] .pt-beam-p3{animation:pt-beam-p3 calc(7.3s / var(--agy-sb-beam-speed,1)) ease-in-out calc(-3.8s / var(--agy-sb-beam-speed,1)) infinite}
-      .pt-beam-sample-label{position:relative;z-index:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .pt-beam-sample-tag{position:relative;z-index:1;flex:none;display:inline-flex;align-items:center;height:17px;padding:0 6px;border-radius:9999px;font-size:10.5px;line-height:1;font-weight:var(--agy-fw-medium,500);background:color-mix(in srgb,var(--primary) 13%,transparent);color:var(--primary)}
       .pt-beam-subrow{padding-top:10px;border-top:1px solid color-mix(in srgb,var(--border) 68%,transparent)}
-      .pt-beam-preview-row{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--border) 68%,transparent)}
       .pt-settings-foot{display:flex;flex-direction:column;align-items:flex-end;gap:6px;margin-top:-4px}
       .pt-settings-nav{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap;flex:none}
       .pt-page .pt-settings>:is(.pt-settings-nav,[role=alert]){
@@ -1042,12 +987,6 @@
       .pt-extmgr-audit-item{display:flex;flex-direction:column;gap:2px;padding:4px 0;border-top:1px dashed color-mix(in srgb,var(--border) 70%,transparent)}
       .pt-extmgr-audit-item:first-child{border-top:0;padding-top:0}
       .pt-extmgr-audit-code{font-family:var(--font-mono,ui-monospace,SFMono-Regular,Consolas,monospace);font-size:11px;color:var(--muted-foreground);overflow-wrap:anywhere}
-      .pt-theme-preset-grid{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-      .pt-theme-preset-btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--border);background:var(--background);color:var(--muted-foreground);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;transition:border-color 140ms ease,color 140ms ease,background-color 140ms ease}
-      .pt-theme-preset-btn:hover{color:var(--foreground);border-color:color-mix(in srgb,var(--foreground) 28%,var(--border))}
-      .pt-theme-preset-btn[aria-pressed="true"]{color:var(--foreground);border-color:var(--primary,#6366f1);background:color-mix(in srgb,var(--primary,#6366f1) 11%,var(--background));font-weight:var(--agy-fw-semibold,600)}
-      .pt-theme-preset-swatch{width:11px;height:11px;border-radius:9999px;border:1px solid color-mix(in srgb,var(--foreground) 25%,transparent);flex-shrink:0}
-      .pt-theme-preset-swatch[data-preset="none"]{background:linear-gradient(135deg,#fff 50%,#1f2937 50%) !important}
       @container agy-page (max-width:640px){
         .pt-extmgr-search-wrap{max-width:none;margin-left:0;width:100%}
         .pt-extmgr-actions{margin-left:0}
@@ -3949,7 +3888,6 @@
         }),
         h(SubagentWorkspaceView,{initialSessionId,conversationId,mode:'docked',nativeTab}));
     }
-    function Outline(){useData();const data=env.currentState?env.currentState():env.state();if(!data||!env.options().keepTurnOutline)return null;const turns=Array.isArray(data.turns)?data.turns:[];const lastIdx=turns.length-1;return h('nav',{'aria-label':text('会话目录','Conversation outline'),'data-testid':'agy-turn-outline',className:'pt-outline'},...turns.map((turn,idx)=>h('button',{key:turn.turnNumber,type:'button',className:'pt-outline-item','data-active':idx===lastIdx?'true':undefined,'data-pt-tip':`${turn.turnNumber}. ${turn.promptTitle}`,'data-pt-tip-place':'right','aria-label':`${turn.turnNumber}. ${turn.promptTitle}`,onClick:()=>env.navigateTurn(turn)},h('span',{className:'pt-outline-bar','aria-hidden':true}))));}
     function Metric({label,value,detail,values,iconName,tip}){
       return h('div',{className:'pt-card pt-metric','data-pt-tip':tip},
         h('div',{className:'pt-metric-label pt-muted'},h('span',null,t(label)),
@@ -5737,8 +5675,8 @@
         h('div',{className:'pt-forge-about','data-testid':'agy-forge-about'},
           h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(22,{},true)),
           h('div',{className:'pt-forge-about-body'},
-            h('strong',{'data-testid':'agy-forge-about-title'},`AG Forge v${env.version||'2.3.7'}`),
-            h('span',null,text('全能原生研发工作台：13 语汉化、概览额度与价格看板、累计 Token、速率弹窗推理强度拉伸条、插件与技能管理、免 TUN 代理、澎湃状态荧光、CodeGraph 与 Graphify 图谱、无损分支会话与宿主防护。','All-in-one native dev workbench: 13-language localization, unified quota & pricing overview, session tokens, speed-popover effort slider, plugins & skills manager, no-TUN proxy, HyperOS 4 aura, CodeGraph & Graphify, branch sessions, and host guards.')),
+            h('strong',{'data-testid':'agy-forge-about-title'},`AG Forge v${env.version||'2.4.0'}`),
+            h('span',null,text('全能原生研发工作台：简/繁/英三语汉化、概览额度与价格看板、累计 Token 与缓存保鲜倒计时、速率弹窗推理强度拉伸条、插件与技能安全体检管理、免 TUN 零黑窗代理、澎湃状态荧光、CodeGraph 与 Graphify 图谱及宿主防护。','All-in-one native dev workbench: trilingual (zh-CN/zh-TW/en) localization, unified quota & pricing overview, session tokens & cache TTL, speed-popover effort slider, plugins & skills security manager, no-TUN silent proxy, HyperOS 4 aura, CodeGraph & Graphify, and host guards.')),
             h('span',null,text('基于 MIT 开源项目 Agy Powertools 与 AG Forge 融合构建 | ','Built on the MIT-licensed Agy Powertools merged with AG Forge | '),h('a',{href:FORGE_REPO_URL,target:'_blank',rel:'noopener noreferrer','data-testid':'agy-forge-about-repo'},'taihaoqaq-bot/antigravity-forge-hub'),' / ',h('a',{href:FORGE_UPSTREAM_URL,target:'_blank',rel:'noopener noreferrer','data-testid':'agy-forge-about-upstream'},'WhiteBr1ck/agy-powertools')))),
         h(UP,{label:labelNode,description:descriptionNode,'data-testid':'agy-setting-row-project',rightElement:h('div',{className:'pt-about-actions'},actionButton)}),
         effectiveResult?.status==='available'&&displayNotes&&h(k0,{trigger:text('更新说明','Release notes'),defaultExpanded:notesExpanded,dataTestId:'agy-update-notes'},renderReleaseNotes(displayNotes)),
@@ -8183,60 +8121,6 @@
           style:{paddingTop:4}
         },message);
       };
-      const qTone=env.quotaTone?.()||'ok';
-      const expandStops=colors=>{
-        if(globalThis.__agySidebarMonitorHelpers?.expandPaletteStops)return globalThis.__agySidebarMonitorHelpers.expandPaletteStops(colors);
-        return Array.from({length:6},(_,i)=>{
-          const pos=(i*(colors.length-1))/5,lo=Math.floor(pos),hi=Math.min(colors.length-1,lo+1),frac=pos-lo;
-          if(lo===hi||frac<0.001)return colors[lo];
-          if(frac>0.999)return colors[hi];
-          const hiPct=Math.round(frac*100);
-          return `color-mix(in srgb,${colors[lo]} ${100-hiPct}%,${colors[hi]} ${hiPct}%)`;
-        });
-      };
-      const beamPaletteMeta={
-        gemini:{
-          swatch:'conic-gradient(from 30deg,#4285F4,#9B72CB,#EB4335,#FA8C33,#FABC05,#34A853,#4285F4)',
-          stops:expandStops(['#4285F4','#9B72CB','#EB4335','#FA8C33','#FABC05','#34A853'])
-        },
-        aurora:{
-          swatch:'conic-gradient(from 30deg,#29E09E,#26BDFA,#7561FA,#DB70FA,#29E09E)',
-          stops:expandStops(['#29E09E','#26BDFA','#7561FA','#DB70FA'])
-        },
-        colorful:{
-          swatch:'conic-gradient(from 30deg,#33D170,#2E94F2,#AD57F2,#FA57A3,#FA9E38,#33D170)',
-          stops:expandStops(['#33D170','#2E94F2','#AD57F2','#FA57A3','#FA9E38'])
-        },
-        neon:{
-          swatch:'conic-gradient(from 30deg,#00D6FA,#4766FF,#D133FA,#FA3394,#00D6FA)',
-          stops:expandStops(['#00D6FA','#4766FF','#D133FA','#FA3394'])
-        },
-        accent:{
-          swatch:'var(--primary)',
-          stops:expandStops(['var(--primary,#4285F4)','color-mix(in srgb,var(--primary,#4285F4) 72%,white)','var(--primary,#4285F4)'])
-        },
-        quota:{
-          swatch:'linear-gradient(135deg,#10B981,#F59E0B,#EF4444)',
-          stops:qTone==='critical'
-            ?['#DC2626','#EF4444','#F87171','#F87171','#EF4444','#DC2626']
-            :qTone==='warning'
-              ?['#D97706','#F59E0B','#FBBF24','#FBBF24','#F59E0B','#D97706']
-              :['#0D9488','#10B981','#34D399','#34D399','#10B981','#0D9488']
-        }
-      };
-      const renderBeamStage=(paletteKey,kind,sampleText,badgeText,testId,styleKey='sweep',speedScale=1)=>{
-        const entry=beamPaletteMeta[paletteKey]||beamPaletteMeta.gemini;
-        const clampedSpeed=Math.max(0.25,Math.min(2,Number(speedScale)||1));
-        const styleVars={...Object.fromEntries(entry.stops.map((c,idx)=>[`--pt-bs-${idx}`,c])),'--agy-sb-beam-speed':String(clampedSpeed)};
-        const resolvedStyle=['sweep','pulse-inner','pulse-outside'].includes(styleKey)?styleKey:'sweep';
-        return h('div',{className:'pt-beam-stage','data-style':resolvedStyle},
-          h('div',{className:'pt-beam-sample','data-kind':kind,'data-palette':paletteKey,'data-style':resolvedStyle,'data-testid':testId,style:styleVars},
-            h('span',{className:'pt-beam-sample-layer','aria-hidden':true},
-              h('span',{className:'pt-beam-sample-glow'},h('span',{className:'pt-beam-sample-fade'},h('span',{className:'pt-beam-sample-slide'},h('span',{className:'pt-beam-sample-plume'},h('span',{className:'pt-beam-p1'}),h('span',{className:'pt-beam-p2'}),h('span',{className:'pt-beam-p3'}))))),
-              h('span',{className:'pt-beam-sample-border'},h('span',{className:'pt-beam-sample-fade'},h('span',{className:'pt-beam-sample-slide'},h('span',{className:'pt-beam-sample-edge'},h('span',{className:'pt-beam-p1'}),h('span',{className:'pt-beam-p2'}),h('span',{className:'pt-beam-p3'})))))),
-            h('span',{className:'pt-beam-sample-label'},sampleText),
-            h('span',{className:'pt-beam-sample-tag'},badgeText)));
-      };
       const withBetaBadge=titleText=>h('span',{className:'pt-title-with-beta'},titleText,h('span',{className:'pt-inline-beta','data-testid':'agy-inline-beta-tag'},'(Beta)'));
       const toggle=(key,label,description,labelNode)=>{
         const lbl=t(label);
@@ -8339,132 +8223,6 @@
           h('div',{className:'pt-bubble-stage'},
             h('span',{className:'pt-bubble-preview','data-testid':'agy-bubble-preview',style:{'--pt-preview-tint':activeTint,'--pt-preview-bg':`${curStrength}%`,'--pt-preview-border':`${Math.min(100,curStrength+16)}%`,...(previewFg?{'--pt-preview-fg':previewFg}:{})}},text('帮我检查一下这段实现有没有边界问题','Check if this implementation has any edge cases'))));
       };
-      const fmtBeamSpeed=v=>`${(v/100).toFixed(2).replace(/0$/,'')}x`;
-      const renderComposerBeamPanel=()=>{
-        const beamPalettes=[
-          ['gemini',text('Gemini','Gemini'),beamPaletteMeta.gemini.swatch],
-          ['aurora',text('极光','Aurora'),beamPaletteMeta.aurora.swatch],
-          ['colorful',text('炫彩','Colorful'),beamPaletteMeta.colorful.swatch],
-          ['neon',text('霓虹','Neon'),beamPaletteMeta.neon.swatch],
-          ['accent',text('主题色','Accent'),beamPaletteMeta.accent.swatch],
-          ['quota',text('额度色','Quota'),beamPaletteMeta.quota.swatch]
-        ];
-        const curBeam=beamPaletteMeta[options.composerWorkingBeamPalette]?options.composerWorkingBeamPalette:'gemini';
-        const curSpeed=Number.isInteger(options.composerWorkingBeamSpeed)&&options.composerWorkingBeamSpeed>=25&&options.composerWorkingBeamSpeed<=200?options.composerWorkingBeamSpeed:100;
-        const speedPct=Math.round((curSpeed-25)/175*100);
-        const previewing=Boolean(env.beamPreview?.());
-        return h('div',{key:'composerWorkingBeamPalette',className:'pt-bubble-panel','data-testid':'agy-setting-row-composerWorkingBeamPalette'},
-          h('div',{className:'pt-bubble-head'},
-            h('div',{className:'pt-bubble-meta'},
-              h('div',{className:'pt-bubble-title'},text('流光配色','Beam palette')),
-              h('div',{className:'pt-muted'},text('选择 Agent 工作时输入框流光光环的色板。','Choose the color palette for the working composer border beam.'))),
-            h('div',{className:'pt-bubble-controls',role:'group','aria-label':text('流光配色','Beam palette')},
-              ...beamPalettes.map(([key,label,bg])=>h('button',{
-                key,type:'button',className:'pt-bubble-pill',
-                'aria-pressed':curBeam===key,
-                'data-testid':`agy-beam-palette-${key}`,
-                onClick:()=>{void env.change({composerWorkingBeamPalette:key});}
-              },h('span',{className:'pt-beam-dot',style:{background:bg},'aria-hidden':true}),label)))),
-          h('div',{className:'pt-bubble-strength-row pt-beam-subrow','data-testid':'agy-setting-row-composerWorkingBeamSpeed'},
-            h('span',{className:'pt-bubble-strength-label','data-pt-tip':text('调节工作时输入框流光的旋转速度。','Adjust the rotation speed of the working composer border beam.')},text('流光速度','Beam speed')),
-            h('input',{
-              type:'range',min:25,max:200,step:5,value:curSpeed,
-              className:'pt-bubble-range',
-              'aria-label':text('调节工作时输入框流光的旋转速度。','Adjust the rotation speed of the working composer border beam.'),
-              'data-testid':'agy-beam-speed-slider',
-              style:{background:`linear-gradient(to right,var(--primary) ${speedPct}%,var(--secondary) ${speedPct}%)`},
-              onChange:e=>{const next=Number(e.target.value);if(Number.isInteger(next)&&next>=25&&next<=200)void env.change({composerWorkingBeamSpeed:next});}
-            }),
-            h('span',{className:'pt-bubble-strength-val','data-testid':'agy-beam-speed-value'},fmtBeamSpeed(curSpeed))),
-          h('div',{className:'pt-beam-preview-row','data-testid':'agy-setting-row-composerWorkingBeamPreview'},
-            h('div',{className:'pt-bubble-meta'},
-              h('div',{className:'pt-bubble-title'},text('试用预览','Live preview')),
-              h('div',{className:'pt-muted'},previewing
-                ?text('预览中：当前所有对话输入框均强制旋转流光，切回对话即可查看，看完点击「停止预览」恢复。','Preview active: every chat composer is showing the beam. Switch to any chat to view, then click Stop preview.')
-                :text('开启后无论是否正在工作，所有对话输入框都会强制显示流光，方便直接切回对话看效果与挑色板。','Force-show the beam on every chat composer while idle so you can preview palettes immediately.'))),
-            h(Uy,{
-              variant:previewing?'primary':'secondary',
-              size:'sm',
-              type:'button',
-              className:'pt-about-btn',
-              'aria-pressed':previewing,
-              'data-testid':'agy-beam-preview-toggle',
-              onClick:()=>{env.setBeamPreview?.(!previewing);}
-            },previewing?h('svg',{width:12,height:12,viewBox:'0 0 12 12',fill:'currentColor','aria-hidden':true},h('rect',{x:2,y:2,width:8,height:8,rx:1.5})):icon('play_arrow',14,{'aria-hidden':true}),h('span',null,previewing?text('停止预览','Stop preview'):text('试用预览','Try preview')))));
-      };
-      const renderSidebarBeamPanel=()=>{
-        const syncedKey=beamPaletteMeta[options.composerWorkingBeamPalette]?options.composerWorkingBeamPalette:'gemini';
-        const sbStyles=[
-          ['sweep',text('底部扫光','Bottom sweep')],
-          ['pulse-inner',text('内发光脉冲','Inner pulse')],
-          ['pulse-outside',text('外光晕脉冲','Outer pulse')]
-        ];
-        const curSbStyle=['sweep','pulse-inner','pulse-outside'].includes(options.sidebarRunningBeamStyle)?options.sidebarRunningBeamStyle:'sweep';
-        const sbPalettes=[
-          ['sync',text('跟随输入框','Follow composer'),beamPaletteMeta[syncedKey].swatch],
-          ['gemini',text('Gemini','Gemini'),beamPaletteMeta.gemini.swatch],
-          ['aurora',text('极光','Aurora'),beamPaletteMeta.aurora.swatch],
-          ['colorful',text('炫彩','Colorful'),beamPaletteMeta.colorful.swatch],
-          ['neon',text('霓虹','Neon'),beamPaletteMeta.neon.swatch],
-          ['accent',text('主题色','Accent'),beamPaletteMeta.accent.swatch]
-        ];
-        const curSbBeam=options.sidebarRunningBeamPalette||'sync';
-        const effectiveSbPalette=curSbBeam==='sync'?syncedKey:(beamPaletteMeta[curSbBeam]?curSbBeam:'gemini');
-        const curSbSpeed=Number.isInteger(options.sidebarRunningBeamSpeed)&&options.sidebarRunningBeamSpeed>=25&&options.sidebarRunningBeamSpeed<=200?options.sidebarRunningBeamSpeed:100;
-        const sbSpeedPct=Math.round((curSbSpeed-25)/175*100);
-        const sbPreviewing=Boolean(env.sidebarBeamPreview?.());
-        return h('div',{key:'sidebarRunningBeamPalette',className:'pt-bubble-panel','data-testid':'agy-setting-row-sidebarRunningBeamPalette'},
-          h('div',{className:'pt-bubble-head pt-sub-toggle-row','data-testid':'agy-setting-row-sidebarRunningBeamStyle'},
-            h('div',{className:'pt-bubble-meta'},
-              h('div',{className:'pt-bubble-title'},text('流光样式','Beam style')),
-              h('div',{className:'pt-muted'},text('选择底部扫光、内发光脉冲或外光晕脉冲动效。','Choose between bottom sweep, inner pulse, or outer pulse glow.'))),
-            h(Select,{
-              value:curSbStyle,
-              onChange:sidebarRunningBeamStyle=>{void env.change({sidebarRunningBeamStyle});},
-              label:text('流光样式','Beam style'),
-              testId:'agy-sb-style-select',
-              items:sbStyles
-            })),
-          h('div',{className:'pt-bubble-head pt-beam-subrow'},
-            h('div',{className:'pt-bubble-meta'},
-              h('div',{className:'pt-bubble-title'},text('侧栏流光配色','Sidebar beam palette')),
-              h('div',{className:'pt-muted'},text('默认跟随输入框流光配色，也可独立选择色板；等待确认时自动切换为琥珀色提示。','Follows the composer beam palette by default, or pick a standalone palette; switches to amber automatically when waiting for confirmation.'))),
-            h('div',{className:'pt-bubble-controls',role:'group','aria-label':text('侧栏流光配色','Sidebar beam palette')},
-              ...sbPalettes.map(([key,label,bg])=>h('button',{
-                key,type:'button',className:'pt-bubble-pill',
-                'aria-pressed':curSbBeam===key,
-                'data-testid':`agy-sidebar-beam-palette-${key}`,
-                onClick:()=>{void env.change({sidebarRunningBeamPalette:key});}
-              },h('span',{className:'pt-beam-dot',style:{background:bg},'aria-hidden':true}),label)))),
-          h('div',{className:'pt-bubble-strength-row pt-beam-subrow','data-testid':'agy-setting-row-sidebarRunningBeamSpeed'},
-            h('span',{className:'pt-bubble-strength-label','data-pt-tip':text('调节侧栏运行中会话流光的流动与呼吸速度。','Adjust the sweep and pulse speed of the sidebar running border beam.')},text('侧栏流光速度','Sidebar beam speed')),
-            h('input',{
-              type:'range',min:25,max:200,step:5,value:curSbSpeed,
-              className:'pt-bubble-range',
-              'aria-label':text('调节侧栏运行中会话流光的流动与呼吸速度。','Adjust the sweep and pulse speed of the sidebar running border beam.'),
-              'data-testid':'agy-sidebar-beam-speed-slider',
-              style:{background:`linear-gradient(to right,var(--primary) ${sbSpeedPct}%,var(--secondary) ${sbSpeedPct}%)`},
-              onChange:e=>{const next=Number(e.target.value);if(Number.isInteger(next)&&next>=25&&next<=200)void env.change({sidebarRunningBeamSpeed:next});}
-            }),
-            h('span',{className:'pt-bubble-strength-val','data-testid':'agy-sidebar-beam-speed-value'},fmtBeamSpeed(curSbSpeed))),
-          renderBeamStage(effectiveSbPalette,'sidebar',text('预览：进行中的会话','Preview: Active conversation'),text('进行中','Running'),'agy-sidebar-beam-stage',curSbStyle,curSbSpeed/100),
-          h('div',{className:'pt-beam-preview-row','data-testid':'agy-setting-row-sidebarRunningBeamPreview'},
-            h('div',{className:'pt-bubble-meta'},
-              h('div',{className:'pt-bubble-title'},text('试用预览','Live preview')),
-              h('div',{className:'pt-muted'},sbPreviewing
-                ?text('预览中：左侧边栏已展示流光边框与「进行中」示例项，看完点击「停止预览」恢复。','Preview active: showing the border beam and sample Running group item in the sidebar. Click Stop preview to restore.')
-                :text('空闲时也可临时在侧栏预览流光边框与监控分组效果，方便挑色板。','Temporarily preview the sidebar border beam and Running monitor group while idle to compare palettes.'))),
-            h(Uy,{
-              variant:sbPreviewing?'primary':'secondary',
-              size:'sm',
-              type:'button',
-              className:'pt-about-btn',
-              'aria-pressed':sbPreviewing,
-              'data-testid':'agy-sidebar-beam-preview-toggle',
-              onClick:()=>{env.setSidebarBeamPreview?.(!sbPreviewing);}
-            },sbPreviewing?h('svg',{width:12,height:12,viewBox:'0 0 12 12',fill:'currentColor','aria-hidden':true},h('rect',{x:2,y:2,width:8,height:8,rx:1.5})):icon('play_arrow',14,{'aria-hidden':true}),h('span',null,sbPreviewing?text('停止预览','Stop preview'):text('试用预览','Try preview')))),
-          subToggle('sidebarHideNativeSpinner',text('隐藏原生四圆点旋转动画','Hide native four-dot spinner'),text('隐藏运行中会话右侧的原生四圆点旋转动画，保留悬停操作按钮。','Hide the native four-dot spinner on running sidebar rows while keeping hover actions.'),true));
-      };
       const settingsCategories=[
         ['general',text('常规与外观','General')],
         ['beams',text('动效与侧栏','Motion & Sidebar')],
@@ -8510,37 +8268,6 @@
               ]
             },
             {
-              id:'uiThemePreset',
-              search:[text('护眼阅读主题预设','Eye-care theme preset'),text('内置暖纸护眼、北欧暮蓝与森系柔绿纯 CSS 变量预设，零 GPU 负担，随时可一键还原官方默认。','Built-in Warm Paper, Nord Dusk, and Everforest pure CSS presets with zero GPU overhead.'),'theme','preset','warm-paper','nord-dusk','everforest','主题','护眼','配色','暖纸','北欧','森系'],
-              render:()=>[h(UP,{
-                key:'uiThemePreset',
-                label:text('护眼阅读主题预设','Eye-care theme preset'),
-                description:text('零 GPU 负担纯 CSS 变量叠加，随时可切回官方默认；若启用自定义 CSS，自定义规则优先。','Zero-GPU pure CSS variable overlay; reversible anytime and overridden by Custom CSS if enabled.'),
-                'data-testid':'agy-setting-row-uiThemePreset',
-                rightElement:h('div',{className:'pt-theme-preset-grid',role:'group','aria-label':text('选择护眼主题预设','Select eye-care theme preset')},
-                  ...(Array.isArray(globalThis.__agyThemePresets?.meta)?globalThis.__agyThemePresets.meta:[
-                    {id:'none',zh:'官方默认',en:'Default',descZh:'保持 Antigravity 原生配色',descEn:'Keep native Antigravity palette'},
-                    {id:'warm-paper',zh:'暖纸护眼',en:'Warm Paper',descZh:'低蓝光米暖纸感，适合日间长阅读',descEn:'Soft warm paper tint for long daytime reading'},
-                    {id:'nord-dusk',zh:'北欧暮蓝',en:'Nord Dusk',descZh:'低刺眼冷灰蓝暗调，适合夜间编码',descEn:'Calm polar-slate dark palette for night coding'},
-                    {id:'everforest',zh:'森系柔绿',en:'Everforest',descZh:'低饱和温暖苔绿暗调，层次柔和耐看',descEn:'Low-saturation mossy forest palette for eye comfort'}
-                  ]).map(preset=>{
-                    const active=(options.uiThemePreset||'none')===preset.id;
-                    const swatch=preset.id==='warm-paper'?'#f2ece0':preset.id==='nord-dusk'?'#232834':preset.id==='everforest'?'#272e2b':'transparent';
-                    return h('button',{
-                      key:preset.id,
-                      type:'button',
-                      className:'pt-theme-preset-btn',
-                      'aria-pressed':active,
-                      'data-testid':`agy-theme-preset-${preset.id}`,
-                      title:text(preset.descZh||preset.zh,preset.descEn||preset.en),
-                      onClick:()=>{void env.change({uiThemePreset:preset.id});}
-                    },
-                    h('span',{className:'pt-theme-preset-swatch','data-preset':preset.id,style:{background:swatch}}),
-                    h('span',null,text(preset.zh,preset.en)));
-                  }))
-              })]
-            },
-            {
               id:'customCss',
               search:[text('自定义样式 (CSS)','Custom CSS'),text('持久化保存为本地 custom.css，更新插件不会被覆盖，支持修改后自动热生效。','Saved locally in custom.css, preserved across plugin updates, and hot-reloaded automatically.'),'Custom CSS','custom.css','css','style','theme','archive','hide','自定义','样式','归档','隐藏','外观'],
               render:()=>[h(CustomCssSetting,{key:'customCss'})]
@@ -8558,21 +8285,13 @@
         {
           id:'beams-effects',
           category:'beams',
-          title:text('流光与动效','Beams & halos'),
+          title:text('光晕与交互','Aura & controls'),
           items:[
             {
-              id:'composerWorkingBeam',
-              search:[text('工作时输入框流光','Working composer border beam'),text('Agent 工作时沿输入框边框旋转流光，空闲自动淡出，与额度光环无缝切换。','Animate a flowing border beam around the composer while working; fades out idle and transitions with the quota halo.'),text('流光配色','Beam palette'),text('流光速度','Beam speed'),text('调节工作时输入框流光的旋转速度。','Adjust the rotation speed of the working composer border beam.'),'Working composer border beam','beam','composer','glow','palette','speed','流光','输入框','配色','速度','调速','动效'],
-              render:()=>[
-                toggle('composerWorkingBeam',text('工作时输入框流光','Working composer border beam'),text('Agent 工作时沿输入框边框旋转流光，空闲自动淡出，与额度光环无缝切换。','Animate a flowing border beam around the composer while working; fades out idle and transitions with the quota halo.')),
-                options.composerWorkingBeam&&renderComposerBeamPanel()
-              ]
-            },
-            {
               id:'composerStatusAura',
-              search:[text('输入框状态荧光（澎湃光晕）','Composer status aura (HyperOS glow)'),text('运行中闪烁淡红色荧光，任务完成后切换为荧绿色呼吸光晕（兼容无 GPU 模式）。','Pulses soft fluorescent rose while running and settles into luminous mint-green after completion (no-GPU friendly).'),'Composer status aura (HyperOS glow)','荧光','澎湃','HyperOS','aura','status','红','绿','glow','状态'],
+              search:[text('输入框状态荧光（澎湃光晕）','Composer status aura (HyperOS glow)'),text('运行中闪烁淡红色荧光，空闲与任务完成后常驻荧绿色呼吸光晕（兼容无 GPU 模式）。','Pulses soft fluorescent rose while running and settles into luminous mint-green when idle or completed (no-GPU friendly).'),'Composer status aura (HyperOS glow)','荧光','澎湃','HyperOS','aura','status','红','绿','glow','状态'],
               render:()=>[
-                toggle('composerStatusAura',text('输入框状态荧光（澎湃光晕）','Composer status aura (HyperOS glow)'),text('运行中闪烁淡红色荧光，任务完成后切换为荧绿色呼吸光晕（兼容无 GPU 模式）。','Pulses soft fluorescent rose while running and settles into luminous mint-green after completion (no-GPU friendly).'))
+                toggle('composerStatusAura',text('输入框状态荧光（澎湃光晕）','Composer status aura (HyperOS glow)'),text('运行中闪烁淡红色荧光，空闲与任务完成后常驻荧绿色呼吸光晕（兼容无 GPU 模式）。','Pulses soft fluorescent rose while running and settles into luminous mint-green when idle or completed (no-GPU friendly).'))
               ]
             },
             {
@@ -8580,44 +8299,6 @@
               search:[text('速率弹窗推理强度拉伸条','Speed popup effort slider'),text('在 Token 速率弹层的「近期吞吐趋势」下方显示可拖动推理强度拉伸条，支持拖拽、滚轮与键盘切档及分层极光特效（不占用输入框底栏、不干扰原生模型菜单，兼容无 GPU 模式）。','Shows a draggable reasoning effort slider below Recent throughput inside the Token speed popup with wheel, keyboard, and progressive glow effects (no composer clutter, no-GPU friendly).'),'强度','长条','拉伸','滑块','slider','推理','速率','吞吐','effort','codex','claude','xhigh','特效','strength'],
               render:()=>[
                 toggle('composerEffortBar',text('速率弹窗推理强度拉伸条','Speed popup effort slider'),text('在 Token 速率弹层的「近期吞吐趋势」下方显示可拖动推理强度拉伸条，支持拖拽、滚轮与键盘切档及分层极光特效（不占用输入框底栏、不干扰原生模型菜单，兼容无 GPU 模式）。','Shows a draggable reasoning effort slider below Recent throughput inside the Token speed popup with wheel, keyboard, and progressive glow effects (no composer clutter, no-GPU friendly).'))
-              ]
-            },
-            {
-              id:'composerQuotaHalo',
-              search:[text('输入框额度光环','Composer quota halo'),text('沿输入框外框显示当前模型剩余额度光环（>=50% 青绿、20%-49% 琥珀、<20% 红色）。','Show a perimeter quota halo around the composer (emerald >=50%, amber 20-49%, red <20%).'),text('光环额度周期','Quota halo window'),text('光环配色','Halo tone'),text('语义彩色','Semantic'),text('静谧单色','Monochrome'),'Composer quota halo','halo','quota','ring','monochrome','muted','gray','光环','额度','输入框','周期','配色','单色','静谧','灰色'],
-              render:()=>{
-                const curHaloTone=options.composerQuotaHaloTone==='monochrome'?'monochrome':'semantic';
-                return [
-                  toggle('composerQuotaHalo',text('输入框额度光环','Composer quota halo'),text('沿输入框外框显示当前模型剩余额度光环（>=50% 青绿、20%-49% 琥珀、<20% 红色）。','Show a perimeter quota halo around the composer (emerald >=50%, amber 20-49%, red <20%).')),
-                  options.composerQuotaHalo&&h('div',{key:'composerQuotaHaloWindow',className:'pt-bubble-panel','data-testid':'agy-setting-row-composerQuotaHaloWindow'},
-                    h('div',{className:'pt-bubble-head pt-sub-toggle-row'},
-                      h('div',{className:'pt-bubble-meta'},
-                        h('div',{className:'pt-bubble-title'},text('光环额度周期','Quota halo window')),
-                        h('div',{className:'pt-muted'},text('选择输入框光环追踪的额度周期；自动模式取 5 小时与周限额中较低一项。','Choose which quota window the composer halo tracks; Auto uses the lower of 5-hour and weekly limits.'))),
-                      h(Select,{value:options.composerQuotaHaloWindow||'auto',onChange:composerQuotaHaloWindow=>{void env.change({composerQuotaHaloWindow});},label:text('光环额度周期','Quota halo window'),testId:'agy-composer-halo-window',items:[['auto',text('自动（较低项）','Auto (lower)')],['weekly',text('周限额','Weekly limit')],['5h',text('5 小时限额','5-hour limit')]]})),
-                    h('div',{className:'pt-bubble-head pt-beam-subrow pt-sub-toggle-row','data-testid':'agy-setting-row-composerQuotaHaloTone'},
-                      h('div',{className:'pt-bubble-meta'},
-                        h('div',{className:'pt-bubble-title'},text('光环配色','Halo tone')),
-                        h('div',{className:'pt-muted'},text('选择语义彩色或低干扰静谧单色额度光环。','Choose semantic colors or an understated monochrome perimeter halo.'))),
-                      h(Select,{
-                        value:curHaloTone,
-                        onChange:composerQuotaHaloTone=>{void env.change({composerQuotaHaloTone});},
-                        label:text('光环配色','Halo tone'),
-                        testId:'agy-halo-tone-select',
-                        items:[
-                          ['semantic',text('语义彩色','Semantic')],
-                          ['monochrome',text('静谧单色','Monochrome')]
-                        ]
-                      })))
-                ];
-              }
-            },
-            {
-              id:'sidebarRunningBeam',
-              search:[text('侧栏运行中会话流光','Sidebar running border beam'),text('围绕侧栏运行中会话显示渐变流光边框，空闲自动淡出零占用。','Draw a flowing border beam around running sidebar conversations; fades out idle with zero cost.'),text('流光样式','Beam style'),text('侧栏流光配色','Sidebar beam palette'),text('侧栏流光速度','Sidebar beam speed'),text('调节侧栏运行中会话流光的流动与呼吸速度。','Adjust the sweep and pulse speed of the sidebar running border beam.'),text('隐藏原生四圆点旋转动画','Hide native four-dot spinner'),'Sidebar running border beam','beam','pulse','sweep','glow','spinner','speed','流光','光晕','脉冲','扫光','侧栏','速度','调速','四圆点','旋转动画'],
-              render:()=>[
-                toggle('sidebarRunningBeam',text('侧栏运行中会话流光','Sidebar running border beam'),text('围绕侧栏运行中会话显示渐变流光边框，空闲自动淡出零占用。','Draw a flowing border beam around running sidebar conversations; fades out idle with zero cost.')),
-                options.sidebarRunningBeam&&renderSidebarBeamPanel()
               ]
             }
           ]
@@ -8628,38 +8309,14 @@
           title:text('侧栏与布局','Sidebar & layout'),
           items:[
             {
-              id:'sidebarRunningGroup',
-              search:[text('侧栏进行中会话监控分组','Sidebar running conversations group'),text('在侧栏顶部置顶展示运行中会话、子任务与等待确认提醒，空闲自动隐藏。','Pin active chats, subagents, and approval alerts at the top of the sidebar; hides when idle.'),text('在顶部分组保留未读会话','Keep unread chats in top group'),text('后台完成尚未查看或手动标记未读的会话会留在顶部分组，查看已读后自动移出。','Keep finished unread or manually marked-unread chats in the top group until viewed.'),'Sidebar running conversations group','sidebar','running','unread','monitor','group','侧栏','进行中','未读','监控','分组',text('在顶部分组保留已查看会话','Keep read chats in top group'),text('已查看的会话会留在监控分组，可逐条移除或一次清空。','Keep viewed chats in the monitor group until you dismiss them or clear all read chats.'),'keep read','manual dismiss','clear read','已读','已读暂留','手动移除','清空已读'],
-              render:()=>[
-                toggle('sidebarRunningGroup',text('侧栏进行中会话监控分组','Sidebar running conversations group'),text('在侧栏顶部置顶展示运行中会话、子任务与等待确认提醒，空闲自动隐藏。','Pin active chats, subagents, and approval alerts at the top of the sidebar; hides when idle.')),
-                options.sidebarRunningGroup&&h('div',{key:'sidebarRunningGroupKeepUnread-drawer',className:'pt-bubble-panel'},subToggle('sidebarRunningGroupKeepUnread',text('在顶部分组保留未读会话','Keep unread chats in top group'),text('后台完成尚未查看或手动标记未读的会话会留在顶部分组，查看已读后自动移出。','Keep finished unread or manually marked-unread chats in the top group until viewed.')),
-                  subToggle('sidebarRunningGroupKeepRead',text('在顶部分组保留已查看会话','Keep read chats in top group'),text('已查看的会话会留在监控分组，可逐条移除或一次清空。','Keep viewed chats in the monitor group until you dismiss them or clear all read chats.'),true))
-              ]
-            },
-            {
-              id:'sidebarProjectLimit',
-              search:[text('项目默认显示会话数','Conversations per project'),text('控制侧栏每个项目默认展示的会话数量，超出部分收起至“查看全部”。','Number of conversations shown per project in the sidebar before collapsing into "See all".'),'Conversations per project','sidebar','project','limit','侧栏','项目','会话数'],
-              render:()=>[h(UP,{key:'sidebarProjectLimit',label:text('项目默认显示会话数','Conversations per project'),description:text('控制侧栏每个项目默认展示的会话数量，超出部分收起至“查看全部”。','Number of conversations shown per project in the sidebar before collapsing into "See all".'),'data-testid':'agy-setting-row-sidebarProjectLimit',rightElement:h(Select,{value:options.sidebarProjectLimit,onChange:limit=>{void env.change({sidebarProjectLimit:Number(limit)});},label:text('项目默认显示会话数','Conversations per project'),testId:'agy-sidebar-project-limit',items:[[0,text('默认 (6)','Default (6)')],[1,text('1 条','1')],[2,text('2 条','2')],[3,text('3 条','3')],[4,text('4 条','4')],[5,text('5 条','5')],[10,text('10 条','10')],[-1,text('全部展开','Show all')]]})})]
-            },
-            {
               id:'taskbarBadge',
               search:[text('任务栏未读提醒','Taskbar unread badge'),text('后台对话完成时在窗口与任务栏标题前显示未读数字，切回查看后自动消除。','Show unread count in the window and taskbar title when background chats finish.'),'Taskbar unread badge','taskbar','badge','unread','任务栏','未读','提醒'],
               render:()=>[toggle('taskbarBadge',text('任务栏未读提醒','Taskbar unread badge'),text('后台对话完成时在窗口与任务栏标题前显示未读数字，切回查看后自动消除。','Show unread count in the window and taskbar title when background chats finish.'))]
             },
             {
-              id:'keepTurnOutline',
-              search:[text('始终显示会话目录','Always show conversation outline'),text('在多轮对话左侧常驻显示轮次快速跳转目录。','Keep the turn navigation rail visible in multi-turn chats.'),'Always show conversation outline','outline','toc','目录','会话目录','轮次'],
-              render:()=>[toggle('keepTurnOutline',text('始终显示会话目录','Always show conversation outline'),text('在多轮对话左侧常驻显示轮次快速跳转目录。','Keep the turn navigation rail visible in multi-turn chats.'))]
-            },
-            {
               id:'keepOverviewOpen',
               search:[text('切换会话时保持概览','Keep Overview open when switching chats'),text('切换不同会话时保留右侧概览面板的展开状态。','Preserve the right Overview panel state across chats.'),'Keep Overview open when switching chats','overview','panel','概览','切换会话'],
               render:()=>[toggle('keepOverviewOpen',text('切换会话时保持概览','Keep Overview open when switching chats'),text('切换不同会话时保留右侧概览面板的展开状态。','Preserve the right Overview panel state across chats.'))]
-            },
-            {
-              id:'pinOverview',
-              search:[text('窄窗口固定概览面板','Pin Overview in narrow windows'),text('默认关闭。开启后在窗口缩窄时保持右侧概览侧停不自动隐藏，也可点概览右上角图钉快速切换。','Disabled by default. Keeps the right Overview panel docked when the window narrows; also toggleable via the pin icon in Overview.'),'Pin Overview in narrow windows','pin','overview','narrow','dock','固定','概览','窄窗口','图钉'],
-              render:()=>[toggle('pinOverview',text('窄窗口固定概览面板','Pin Overview in narrow windows'),text('默认关闭。开启后在窗口缩窄时保持右侧概览侧停不自动隐藏，也可点概览右上角图钉快速切换。','Disabled by default. Keeps the right Overview panel docked when the window narrows; also toggleable via the pin icon in Overview.'))]
             }
           ]
         },
@@ -8777,11 +8434,6 @@
               render:()=>[toggle('stageUpdates',text('阶段汇报','Stage updates'),text('类 Codex，Agent 在工作时会实时汇报当前进度。','Codex-style live progress updates while the agent is working.'))]
             },
             {
-              id:'efficientIO',
-              search:[text('并行检索与读取','Parallel search & read'),text('引导 Agent 在同一轮合并搜索与读取相关文件，减少来回调用轮次、加快响应速度。','Guide the agent to batch file searches and reads in one turn to reduce round trips.'),'Parallel search & read','parallel','batch','io','并行','检索','读取'],
-              render:()=>[toggle('efficientIO',text('并行检索与读取','Parallel search & read'),text('引导 Agent 在同一轮合并搜索与读取相关文件，减少来回调用轮次、加快响应速度。','Guide the agent to batch file searches and reads in one turn to reduce round trips.'))]
-            },
-            {
               id:'autoAllow',
               search:[
                 text('自动允许权限审批','Auto-allow permission prompts'),
@@ -8823,11 +8475,6 @@
               id:'bundledRules',
               search:[text('内置会话规则','Bundled conversation rules'),text('控制 AG Forge 内置规则。重启 Antigravity 后打开新会话以应用更改。','Control the bundled AG Forge rules. Restart Antigravity and open a new conversation to apply changes.'),'Bundled conversation rules','rules','AGENTS.md','restart','规则','会话','内置','重启'],
               render:()=>[toggle('bundledRules',text('内置会话规则','Bundled conversation rules'),text('控制 AG Forge 内置规则。重启 Antigravity 后打开新会话以应用更改。','Control the bundled AG Forge rules. Restart Antigravity and open a new conversation to apply changes.'))]
-            },
-            {
-              id:'responseBranch',
-              search:[text('分支会话功能','Conversation branching'),text('提供 Antigravity 默认未开启的分支会话功能。','Enable Antigravity\'s native conversation branching from menus and replies.'),'Conversation branching','branch','fork','分支','会话'],
-              render:()=>[toggle('responseBranch',text('分支会话功能','Conversation branching'),text('提供 Antigravity 默认未开启的分支会话功能。','Enable Antigravity\'s native conversation branching from menus and replies.'))]
             },
             {
               id:'messageEdit',
@@ -9543,7 +9190,7 @@
       const dashboard=env.dashboard();
       return h('div',{ref:pageRef,className:'pt-page','data-agy-management-page':'','data-testid':'agy-management-page','data-page-tab':enabled?tab:'settings','data-sticky-filter':hasStickyFilter?'true':undefined},
         h('div',{ref:headerWrapRef,className:'pt-header-wrap','data-testid':'agy-management-header'},
-          h('header',{className:'pt-header'},h('div',{className:'pt-forge-brand','data-testid':'agy-forge-brand'},h('h1',null,h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(20,{},true)),'AG Forge',h('span',{className:'pt-forge-ver','data-testid':'agy-forge-version-pill'},`v${env.version||'2.3.7'}`)),h('p',{className:'pt-forge-subtitle','data-testid':'agy-forge-subtitle'},text('全能原生工作台 | 概览额度 / 缓存保鲜 / 技能体检 / 护眼主题 / 图谱 / 免 TUN','All-in-one native workbench | Quota / Cache TTL / Skill Audit / Themes / Graph / No-TUN'))),enabled&&h('div',{className:'pt-toolbar'},
+          h('header',{className:'pt-header'},h('div',{className:'pt-forge-brand','data-testid':'agy-forge-brand'},h('h1',null,h('span',{className:'pt-heading-icon pt-forge-emblem','aria-hidden':true},forgeGlyph(20,{},true)),'AG Forge',h('span',{className:'pt-forge-ver','data-testid':'agy-forge-version-pill'},`v${env.version||'2.4.0'}`)),h('p',{className:'pt-forge-subtitle','data-testid':'agy-forge-subtitle'},text('全能原生工作台 | 概览额度 / 缓存保鲜 / 技能体检 / 三语汉化 / 图谱 / 免 TUN','All-in-one native workbench | Quota / Cache TTL / Skill Audit / Trilingual / Graph / No-TUN'))),enabled&&h('div',{className:'pt-toolbar'},
             h(Tabs,{value:tab,onChange:handleTabChange,testId:'agy-page-tabs',items:pageTabs}),
             h(Refresh,{onClick:()=>{void load(true);},busy,testId:'agy-refresh-dashboard'})))),
         h('div',{ref:contentRef,className:'pt-content'},
@@ -9937,6 +9584,6 @@
       };
       return h('a',{href:'/ag-forge','data-testid':'agy-management-trigger','aria-current':(location.pathname==='/ag-forge'||location.pathname==='/powertools')?'page':undefined,className:`flex w-full items-center justify-start h-8 min-w-0 gap-1.5 px-2 py-1 rounded-lg text-secondary-foreground hover:bg-sidebar-muted transition-colors duration-150 ${(location.pathname==='/ag-forge'||location.pathname==='/powertools')?'bg-sidebar-muted text-foreground font-medium':''}`,onClick:event=>{if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey&&event.button===0){event.preventDefault();void env.adapter.router().navigate({to:'/ag-forge'});}}},forgeGlyph(16),h('span',{className:'truncate'},'AG Forge'),hasUpdate&&h('span',{role:'button',tabIndex:0,className:'pt-sidebar-update-pill','data-testid':'agy-sidebar-update-badge','data-pt-tip':text(`发现新版本 v${upd.version}，点击前往更新`,`Update v${upd.version} available. Click to open updates.`),onClick:jumpToUpdate,onKeyDown:event=>{if(event.key==='Enter'||event.key===' ')jumpToUpdate(event);}},text('新版','New')));
     }
-    return{Page,Overview,OverviewForgeStrip,ForgeWorkspaceTab,EventTable,Sidebar,AccountSwitcher,QuickPopover,Quotas,Pricing,Settings,Progress,ProgressOrb,resolveProgressOrbMode,OverviewQuota,OverviewExternalWorkers,SubagentWorkspaceView,AuxSubagentTab,DockedSubagentPane,NativeSubagentMarkdown,NativeMarkdownBoundary,Outline,About,dispose(){externalStatusByScope.clear();externalClearStateByScope.clear();externalDetailCache.clear();externalDetailReqSeq.clear();externalClearHistory.length=0;externalStatusListeners.clear();style.remove();}};
+    return{Page,Overview,OverviewForgeStrip,ForgeWorkspaceTab,EventTable,Sidebar,AccountSwitcher,QuickPopover,Quotas,Pricing,Settings,Progress,ProgressOrb,resolveProgressOrbMode,OverviewQuota,OverviewExternalWorkers,SubagentWorkspaceView,AuxSubagentTab,DockedSubagentPane,NativeSubagentMarkdown,NativeMarkdownBoundary,About,dispose(){externalStatusByScope.clear();externalClearStateByScope.clear();externalDetailCache.clear();externalDetailReqSeq.clear();externalClearHistory.length=0;externalStatusListeners.clear();style.remove();}};
   };
 })();

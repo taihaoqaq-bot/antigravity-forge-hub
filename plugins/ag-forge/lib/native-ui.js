@@ -1,5 +1,5 @@
 (() => {
-  const version = '2.3.7';
+  const version = '2.4.0';
   const bundleHash = typeof globalThis.__agyBundleHash === 'string' ? globalThis.__agyBundleHash : '';
   if (globalThis.__agyPowertools?.version === version && (!bundleHash || globalThis.__agyPowertools?.bundleHash === bundleHash)) return;
   globalThis.__agyPowertools?.dispose();
@@ -25,7 +25,7 @@
     const roots = new Map(), pending = new Map(), changedLabels = new Map(), haloKeys = new WeakMap(), subagentExpandKeys = new WeakMap(), proxiedSubagentNodes = new Set(), subagentTipTargets = new Set(), modelFlexAnchors = new WeakMap(), responseDoneCache = new WeakMap();
     let sequence = 0, state = null, lastId = '', busy = false, disposed = false, lastDocStyleKey = '';
     let notify = null;
-    const defaults = { enabled: true, customCssEnabled: false, uiThemePreset: 'none', sshCommandPaste: true, pasteCollapse: false, pasteCollapseThreshold: 2000, sidebarFolderDrop: true, sidebarFolderDropPin: false, customFont: '', customFontWeight: 0, compact: true, userBubbleTint: false, userBubblePreset: 'accent', userBubbleColor: '#2F75C3', userBubbleStrength: 20, contextRing: true, speedStats: true, composerIndicatorTone: 'semantic', composerIndicatorCompact: false, composerQuota: false, composerQuotaWindow: 'auto', timing: true, toolDetails: true, turnMeta: false, responseBranch: true, bundledRules: true, messageEdit: true, fileContextMenu: true, sessionSearch: true, autoAllow: false, autoAllowScope: 'once', autoAllowTurboOnly: true, progress: true, progressOrb: true, overviewQuota: false, overviewCodexQuota: false, titlebarQuickPanel: true, composerQuotaHalo: false, composerQuotaHaloWindow: 'auto', composerQuotaHaloTone: 'semantic', composerWorkingBeam: false, composerWorkingBeamPalette: 'gemini', composerWorkingBeamSpeed: 100, composerStatusAura: false, composerEffortBar: false, sidebarRunningBeam: false, sidebarRunningBeamPalette: 'sync', sidebarRunningBeamStyle: 'sweep', sidebarRunningBeamSpeed: 100, sidebarHideNativeSpinner: true, sidebarRunningGroup: false, sidebarRunningGroupKeepUnread: false, sidebarRunningGroupKeepRead: false, subagentTelemetry: true, keepTurnOutline:true, keepOverviewOpen:true, pinOverview:false, taskbarBadge:true, macAutoRelaunch:true, autoCheckUpdates:false, autoInstallUpdates:false, updateChannel:'stable', multiAccount:false, accountSwitcher:true, accountViewMode:'list', accountQuotaWindow:'5h', autoSwitchAccount:false, autoSwitchQuotaGroup:'any', proxyEnabled:false, proxyUrl:'', proxyBypass:'localhost,127.0.0.1,::1,127.0.0.0/8,10.0.0.0/8,192.168.0.0/16,172.16.0.0/12', proxyForceHttp1:false, proxyManageShortcuts:true, syncEnabled:false, syncDir:'', syncDeviceName:'', syncSshHosts:'', syncPrivacyMode:false, syncSharedQuotaPool:false, stageUpdates:true, efficientIO:false, language: 'zh-CN', overviewRange: 'weeklyQuota', pricingMode: 'standard', tokenUnit: 'compact', currency: 'USD', contextLimit: 0, sidebarProjectLimit: 0, betaThinkingTranslate: false, betaActivityTranslate: false, betaSidebarTitleTranslate: false, betaThinkingEngine: 'free', betaThinkingDisplay: 'replace', betaThinkingTrigger: 'auto', betaComposerPredict: false, betaAiModel: '', betaAiTranslateModel: '', betaAiPredictModel: '', externalSubagents: false, externalWorkerTarget: '', externalCodexEffort: '', externalCodexServiceTier: '', externalPermission: 'read-only', forgeSessionProbeEnabled: true, forgeCompactThreshold: 65, forgeWorkflowMode: 'balanced', ...(globalThis.__agyDefaultSettings && typeof globalThis.__agyDefaultSettings === 'object' ? globalThis.__agyDefaultSettings : {}) };
+    const defaults = { enabled: true, customCssEnabled: false, sshCommandPaste: true, pasteCollapse: false, pasteCollapseThreshold: 2000, sidebarFolderDrop: true, sidebarFolderDropPin: false, customFont: '', customFontWeight: 0, compact: true, userBubbleTint: false, userBubblePreset: 'accent', userBubbleColor: '#2F75C3', userBubbleStrength: 20, contextRing: true, speedStats: true, composerIndicatorTone: 'semantic', composerIndicatorCompact: false, composerQuota: false, composerQuotaWindow: 'auto', timing: true, toolDetails: true, turnMeta: false, bundledRules: true, messageEdit: true, fileContextMenu: true, sessionSearch: true, autoAllow: false, autoAllowScope: 'once', autoAllowTurboOnly: true, progress: true, progressOrb: true, overviewQuota: false, overviewCodexQuota: false, titlebarQuickPanel: true, composerStatusAura: false, composerEffortBar: false, subagentTelemetry: true, keepOverviewOpen:true, taskbarBadge:true, macAutoRelaunch:true, autoCheckUpdates:false, autoInstallUpdates:false, updateChannel:'stable', multiAccount:false, accountSwitcher:true, accountViewMode:'list', accountQuotaWindow:'5h', autoSwitchAccount:false, autoSwitchQuotaGroup:'any', proxyEnabled:false, proxyUrl:'', proxyBypass:'localhost,127.0.0.1,::1,127.0.0.0/8,10.0.0.0/8,192.168.0.0/16,172.16.0.0/12', proxyForceHttp1:false, proxyManageShortcuts:true, syncEnabled:false, syncDir:'', syncDeviceName:'', syncSshHosts:'', syncPrivacyMode:false, syncSharedQuotaPool:false, stageUpdates:true, language: 'zh-CN', overviewRange: 'weeklyQuota', pricingMode: 'standard', tokenUnit: 'compact', currency: 'USD', contextLimit: 0, betaThinkingTranslate: false, betaActivityTranslate: false, betaSidebarTitleTranslate: false, betaThinkingEngine: 'free', betaThinkingDisplay: 'replace', betaThinkingTrigger: 'auto', betaComposerPredict: false, betaAiModel: '', betaAiTranslateModel: '', betaAiPredictModel: '', externalSubagents: false, externalWorkerTarget: '', externalCodexEffort: '', externalCodexServiceTier: '', externalPermission: 'read-only', forgeSessionProbeEnabled: true, forgeCompactThreshold: 65, forgeWorkflowMode: 'balanced', ...(globalThis.__agyDefaultSettings && typeof globalThis.__agyDefaultSettings === 'object' ? globalThis.__agyDefaultSettings : {}) };
     const FALLBACK_CURRENCY_META = {
       USD: { code: 'USD', symbol: '$', decimals: 2, fallback: 1, min: 1, max: 1, label: 'USD ($)' },
       CNY: { code: 'CNY', symbol: '¥', decimals: 2, fallback: 6.7, min: 3, max: 15, label: 'CNY (¥)' },
@@ -101,7 +101,7 @@
     const localizer = globalThis.__agyLocalization;
     const listeners = new Set(); let revision = 0, dashboard = null, lastConversation = null, lastAccountAt = 0, lastAccountFailAt = 0, accountReqSeq = 0, loadingDashboard = null, loadingDashboardForce = false, dashboardReqSeq = 0, pageInstalled = false;
     let quotaSnapshot = null, quotaCredentialMismatch = null;
-    let accountsState = null, loadingAccounts = null, requestedTab = '', requestedExternalSubagentId = '', requestedReturnPath = '', activeAuxSubagentId = '', auxSubagentSelected = false, auxSubagentConvId = '', auxSubagentRole = '', auxSubagentStatus = 'completed', auxOpenedNativePane = false, auxSawNativeOpen = false, auxPaneHostEl = null, auxBodyHostEl = null, auxTabBarEl = null, auxTabStripEl = null, auxTabBarCleanup = null, auxOverviewCleanup = null, auxOpenRetryTimer = null, auxPaneWidth = 0, auxPaneResizeObserver = null, auxPaneNativeWidth = 0, suppressAuxTabDeactivate = false, auxBrowserActivationMode = '', auxBrowserCheckTimer = null, auxBrowserCheckSeq = 0, auxBrowserCheckPending = false, beamPreview = false, sidebarBeamPreview = false, expandUpdateNotes = false, scrollToAbout = false;
+    let accountsState = null, loadingAccounts = null, requestedTab = '', requestedExternalSubagentId = '', requestedReturnPath = '', activeAuxSubagentId = '', auxSubagentSelected = false, auxSubagentConvId = '', auxSubagentRole = '', auxSubagentStatus = 'completed', auxOpenedNativePane = false, auxSawNativeOpen = false, auxPaneHostEl = null, auxBodyHostEl = null, auxTabBarEl = null, auxTabStripEl = null, auxTabBarCleanup = null, auxOverviewCleanup = null, auxOpenRetryTimer = null, auxPaneWidth = 0, auxPaneResizeObserver = null, auxPaneNativeWidth = 0, suppressAuxTabDeactivate = false, auxBrowserActivationMode = '', auxBrowserCheckTimer = null, auxBrowserCheckSeq = 0, auxBrowserCheckPending = false, expandUpdateNotes = false, scrollToAbout = false;
     let proxyStatus = null, loadingProxyStatus = null, proxyBannerCleanup = null, dismissedProxyBannerKey = '', proxyBannerKey = '', proxyBannerMode = 'prompt', proxyBannerMessage = '';
     let macDirectLauncher = null, loadingMacDirectLauncher = null;
     let windowsDirectLauncher = null, loadingWindowsDirectLauncher = null;
@@ -500,15 +500,6 @@
       html[data-agy-custom-font] :is(.font-sans,button,input,textarea,select,[contenteditable=true]):not(.xterm,.xterm *,.google-symbols,.google-symbols *,.codicon,.codicon *,[class*="material-symbols"],[class*="material-symbols"] *){font-family:var(--font-sans)!important;font-variation-settings:normal!important}
       html[data-agy-custom-font] :is(pre,code,kbd,samp,.font-mono,.code-block):not(.xterm,.xterm *,.google-symbols,.google-symbols *,.codicon,.codicon *,[class*="material-symbols"],[class*="material-symbols"] *){font-family:var(--font-mono)!important;font-variation-settings:normal!important}
 
-      html[data-agy-keep-outline] [data-testid="conversation-navigator"].invisible{visibility:visible!important}
-      html[data-agy-keep-outline] :is([data-testid="overview-panel-host"],[data-testid="conversation-view"]):has([data-testid="conversation-navigator"].invisible){--conversation-nav-reserve:2rem}
-      html[data-agy-keep-outline] [data-testid="overview-panel-host"][style*="--overview-panel-reserve: 336px"],
-      html[data-agy-keep-outline] [data-testid="overview-panel-host"][style*="--overview-panel-reserve:336px"],
-      html[data-agy-keep-outline][data-agy-pin-overview] [data-testid="overview-panel-host"][style*="--overview-panel-reserve"]:not([style*="--overview-panel-reserve: 0"]):not([style*="--overview-panel-reserve:0"]){--conversation-nav-reserve:3.5rem}
-      @media (max-width: 1120px){
-        html[data-agy-pin-overview] [data-testid="overview-panel-host"][style*="--overview-panel-reserve"]:not([style*="--overview-panel-reserve: 0"]):not([style*="--overview-panel-reserve:0"]){--overview-panel-reserve:clamp(220px,28vw,320px)!important}
-        html[data-agy-pin-overview] [data-testid="overview-panel-host-sibling"]{width:clamp(220px,28vw,320px)!important;max-width:clamp(220px,28vw,320px)!important}
-      }
       [data-agy-ov-flex]{min-height:0!important}
       [data-agy-ov-native-scroll]{flex:1 1 auto;min-height:0!important;overscroll-behavior:contain}
       [data-agy-ov-scroll]{flex:1 1 auto;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
@@ -562,24 +553,6 @@
       [data-agy-editor-slot]{width:100%}
       @keyframes agy-soft-in{from{opacity:0}to{opacity:1}}
       .agy-quota-halo-root{position:absolute;inset:0;pointer-events:none;z-index:2;border-radius:inherit;overflow:visible}
-      .agy-quota-halo-svg{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);pointer-events:none;overflow:visible;transition:opacity 320ms cubic-bezier(.22,1,.36,1)}
-      .agy-quota-halo-svg[data-dimmed=true]{opacity:0}
-      .agy-quota-halo-track{stroke:color-mix(in srgb,var(--foreground,#888) 12%,transparent);transition:opacity 260ms ease}
-      .dark .agy-quota-halo-track{stroke:color-mix(in srgb,var(--foreground,#888) 14%,transparent)}
-      .agy-quota-halo-glow{opacity:.22;filter:blur(2.8px);transition:stroke-dasharray 460ms cubic-bezier(.22,1,.36,1),stroke-dashoffset 460ms cubic-bezier(.22,1,.36,1),opacity 260ms ease}
-      .dark .agy-quota-halo-glow{opacity:.4}
-      .agy-quota-halo-stroke{opacity:.82;transition:stroke-dasharray 460ms cubic-bezier(.22,1,.36,1),stroke-dashoffset 460ms cubic-bezier(.22,1,.36,1),opacity 260ms ease}
-      .dark .agy-quota-halo-stroke{opacity:.92}
-      .agy-quota-halo-svg[data-halo-tone=monochrome] .agy-quota-halo-glow{opacity:.32}
-      .dark .agy-quota-halo-svg[data-halo-tone=monochrome] .agy-quota-halo-glow{opacity:.46}
-      .agy-quota-halo-svg[data-halo-tone=monochrome] .agy-quota-halo-stroke{opacity:.92}
-      .dark .agy-quota-halo-svg[data-halo-tone=monochrome] .agy-quota-halo-stroke{opacity:1}
-      .agy-beam-canvas{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);pointer-events:none;display:block;z-index:3}
-      .agy-beam-fallback-svg{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);pointer-events:none;overflow:visible;z-index:3;opacity:0;transition:opacity 420ms ease}
-      .agy-beam-fallback-svg[data-active=true]{opacity:1}
-      @keyframes agy-beam-dash{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
-      .agy-beam-fallback-arc{animation:agy-beam-dash calc(2.8s / var(--agy-beam-speed,1)) linear infinite}
-      .agy-beam-fallback-svg:not([data-active=true]) .agy-beam-fallback-arc{animation-play-state:paused}
       .agy-status-aura-svg{position:absolute;inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);pointer-events:none;overflow:visible;z-index:2;transition:opacity 420ms cubic-bezier(.22,1,.36,1)}
       .agy-status-aura-ambient,.agy-status-aura-bloom,.agy-status-aura-core,.agy-status-aura-sweep,.agy-status-aura-flourish{fill:none;pointer-events:none}
       .agy-status-aura-ambient{filter:blur(7.5px);opacity:.26;transition:opacity 420ms ease}
@@ -691,7 +664,7 @@
       .agy-effort-panel[data-page-hidden="true"] *{animation-play-state:paused!important}
       @media(prefers-reduced-motion:reduce){.agy-effort-panel *{animation:none!important;transition:none!important}}
       [data-agy-powertools-root="ring"],[data-agy-powertools-root="progress"],[data-agy-powertools-root="overview-quota"]{animation:agy-soft-in 140ms ease-out both}
-      @media(prefers-reduced-motion:reduce){[data-agy-powertools-root="ring"],[data-agy-powertools-root="progress"],[data-agy-powertools-root="overview-quota"]{animation:none}.agy-quota-halo-svg,.agy-quota-halo-track,.agy-quota-halo-glow,.agy-quota-halo-stroke{transition:none}}
+      @media(prefers-reduced-motion:reduce){[data-agy-powertools-root="ring"],[data-agy-powertools-root="progress"],[data-agy-powertools-root="overview-quota"]{animation:none}}
       .agy-composer-footer:has([data-agy-powertools-root="ring"],[data-agy-powertools-root="subagent-composer"]) > :first-child{overflow:hidden}
       @container input-footer (max-width: 500px){
         [data-testid="agy-speed-stats-trigger"],[data-testid="agy-subagent-speed-stats-trigger"],[data-testid="agy-composer-quota-trigger"]{width:28px;min-width:28px;padding-inline:0;gap:0;justify-content:center}
@@ -916,36 +889,6 @@
       }
     };
     syncViewportBounds();
-    const THEME_PRESET_STYLE_ID = 'agy-forge-theme-preset';
-    let themePresetStyle = null;
-    const syncThemePreset = () => {
-      const existing = themePresetStyle || (typeof document.getElementById === 'function' ? document.getElementById(THEME_PRESET_STYLE_ID) : null);
-      const presetId = typeof options.uiThemePreset === 'string' ? options.uiThemePreset : 'none';
-      const cssMap = globalThis.__agyThemePresets?.css;
-      const presetCss = (!disposed && options.enabled && presetId && presetId !== 'none' && cssMap && typeof cssMap[presetId] === 'string') ? cssMap[presetId] : '';
-      if (!presetCss) {
-        existing?.remove?.();
-        themePresetStyle = null;
-        document.documentElement?.removeAttribute?.('data-agy-theme-preset');
-        return;
-      }
-      let style = existing;
-      if (!style) {
-        style = document.createElement('style');
-        style.id = THEME_PRESET_STYLE_ID;
-        if (style.dataset) style.dataset.agyThemePreset = presetId;
-      } else if (style.dataset) {
-        style.dataset.agyThemePreset = presetId;
-      }
-      themePresetStyle = style;
-      if (style.textContent !== presetCss) style.textContent = presetCss;
-      document.documentElement?.setAttribute?.('data-agy-theme-preset', presetId);
-      if (document.head && style.parentNode !== document.head) {
-        const customEl = typeof document.getElementById === 'function' ? document.getElementById(CUSTOM_CSS_STYLE_ID) : null;
-        if (customEl && customEl.parentNode === document.head) document.head.insertBefore(style, customEl);
-        else document.head.append(style);
-      }
-    };
     const CUSTOM_CSS_STYLE_ID = 'agy-powertools-custom-css';
     let customCssStyle = null;
     let liveCustomCss = typeof globalThis.__agyCustomCss === 'string' ? globalThis.__agyCustomCss : '';
@@ -1341,7 +1284,7 @@
       for (const el of document.querySelectorAll('[data-agy-effort-stage]')) el.removeAttribute?.('data-agy-effort-stage');
       for (const el of document.querySelectorAll('[data-agy-effort-level]')) el.removeAttribute?.('data-agy-effort-level');
     };
-    const applyOptions=()=>{syncThemePreset();syncCustomCss();if(!options.enabled){restorePromotedNativeTitles();}else{prunePromotedNativeTitles();}if(!options.enabled||!options.composerEffortBar)clearEffortDecorations();if(!options.enabled||!options.messageEdit){if(adapter.pendingEdit)adapter.cancelEdit?.();adapter.clearSuspendedEdits?.();}if(!options.enabled||!options.fileContextMenu)closeFileContextMenu();if(!options.enabled||!options.sidebarRunningGroup){closeConversationContextMenu();closeConversationRenameDialog();closeConversationDeleteDialog();}adapter.setEnabled?.(options.enabled);adapter.setStageUpdates?.(options.stageUpdates);adapter.setEfficientIO?.(options.efficientIO);adapter.setContextLimit?.(options.contextLimit);adapter.setSidebarProjectLimit?.(options.sidebarProjectLimit);autoAllowController?.sync?.();};
+    const applyOptions=()=>{syncCustomCss();if(!options.enabled){restorePromotedNativeTitles();}else{prunePromotedNativeTitles();}if(!options.enabled||!options.composerEffortBar)clearEffortDecorations();if(!options.enabled||!options.messageEdit){if(adapter.pendingEdit)adapter.cancelEdit?.();adapter.clearSuspendedEdits?.();}if(!options.enabled||!options.fileContextMenu)closeFileContextMenu();adapter.setEnabled?.(options.enabled);adapter.setStageUpdates?.(options.stageUpdates);adapter.setContextLimit?.(options.contextLimit);autoAllowController?.sync?.();};
     const changeSettings = async patch => {
       try {
         if (patch && Object.hasOwn(patch, 'customFont')) {
@@ -1365,7 +1308,7 @@
           quotaSnapshot = null;
           if (options.multiAccount) void loadAccounts().catch(() => {});
           if (options.enabled) void refreshAccount(true, { forceSource: 'account-change' }).catch(() => {});
-        } else if (patch && (patch.composerQuota || patch.composerQuotaHalo || patch.overviewQuota) && !currentQuota() && options.enabled) {
+        } else if (patch && (patch.composerQuota || patch.overviewQuota) && !currentQuota() && options.enabled) {
           void refreshAccount(false).catch(() => {});
         }
         if (syncPatch) {
@@ -1799,7 +1742,7 @@
       if (!options.enabled) return false;
       const managementOpen = isManagementPagePath();
       const quickPanelOpen = options.titlebarQuickPanel && Boolean(document.querySelector('[data-testid="agy-titlebar-quick-trigger"][aria-expanded="true"]'));
-      return Boolean(options.composerQuota || options.composerQuotaHalo || options.overviewQuota ||
+      return Boolean(options.composerQuota || options.overviewQuota ||
         (options.multiAccount && options.autoSwitchAccount) || managementOpen || quickPanelOpen);
     }
     const toResetMs = ts => ts && ts.seconds != null ? Number(ts.seconds) * 1000 + Math.floor((Number(ts.nanos) || 0) / 1e6) : null;
@@ -1961,7 +1904,6 @@
             const current = currentQuota();
             if (!force && !quotaCredentialMismatch && (!current || (current.cached && reply.fetchedAt > current.fetchedAt))) {
               quotaSnapshot = { response, cached: true, fetchedAt: reply.fetchedAt, email, multiAccount, scope: scope || accountScope(accountsState), accountKey: email, estimates: [] };
-              sidebarMonitor?.sync?.();
               if (options.enabled && options.composerQuota) {
                 if (isUserInteracting()) pendingDeferredMount = true;
                 else mount();
@@ -2027,7 +1969,6 @@
             }
             quotaSnapshot = null;
             cancelAutoSwitch();
-            sidebarMonitor?.sync?.();
             mount(); emit();
             return { ok: false, synced: false, skipped: pendingSwitchIgnored, syncError, credentialMismatch, credentialMismatchInfo };
           }
@@ -2035,7 +1976,6 @@
           lastAccountFailAt = 0;
           const snapshot = { response, fetchedAt, email, multiAccount, scope: scope || accountScope(accountsState), accountKey: confirmedQuotaEmail || email, estimates: [] };
           quotaSnapshot = snapshot;
-          sidebarMonitor?.sync?.();
           if (options.enabled && options.composerQuota) {
             if (isUserInteracting()) pendingDeferredMount = true;
             else mount();
@@ -3950,17 +3890,6 @@
       loadingDashboardForce = isForce;
       return reqPromise;
     };
-    const setBeamPreview = next => {
-      beamPreview = Boolean(next && options.enabled && options.composerWorkingBeam);
-      mount();
-      emit();
-    };
-    const setSidebarBeamPreview = next => {
-      sidebarBeamPreview = Boolean(next && options.enabled && (options.sidebarRunningBeam || options.sidebarRunningGroup));
-      sidebarMonitor?.sync?.(true);
-      mount();
-      emit();
-    };
     const openUpdateSettings = () => {
       expandUpdateNotes = true;
       scrollToAbout = true;
@@ -3968,7 +3897,7 @@
       openManagementTab('settings');
     };
     const activeQuotaTone = () => {
-      const q = resolveComposerQuota('', options.composerQuotaHaloWindow);
+      const q = resolveComposerQuota('', options.composerQuotaWindow);
       if (!q) return '';
       const pct = Math.max(0, Math.min(100, q.fraction * 100));
       return pct < 20 ? 'critical' : pct < 50 ? 'warning' : 'ok';
@@ -3984,8 +3913,6 @@
     };
     const panels = globalThis.__agyPanels?.({ adapter, bindings: panelBindings, t, version, defaults, project:globalThis.__agyProject, platform:typeof globalThis.__agyPlatform==='string'?globalThis.__agyPlatform:'', state:()=>state||lastConversation, options:()=>options, fxRate:()=>currentFxRate(), fxRates:()=>currentFxRates(), account:()=>currentQuota()?.response||null, codexQuota:()=>codexQuotaEnabled()?codexQuota:null, refreshCodexQuota, accountFetchedAt:()=>currentQuota()?.fetchedAt||null, accounts:windowAccounts, proxyStatus:()=>proxyStatus, macDirectLauncher:()=>macDirectLauncher, windowsDirectLauncher:()=>windowsDirectLauncher,
       currentState:()=>state?.conversationId===currentId()?state:null,
-      beamPreview:()=>beamPreview, setBeamPreview,
-      sidebarBeamPreview:()=>sidebarBeamPreview, setSidebarBeamPreview,
       quotaTone:activeQuotaTone,
       updateNotice:()=>updateNotice, updateInstallState:()=>updateBannerInstallState,
       consumeExpandUpdateNotes:()=>{const next=expandUpdateNotes;expandUpdateNotes=false;return next;},
@@ -4165,7 +4092,6 @@
         }
         syncUpdateBanner();
         syncTaskbarBadge();
-        sidebarMonitor?.sync?.();
         syncBetaAi();
         emit();
         return {
@@ -4353,27 +4279,6 @@
       previewInflight.set(id, task);
       return task;
     };
-    const sidebarMonitor = typeof globalThis.__agySidebarMonitor === 'function'
-      ? globalThis.__agySidebarMonitor({
-          document,
-          adapter,
-          options: () => options,
-          currentId,
-          isWindowFocused,
-          unfocusedFinishedIds: () => [...unfocusedFinishedIds],
-          onConversationOpen: id => {
-            if (id) unfocusedFinishedIds.delete(id);
-            syncTaskbarBadge();
-            sidebarMonitor?.sync?.();
-          },
-          getCachedConversationPreview,
-          loadConversationPreview,
-          sidebarBeamPreview: () => sidebarBeamPreview,
-          quotaTone: activeQuotaTone,
-          navigateToConversation,
-          icon: (name, size = 14, extra) => (typeof dq === 'function' ? h(dq, { name, size, ...(extra || {}) }) : null)
-        })
-      : null;
     autoAllowController = typeof installAutoAllow === 'function'
       ? installAutoAllow(document, {
           getOptions: () => options,
@@ -4464,77 +4369,7 @@
         .catch(() => {})
         .finally(() => prefetching.delete(id));
     };
-    let overviewSnapshot=null, overviewNavigation=null, mountedConversationId='', outlineReadyAt=0, outlineGraceTimer=null;
-    const clearOutlineGraceTimer = () => { if (outlineGraceTimer) { clearTimeout(outlineGraceTimer); outlineGraceTimer = null; } };
-    let outlineAttrObserver = null, outlineResizeObserver = null, observedNativeOutline = null, observedNativeOutlineParent = null, observedOutlineView = null;
-    const clearOutlineAttrObserver = () => {
-      try { outlineAttrObserver?.disconnect?.(); } catch {}
-      try { outlineResizeObserver?.disconnect?.(); } catch {}
-      outlineAttrObserver = null;
-      outlineResizeObserver = null;
-      observedNativeOutline = null;
-      observedNativeOutlineParent = null;
-      observedOutlineView = null;
-    };
-    const isElementVisuallyHidden = el => {
-      if (!el || el.isConnected === false) return true;
-      if (el.hidden === true || el.hasAttribute?.('hidden') === true) return true;
-      let style = null;
-      try {
-        style = typeof getComputedStyle === 'function' ? getComputedStyle(el) : null;
-      } catch {}
-      const visibility = style?.visibility || el.style?.visibility || '';
-      const display = style?.display || el.style?.display || '';
-      const rawOpacity = (style?.opacity !== undefined && style.opacity !== '') ? style.opacity : el.style?.opacity;
-      if (visibility === 'hidden' || visibility === 'collapse' || display === 'none') return true;
-      if (!visibility && (el.classList?.contains?.('invisible') || (typeof el.className === 'string' && /(?:^|\s)invisible(?:\s|$)/.test(el.className)))) return true;
-      if (!display && (el.classList?.contains?.('hidden') || (typeof el.className === 'string' && /(?:^|\s)hidden(?:\s|$)/.test(el.className)))) return true;
-      if (rawOpacity !== undefined && rawOpacity !== null && String(rawOpacity).trim() !== '' && Number(rawOpacity) === 0) return true;
-      if (display !== 'contents' && typeof el.getBoundingClientRect === 'function') {
-        try {
-          const rect = el.getBoundingClientRect();
-          if (rect && Number.isFinite(rect.width) && Number.isFinite(rect.height) && (rect.width === 0 || rect.height === 0)) {
-            return true;
-          }
-        } catch {}
-      }
-      return false;
-    };
-    const syncOutlineAttrObserver = (target, view) => {
-      const next = (options.enabled && options.keepTurnOutline && target) ? target : null;
-      const nextParent = next?.parentElement && next.parentElement !== view && next.parentElement !== document.body && next.parentElement !== document.documentElement
-        ? next.parentElement
-        : null;
-      const nextView = next && view ? view : null;
-      if (observedNativeOutline === next && observedNativeOutlineParent === nextParent && observedOutlineView === nextView) return;
-      clearOutlineAttrObserver();
-      if (!next) return;
-      if (typeof MutationObserver === 'function') {
-        try {
-          const obs = new MutationObserver(() => scheduleMount(40));
-          obs.observe(next, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] });
-          if (nextParent) {
-            try { obs.observe(nextParent, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] }); } catch {}
-          }
-          outlineAttrObserver = obs;
-        } catch {}
-      }
-      if (typeof ResizeObserver === 'function') {
-        try {
-          const ro = new ResizeObserver(() => scheduleMount(80));
-          ro.observe(next);
-          if (nextView && nextView !== next) {
-            try { ro.observe(nextView); } catch {}
-          }
-          outlineResizeObserver = ro;
-        } catch {}
-      }
-      if (outlineAttrObserver || outlineResizeObserver) {
-        observedNativeOutline = next;
-        observedNativeOutlineParent = nextParent;
-        observedOutlineView = nextView;
-      }
-    };
+    let overviewSnapshot=null, overviewNavigation=null, mountedConversationId='';
     const rememberOverview = event => {
       const link=event.target.closest?.('a[href^="/c/"]');
       if(!link||!options.enabled)return;
@@ -4569,103 +4404,32 @@
       mount();
       void refresh();
     });
-    let lastOverviewPinKey = '', lastOverviewPinAt = 0, overviewPinResizeTimer = null, lastOverviewPinResizeAt = 0, userClosedOverviewId = '';
-    const clearOverviewPinResizeTimer = () => {
-      if (overviewPinResizeTimer) { clearTimeout(overviewPinResizeTimer); overviewPinResizeTimer = null; }
-    };
-    document.addEventListener?.('click', e => {
-      const toggleBtn = e?.target?.closest?.('[data-testid="toggle-overview-panel"]');
-      if (!toggleBtn) return;
-      const ov = adapter.overview?.();
-      const cid = ov?.cascadeId || currentId() || '';
-      if (!cid) return;
-      if (ov?.isPanelVisible) userClosedOverviewId = cid;
-      else if (userClosedOverviewId === cid) userClosedOverviewId = '';
-    }, { capture: true, signal: signalController.signal });
-    function syncOverviewPin(ovArg) {
-      if (disposed || !options.enabled || !options.pinOverview) {
-        lastOverviewPinKey = '';
-        lastOverviewPinAt = 0;
-        userClosedOverviewId = '';
-        clearOverviewPinResizeTimer();
-        return false;
-      }
-      const ov = ovArg || adapter.overview?.();
-      if (!ov || !ov.cascadeId || ov.hostMounted === false || ov.presentation === 'dropdown' || ov.breakpoint !== 'small' || typeof ov.setBreakpoint !== 'function') {
-        return false;
-      }
-      if (userClosedOverviewId && userClosedOverviewId === ov.cascadeId) return false;
-      const now = Date.now();
-      const pinKey = `${ov.cascadeId || ''}|${ov.breakpoint}`;
-      if (pinKey === lastOverviewPinKey && now - lastOverviewPinAt < 60) return false;
-      lastOverviewPinKey = pinKey;
-      lastOverviewPinAt = now;
-      try {
-        ov.setBreakpoint('medium', ov.cascadeId);
-        if (ov.overlayOpen === true && typeof ov.setOverlayOpen === 'function') {
-          ov.setOverlayOpen(false);
-        }
-        return true;
-      } catch {
-        return false;
-      }
-    }
     let overviewLayoutMarks = [];
     let floatingOverview = null;
-    const onOverviewPinResize = () => {
-      updateOverviewLimit();
-      if (disposed || !options.enabled) return;
-      if (options.keepTurnOutline) scheduleMount(80);
-      if (!options.pinOverview) return;
-      const now = Date.now();
-      if (now - lastOverviewPinResizeAt >= 80) {
-        lastOverviewPinResizeAt = now;
-        syncOverviewPin();
-      }
-      clearOverviewPinResizeTimer();
-      overviewPinResizeTimer = setTimeout(() => {
-        overviewPinResizeTimer = null;
-        if (disposed || !options.enabled || !options.pinOverview) return;
-        lastOverviewPinResizeAt = Date.now();
-        syncOverviewPin();
-      }, 140);
-    };
     const onWindowResize = () => {
       syncViewportBounds();
-      onOverviewPinResize();
+      updateOverviewLimit();
     };
-    const overviewPinResizeTarget = typeof window !== 'undefined' && typeof window.addEventListener === 'function'
+    const windowResizeTarget = typeof window !== 'undefined' && typeof window.addEventListener === 'function'
       ? window
       : (typeof globalThis.addEventListener === 'function' ? globalThis : null);
-    if (overviewPinResizeTarget) {
-      overviewPinResizeTarget.addEventListener('resize', onWindowResize, { passive: true, signal: signalController.signal });
+    if (windowResizeTarget) {
+      windowResizeTarget.addEventListener('resize', onWindowResize, { passive: true, signal: signalController.signal });
     }
     function followOverview(){
       const id=currentId(),panel=adapter.overview?.();
-      if(!id||panel?.cascadeId!==id){syncOverviewPin(panel);return;}
-      if(!options.enabled||!options.keepOverviewOpen){overviewNavigation=null;overviewSnapshot={id,open:panel.isPanelVisible};syncOverviewPin(panel);return;}
+      if(!id||panel?.cascadeId!==id)return;
+      if(!options.enabled||!options.keepOverviewOpen){overviewNavigation=null;overviewSnapshot={id,open:panel.isPanelVisible};return;}
       if((overviewNavigation?.id===id||overviewSnapshot&&overviewSnapshot.id!==id)&&options.keepOverviewOpen){
         const carry=overviewNavigation?.id===id&&Date.now()-overviewNavigation.at<5000?overviewNavigation.open:overviewSnapshot?.open;
         overviewNavigation=null;
         if(carry&&!panel.isPanelVisible){
           if(panel.presentation==='dropdown')panel.setDropdownOpen(true);
-          else if(panel.breakpoint==='small'){
-            if(options.pinOverview&&typeof panel.setBreakpoint==='function'){
-              if(panel.isOpen===false){
-                panel.setBreakpoint('medium',panel.cascadeId);
-                panel.togglePanel?.();
-              }else{
-                syncOverviewPin(panel);
-              }
-            }else{
-              panel.setOverlayOpen(true);
-            }
-          }
+          else if(panel.breakpoint==='small')panel.setOverlayOpen(true);
           else panel.togglePanel();
         }
       }
-      syncOverviewPin(panel);
-      overviewSnapshot={id,open:panel.isPanelVisible||Boolean(options.pinOverview&&panel.isOpen!==false&&panel.hasContent!==false&&panel.presentation!=='dropdown')};
+      overviewSnapshot={id,open:panel.isPanelVisible};
     }
     const stripTrailingZero = str => str.replace(/\.0+$|(\.\d*[1-9])0+$/, '$1');
     const tokens = n => {
@@ -4687,12 +4451,6 @@
       const hours = Math.floor(totalSec / 3600);
       const mins = Math.floor((totalSec % 3600) / 60);
       const secs = totalSec % 60;
-      if (options.language === 'tr') {
-        return hours > 0 ? `${hours}sa ${mins}dk ${secs}sn` : mins > 0 ? `${mins}dk ${secs}sn` : `${secs}sn`;
-      }
-      if (options.language === 'th') {
-        return hours > 0 ? `${hours} ชม. ${mins} น. ${secs} วิ` : mins > 0 ? `${mins} น. ${secs} วิ` : `${secs} วิ`;
-      }
       if (!String(options.language || '').startsWith('zh-')) {
         return hours > 0 ? `${hours}h ${mins}m ${secs}s` : mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
       }
@@ -4705,8 +4463,6 @@
       if (num < 1000) return `${Math.round(num)}ms`;
       if (num < 10000) {
         const sec = stripTrailingZero((num / 1000).toFixed(1));
-        if (options.language === 'tr') return `${sec}sn`;
-        if (options.language === 'th') return `${sec} วิ`;
         if (String(options.language || '').startsWith('zh-')) return `${sec}秒`;
         return `${sec}s`;
       }
@@ -6141,16 +5897,6 @@
               : `${mins}分后`;
           return toTw(text);
         }
-        if (lang === 'tr') {
-          if (days > 0) return hours > 0 ? `${days}g ${hours}sa` : `${days}g`;
-          if (hours > 0) return mins > 0 ? `${hours}sa ${mins}dk` : `${hours}sa`;
-          return `${mins}dk`;
-        }
-        if (lang === 'th') {
-          if (days > 0) return hours > 0 ? `${days} วัน ${hours} ชม.` : `${days} วัน`;
-          if (hours > 0) return mins > 0 ? `${hours} ชม. ${mins} น.` : `${hours} ชม.`;
-          return `${mins} น.`;
-        }
         if (days > 0) return hours > 0 ? `${days}d ${hours}h` : `${days}d`;
         if (hours > 0) return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
         return `${mins}m`;
@@ -6820,13 +6566,6 @@
         h(Sy, { id: tooltipId, place: 'right' }, completed(turn.completedAtIso)));
     }
 
-    function ResponseActions({ turn, conversationId }) {
-      return h(HC, { placement: 'top-end' },
-        h(IC, { asChild: true }, h(Uy, { variant: 'ghost', size: 'icon', 'aria-label': t('回答操作'), 'data-testid': 'agy-response-actions' }, h(dq, { name: 'more_horiz', size: 16 }))),
-        h(JC, { className: '!w-52', arrowNavigable: true },
-          h(KC, { asChild: true }, h(GC, { icon: h(dq, { name: 'fork_left', size: 16 }), 'data-testid': 'agy-fork-response', onClick: () => { void branchAndNavigate(conversationId, turn.stepIndexEnd); } }, t('分支到新聊天')))));
-    }
-
     const turnValueSig = t => t ? JSON.stringify([t.turnNumber, t.status, t.stepIndexStart, t.stepIndexEnd,
       t.durationMs, t.completedAtIso, t.toolCalls?.length, t.modelName, t.models, t.shortModel,
       t.newInputTokens, t.cacheReadTokens, t.totalInputTokens, t.outputTokens, t.thinkingTokens,
@@ -6924,7 +6663,7 @@
       const resolved = resolveComposerQuotaBuckets(modelLabel);
       if (!resolved) return null;
       const { fiveH, weekly, groupName } = resolved;
-      const mode = winMode || options.composerQuotaHaloWindow || 'auto';
+      const mode = winMode || options.composerQuotaWindow || 'auto';
       const active = mode === 'weekly'
         ? (weekly || fiveH)
         : (mode === '5h' || mode === 'both')
@@ -6944,478 +6683,6 @@
       }
       const single = resolveComposerQuota(modelLabel, mode);
       return single ? [single] : [];
-    }
-
-    const BEAM_PALETTES = {
-      gemini: [
-        [0.26, 0.52, 0.96, 1],
-        [0.61, 0.45, 0.80, 1],
-        [0.92, 0.26, 0.21, 1],
-        [0.98, 0.55, 0.20, 1],
-        [0.98, 0.74, 0.02, 1],
-        [0.20, 0.66, 0.33, 1]
-      ],
-      aurora: [
-        [0.16, 0.88, 0.62, 1],
-        [0.15, 0.74, 0.98, 1],
-        [0.46, 0.38, 0.98, 1],
-        [0.86, 0.44, 0.98, 1]
-      ],
-      colorful: [
-        [0.20, 0.82, 0.44, 1],
-        [0.18, 0.58, 0.95, 1],
-        [0.68, 0.34, 0.95, 1],
-        [0.98, 0.34, 0.64, 1],
-        [0.98, 0.62, 0.22, 1]
-      ],
-      neon: [
-        [0.00, 0.84, 0.98, 1],
-        [0.28, 0.40, 1.00, 1],
-        [0.82, 0.20, 0.98, 1],
-        [0.98, 0.20, 0.58, 1]
-      ]
-    };
-    const BEAM_QUOTA_PALETTES = {
-      ok: [[0.05, 0.58, 0.53, 0.45], [0.06, 0.73, 0.51, 1], [0.20, 0.83, 0.60, 1], [0.06, 0.73, 0.51, 0.45]],
-      warning: [[0.85, 0.47, 0.02, 0.45], [0.96, 0.62, 0.04, 1], [0.98, 0.75, 0.14, 1], [0.96, 0.62, 0.04, 0.45]],
-      critical: [[0.86, 0.15, 0.15, 0.45], [0.94, 0.27, 0.27, 1], [0.97, 0.44, 0.44, 1], [0.94, 0.27, 0.27, 0.45]]
-    };
-    const BEAM_VERT_SRC = 'attribute vec2 a_pos;void main(){gl_Position=vec4(a_pos,0.0,1.0);}';
-    const BEAM_FRAG_SRC = `
-      precision highp float;
-      const float PI = 3.14159265359;
-      uniform vec2 u_res;
-      uniform float u_dpr;
-      uniform vec2 u_size;
-      uniform float u_pad;
-      uniform float u_radius;
-      uniform float u_phase;
-      uniform float u_arc;
-      uniform float u_glow;
-      uniform float u_intensity;
-      uniform float u_fade;
-      uniform float u_dark;
-      uniform vec4 u_colors[8];
-      uniform int u_count;
-      float sdRoundedBox(vec2 p, vec2 hs, float r) {
-        vec2 q = abs(p) - (hs - r);
-        return length(max(q, vec2(0.0))) + min(max(q.x, q.y), 0.0) - r;
-      }
-      float perimeterParam(vec2 p, vec2 hs, float r) {
-        vec2 ih = max(hs - r, vec2(0.0));
-        float q = PI * r * 0.5;
-        float L = 4.0 * ih.x + 4.0 * ih.y + 4.0 * q;
-        float baseBL = ih.y + q + 2.0 * ih.x;
-        float baseL = baseBL + q;
-        float baseTL = baseL + 2.0 * ih.y;
-        float baseTR = baseTL + q + 2.0 * ih.x;
-        vec2 ap = abs(p);
-        float s;
-        if (ap.x > ih.x && ap.y > ih.y) {
-          vec2 v = ap - ih;
-          float ang = atan(v.y, v.x);
-          if (p.x >= 0.0 && p.y >= 0.0) s = ih.y + r * ang;
-          else if (p.x < 0.0 && p.y >= 0.0) s = baseBL + r * (PI * 0.5 - ang);
-          else if (p.x < 0.0) s = baseTL + r * ang;
-          else s = baseTR + r * (PI * 0.5 - ang);
-        } else if ((hs.x - ap.x) < (hs.y - ap.y)) {
-          if (p.x >= 0.0) s = p.y >= 0.0 ? p.y : L + p.y;
-          else s = baseL + (ih.y - p.y);
-        } else {
-          if (p.y >= 0.0) s = ih.y + q + (ih.x - p.x);
-          else s = baseTL + q + (p.x + ih.x);
-        }
-        return fract(s / max(L, 0.001));
-      }
-      vec4 getColor(int idx) {
-        if (idx <= 0) return u_colors[0];
-        if (idx == 1) return u_colors[1];
-        if (idx == 2) return u_colors[2];
-        if (idx == 3) return u_colors[3];
-        if (idx == 4) return u_colors[4];
-        if (idx == 5) return u_colors[5];
-        if (idx == 6) return u_colors[6];
-        return u_colors[7];
-      }
-      vec4 samplePalette(float t) {
-        if (u_count <= 1) return u_colors[0];
-        float x = clamp(t, 0.0, 1.0) * float(u_count - 1);
-        int i = int(floor(x));
-        if (i > u_count - 2) i = u_count - 2;
-        float f = x - float(i);
-        return mix(getColor(i), getColor(i + 1), f);
-      }
-      vec2 boundaryPoint(float s, vec2 hs, float r) {
-        vec2 ih = max(hs - r, vec2(0.0));
-        float q = PI * r * 0.5;
-        float L = 4.0 * ih.x + 4.0 * ih.y + 4.0 * q;
-        float rr = max(r, 0.001);
-        s = s - L * floor(s / max(L, 0.001));
-        float l = ih.y;
-        if (s < l) return vec2(hs.x, s); s -= l;
-        l = q; if (s < l) { float a = s / rr; return vec2(ih.x, ih.y) + r * vec2(cos(a), sin(a)); } s -= l;
-        l = 2.0 * ih.x; if (s < l) return vec2(ih.x - s, hs.y); s -= l;
-        l = q; if (s < l) { float a = PI * 0.5 + s / rr; return vec2(-ih.x, ih.y) + r * vec2(cos(a), sin(a)); } s -= l;
-        l = 2.0 * ih.y; if (s < l) return vec2(-hs.x, ih.y - s); s -= l;
-        l = q; if (s < l) { float a = PI + s / rr; return vec2(-ih.x, -ih.y) + r * vec2(cos(a), sin(a)); } s -= l;
-        l = 2.0 * ih.x; if (s < l) return vec2(-ih.x + s, -hs.y); s -= l;
-        l = q; if (s < l) { float a = PI * 1.5 + s / rr; return vec2(ih.x, -ih.y) + r * vec2(cos(a), sin(a)); } s -= l;
-        return vec2(hs.x, -ih.y + s);
-      }
-      vec4 orbitGlowBlobs(vec2 p, float distIn, vec2 hs, float r, float sigmaBase) {
-        vec2 ih = max(hs - r, vec2(0.0));
-        float q = PI * r * 0.5;
-        float L = 4.0 * ih.x + 4.0 * ih.y + 4.0 * q;
-        float delta = u_arc * L / 48.0;
-        float sigma = max(sigmaBase, 0.72 * delta);
-        if (distIn > 3.0 * sigma) return vec4(0.0);
-        float inv2s2 = 0.5 / (sigma * sigma);
-        float norm = delta / (sigma * 2.50663);
-        float start = 1.0 - u_arc;
-        vec4 acc = vec4(0.0);
-        for (int k = 0; k < 48; k++) {
-          float t = (float(k) + 0.5) / 48.0;
-          float sp = fract(start + t * u_arc + u_phase);
-          vec2 pt = boundaryPoint(sp * L, hs, r);
-          vec2 dv = p - pt;
-          float g = exp(-dot(dv, dv) * inv2s2);
-          if (g < 0.003) continue;
-          float bell = pow(sin(PI * t), 1.6);
-          vec4 c4 = samplePalette(t);
-          float v = g * norm * bell * clamp(c4.a, 0.0, 1.0);
-          acc += vec4(c4.rgb * v, v);
-        }
-        return acc;
-      }
-      void main() {
-        if (u_fade <= 0.001) { gl_FragColor = vec4(0.0); return; }
-        vec2 pos = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y) / u_dpr;
-        vec2 hs = u_size * 0.5;
-        float r = min(u_radius, min(hs.x, hs.y));
-        vec2 p = pos - (vec2(u_pad) + hs);
-        float sd = sdRoundedBox(p, hs, r);
-        if (sd > u_pad) { gl_FragColor = vec4(0.0); return; }
-        float distIn = max(0.0, -sd);
-        float outsideMask = 1.0 - smoothstep(0.0, 4.4, max(0.0, sd));
-        float insideMask = smoothstep(2.4, -0.4, sd);
-        vec4 acc = vec4(0.0);
-        float aParam = perimeterParam(p, hs, r);
-        float tt = (fract(aParam - u_phase) - (1.0 - u_arc)) / u_arc;
-        if (tt >= 0.0) {
-          float profile = pow(sin(PI * clamp(tt, 0.0, 1.0)), 1.2);
-          float crispBoost = mix(1.12, 1.0, u_dark);
-          float crisp = crispBoost * (1.0 - smoothstep(0.45, 2.05, abs(sd))) * smoothstep(2.1, -0.2, sd);
-          float haloWt = mix(0.46, 0.62, u_dark);
-          float halo = haloWt * exp(-distIn / max(u_glow * 0.14, 0.7)) * outsideMask;
-          vec4 c4 = samplePalette(tt);
-          float w = (crisp + halo) * profile * clamp(c4.a, 0.0, 1.0);
-          acc += vec4(c4.rgb * w, w);
-        }
-        vec4 blobs = orbitGlowBlobs(p, distIn, hs, r, max(u_glow, 0.001) * 0.72);
-        float blobGain = mix(0.32, 0.54, u_dark) * max(insideMask, 0.24 * outsideMask);
-        acc += blobGain * blobs;
-        float total = acc.a;
-        if (total <= 0.0001) { gl_FragColor = vec4(0.0); return; }
-        vec3 rgb = acc.rgb / total;
-        float alpha = clamp(total * u_intensity * u_fade, 0.0, 1.0);
-        gl_FragColor = vec4(rgb * alpha, alpha);
-      }
-    `;
-    let cachedAccentProbe = null;
-    let persistentAccentEl = null;
-    function resolveAccentRgb() {
-      try {
-        const doc = document.documentElement;
-        if (!doc || typeof document.createElement !== 'function') return [0.26, 0.52, 0.96];
-        if (!cachedAccentProbe) {
-          const canvas = document.createElement('canvas');
-          canvas.width = 1; canvas.height = 1;
-          cachedAccentProbe = canvas.getContext?.('2d', { willReadFrequently: true }) || null;
-        }
-        const readCanvasRgb = colorStr => {
-          if (!cachedAccentProbe || !colorStr) return null;
-          cachedAccentProbe.clearRect(0, 0, 1, 1);
-          cachedAccentProbe.fillStyle = 'rgba(0,0,0,0)';
-          cachedAccentProbe.fillStyle = colorStr;
-          cachedAccentProbe.fillRect(0, 0, 1, 1);
-          const d = cachedAccentProbe.getImageData(0, 0, 1, 1).data;
-          return d[3] > 0 ? [d[0] / 255, d[1] / 255, d[2] / 255] : null;
-        };
-        const rawPrimary = typeof getComputedStyle === 'function'
-          ? (getComputedStyle(doc).getPropertyValue?.('--primary') || '').trim()
-          : '';
-        if (rawPrimary) {
-          const direct = readCanvasRgb(rawPrimary);
-          if (direct) return direct;
-        }
-        if (!persistentAccentEl || persistentAccentEl.isConnected === false) {
-          const probe = document.createElement('span');
-          probe.setAttribute?.('data-agy-powertools-root', 'accent-probe');
-          probe.setAttribute?.('aria-hidden', 'true');
-          probe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;color:var(--primary,#4285F4);pointer-events:none;visibility:hidden';
-          (document.head || document.body)?.append?.(probe);
-          persistentAccentEl = probe;
-        }
-        const cssColor = typeof getComputedStyle === 'function' ? getComputedStyle(persistentAccentEl).color : '';
-        const computed = readCanvasRgb(cssColor);
-        if (computed) return computed;
-      } catch {}
-      return [0.26, 0.52, 0.96];
-    }
-    function resolveBeamColors(paletteKey, quotaTone) {
-      if (paletteKey === 'quota' && quotaTone && BEAM_QUOTA_PALETTES[quotaTone]) {
-        return BEAM_QUOTA_PALETTES[quotaTone];
-      }
-      if (paletteKey === 'accent' || (paletteKey === 'quota' && !quotaTone)) {
-        const [r, g, b] = resolveAccentRgb();
-        const hi = [Math.min(1, r * 1.18 + 0.12), Math.min(1, g * 1.18 + 0.12), Math.min(1, b * 1.18 + 0.12)];
-        return [[r, g, b, 0.32], [r, g, b, 1], [hi[0], hi[1], hi[2], 1], [r, g, b, 0.32]];
-      }
-      return BEAM_PALETTES[paletteKey] || BEAM_PALETTES.gemini;
-    }
-    function initBeamGl(canvas) {
-      const gl = canvas.getContext?.('webgl', { alpha: true, antialias: false, premultipliedAlpha: true, depth: false, stencil: false, preserveDrawingBuffer: false })
-        || canvas.getContext?.('experimental-webgl', { alpha: true, antialias: false, premultipliedAlpha: true, depth: false, stencil: false });
-      if (!gl) return null;
-      const compile = (type, src) => {
-        const sh = gl.createShader(type);
-        gl.shaderSource(sh, src);
-        gl.compileShader(sh);
-        if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { gl.deleteShader(sh); return null; }
-        return sh;
-      };
-      const vs = compile(gl.VERTEX_SHADER, BEAM_VERT_SRC);
-      const fs = compile(gl.FRAGMENT_SHADER, BEAM_FRAG_SRC);
-      if (!vs || !fs) { if (vs) gl.deleteShader(vs); if (fs) gl.deleteShader(fs); return null; }
-      const prog = gl.createProgram();
-      gl.attachShader(prog, vs);
-      gl.attachShader(prog, fs);
-      gl.linkProgram(prog);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { gl.deleteProgram(prog); return null; }
-      const buf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      const loc = gl.getAttribLocation(prog, 'a_pos');
-      gl.enableVertexAttribArray(loc);
-      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-      gl.useProgram(prog);
-      const u = name => gl.getUniformLocation(prog, name);
-      return {
-        gl, prog, buf,
-        loc: {
-          res: u('u_res'), dpr: u('u_dpr'), size: u('u_size'), pad: u('u_pad'), radius: u('u_radius'),
-          phase: u('u_phase'), arc: u('u_arc'), glow: u('u_glow'), intensity: u('u_intensity'),
-          fade: u('u_fade'), dark: u('u_dark'), colors: u('u_colors[0]'), count: u('u_count')
-        }
-      };
-    }
-
-    function ComposerWorkingBeam({ box, active, paletteKey, quotaTone, speedScale = 1 }) {
-      const canvasRef = R.useRef(null);
-      const [fallback, setFallback] = R.useState(false);
-      const clampedSpeed = Math.max(0.25, Math.min(2, Number(speedScale) || 1));
-      const animRef = R.useRef({
-        phase: 0.62, fade: 0, lastTs: 0, raf: 0, timer: 0, glState: null, glFailed: false,
-        active: false, box: { w: 0, h: 0, r: 20 }, paletteKey: 'gemini', quotaTone: '', speedScale: 1
-      });
-      animRef.current.active = Boolean(active);
-      animRef.current.box = box;
-      animRef.current.paletteKey = paletteKey || 'gemini';
-      animRef.current.quotaTone = quotaTone || '';
-      animRef.current.speedScale = clampedSpeed;
-
-      R.useEffect(() => {
-        const st = animRef.current;
-        if (st.glFailed) return;
-        const shouldRun = st.active || st.fade > 0.001;
-        if (!shouldRun || st.box.w < 20 || st.box.h < 20) return;
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-        if (!st.glState) {
-          st.glState = initBeamGl(canvas);
-          if (!st.glState) { st.glFailed = true; setFallback(true); return; }
-        }
-        // Opt-in composer working beam always animates smoothly even when OS prefers-reduced-motion is enabled (Issue #174).
-        // Pause completely when hidden to save GPU/CPU (PR #162); when unfocused but still visible (e.g. dual monitors or
-        // clicking the built-in browser), throttle to ~20fps instead of freezing mid-flight (Issue #254).
-        const BLUR_FRAME_MS = 50;
-        const isVisible = () => !document.hidden;
-        const isFocused = () => document.hasFocus?.() !== false;
-        const clearScheduled = () => {
-          if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
-          if (st.timer) { clearTimeout(st.timer); st.timer = 0; }
-        };
-        const scheduleNext = () => {
-          if (!isVisible() || !(st.active || st.fade > 0.001)) return;
-          if (isFocused()) {
-            if (st.timer) { clearTimeout(st.timer); st.timer = 0; }
-            if (!st.raf) st.raf = requestAnimationFrame(drawFrame);
-          } else {
-            if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
-            if (!st.timer) {
-              st.timer = setTimeout(() => {
-                st.timer = 0;
-                if (!isVisible() || !(st.active || st.fade > 0.001)) return;
-                if (!st.raf) st.raf = requestAnimationFrame(drawFrame);
-              }, BLUR_FRAME_MS);
-            }
-          }
-        };
-        const pad = 6;
-        const flat = new Float32Array(32);
-        const followsAccent = st.paletteKey === 'accent' || (st.paletteKey === 'quota' && !st.quotaTone);
-        let count = 0, paletteAt = -Infinity, lastDark;
-        const drawFrame = now => {
-          st.raf = 0;
-          if (!isVisible()) { st.lastTs = 0; return; }
-          const dt = st.lastTs ? Math.min(0.1, Math.max(0, (now - st.lastTs) / 1000)) : 0.016;
-          st.lastTs = now;
-          if (st.active) st.fade = Math.min(1, st.fade + dt / 0.32);
-          else st.fade = Math.max(0, st.fade - dt / 0.55);
-          st.phase = (st.phase + (dt * (st.speedScale || 1)) / 2.8) % 1;
-          const glState = st.glState;
-          if (!glState) return;
-          const { gl, loc } = glState;
-          if (gl.isContextLost?.()) {
-            st.glState = null;
-            st.glFailed = true;
-            st.lastTs = 0;
-            setFallback(true);
-            return;
-          }
-          const dpr = Math.min(2, Math.max(1, globalThis.devicePixelRatio || 1));
-          const cssW = st.box.w + pad * 2, cssH = st.box.h + pad * 2;
-          const pxW = Math.max(1, Math.round(cssW * dpr)), pxH = Math.max(1, Math.round(cssH * dpr));
-          if (canvas.width !== pxW || canvas.height !== pxH) {
-            canvas.width = pxW;
-            canvas.height = pxH;
-            gl.viewport(0, 0, pxW, pxH);
-          }
-          if (st.fade <= 0.001) {
-            gl.clearColor(0, 0, 0, 0);
-            gl.clear(gl.COLOR_BUFFER_BIT);
-            st.lastTs = 0;
-            return;
-          }
-          const isDark = Boolean(document.documentElement?.classList?.contains('dark'));
-          if (!count || lastDark !== isDark || (followsAccent && now - paletteAt >= 500)) {
-            const colors = resolveBeamColors(st.paletteKey, st.quotaTone);
-            count = Math.min(8, colors.length);
-            for (let i = 0; i < count; i++) {
-              flat.set(colors[i], i * 4);
-              flat[i * 4 + 3] = colors[i][3] ?? 1;
-            }
-            lastDark = isDark;
-            paletteAt = now;
-          }
-          const easedFade = st.fade * st.fade * (3 - 2 * st.fade);
-          gl.useProgram(glState.prog);
-          gl.uniform2f(loc.res, pxW, pxH);
-          gl.uniform1f(loc.dpr, dpr);
-          gl.uniform2f(loc.size, st.box.w, st.box.h);
-          gl.uniform1f(loc.pad, pad);
-          gl.uniform1f(loc.radius, Math.max(4, Math.min(st.box.r, st.box.w / 2, st.box.h / 2)));
-          gl.uniform1f(loc.phase, st.phase);
-          gl.uniform1f(loc.arc, 0.34);
-          gl.uniform1f(loc.glow, isDark ? 12.5 : 9.0);
-          gl.uniform1f(loc.intensity, isDark ? 0.96 : 0.90);
-          gl.uniform1f(loc.fade, easedFade);
-          gl.uniform1f(loc.dark, isDark ? 1.0 : 0.0);
-          gl.uniform4fv(loc.colors, flat);
-          gl.uniform1i(loc.count, count);
-          gl.clearColor(0, 0, 0, 0);
-          gl.clear(gl.COLOR_BUFFER_BIT);
-          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-          const keepGoing = st.active || st.fade > 0.001;
-          if (keepGoing) scheduleNext();
-          else st.lastTs = 0;
-        };
-        const pause = () => {
-          clearScheduled();
-          st.lastTs = 0;
-        };
-        const wake = () => {
-          if (!isVisible()) { pause(); return; }
-          if (st.active || st.fade > 0.001) scheduleNext();
-        };
-        const onContextLost = e => {
-          e?.preventDefault?.();
-          pause();
-          st.glState = null;
-          st.glFailed = true;
-          setFallback(true);
-        };
-        wake();
-        const win = globalThis.window || globalThis;
-        canvas.addEventListener?.('webglcontextlost', onContextLost, false);
-        document.addEventListener?.('visibilitychange', wake);
-        win?.addEventListener?.('focus', wake);
-        win?.addEventListener?.('blur', wake);
-        return () => {
-          pause();
-          canvas.removeEventListener?.('webglcontextlost', onContextLost, false);
-          document.removeEventListener?.('visibilitychange', wake);
-          win?.removeEventListener?.('focus', wake);
-          win?.removeEventListener?.('blur', wake);
-        };
-      }, [active, box.w, box.h, box.r, paletteKey, quotaTone]);
-
-      R.useEffect(() => () => {
-        const st = animRef.current;
-        if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
-        if (st.timer) { clearTimeout(st.timer); st.timer = 0; }
-        if (st.glState) {
-          try {
-            const { gl, prog, buf } = st.glState;
-            gl.deleteBuffer(buf);
-            gl.deleteProgram(prog);
-            gl.getExtension?.('WEBGL_lose_context')?.loseContext?.();
-          } catch {}
-          st.glState = null;
-        }
-      }, []);
-
-      if (box.w < 20 || box.h < 20) return null;
-      if (fallback) {
-        const pad = 5, inset = 0.5;
-        const r = Math.max(4, Math.min(box.r, (box.w - inset * 2) / 2, (box.h - inset * 2) / 2));
-        const left = pad + inset, top = pad + inset, right = pad + box.w - inset, bottom = pad + box.h - inset;
-        const d = `M ${left + r} ${top} H ${right - r} A ${r} ${r} 0 0 1 ${right} ${top + r} V ${bottom - r} A ${r} ${r} 0 0 1 ${right - r} ${bottom} H ${left + r} A ${r} ${r} 0 0 1 ${left} ${bottom - r} V ${top + r} A ${r} ${r} 0 0 1 ${left + r} ${top} Z`;
-        const cols = resolveBeamColors(paletteKey, quotaTone);
-        const toHex = c => `rgb(${Math.round(c[0] * 255)},${Math.round(c[1] * 255)},${Math.round(c[2] * 255)})`;
-        const gradId = `agy-beam-fb-${paletteKey || 'gemini'}`;
-        return h('svg', {
-          className: 'agy-beam-fallback-svg',
-          'data-testid': 'agy-composer-working-beam',
-          'data-active': active ? 'true' : 'false',
-          'data-palette': paletteKey || 'gemini',
-          'data-speed': String(Math.round(clampedSpeed * 100)),
-          style: { '--agy-beam-speed': String(clampedSpeed) },
-          viewBox: `0 0 ${(box.w + pad * 2).toFixed(1)} ${(box.h + pad * 2).toFixed(1)}`,
-          fill: 'none',
-          'aria-hidden': true
-        },
-          h('defs', null,
-            h('linearGradient', { id: gradId, x1: '0%', y1: '0%', x2: '100%', y2: '100%' },
-              h('stop', { offset: '0%', stopColor: toHex(cols[0]) }),
-              h('stop', { offset: '50%', stopColor: toHex(cols[Math.floor(cols.length / 2)]) }),
-              h('stop', { offset: '100%', stopColor: toHex(cols[cols.length - 1]) }))),
-          h('path', {
-            className: 'agy-beam-fallback-arc',
-            d, pathLength: 100, stroke: `url(#${gradId})`, strokeWidth: 2, strokeLinecap: 'round', strokeDasharray: '32 68'
-          }));
-      }
-      return h('canvas', {
-        ref: canvasRef,
-        className: 'agy-beam-canvas',
-        'data-testid': 'agy-composer-working-beam',
-        'data-active': active ? 'true' : 'false',
-        'data-palette': paletteKey || 'gemini',
-        'data-speed': String(Math.round(clampedSpeed * 100)),
-        'aria-hidden': true
-      });
     }
 
     const AURA_PALETTES = {
@@ -7505,9 +6772,8 @@
         }));
     }
 
-    function ComposerHalo({ frame, modelLabel, conversationId, running, hasCompletedTurn }) {
+    function ComposerHalo({ frame, conversationId, running, hasCompletedTurn }) {
       useRevision();
-      const gradId = R.useId ? `agy-halo-${R.useId().replace(/[^a-zA-Z0-9_-]/g, '')}` : 'agy-halo-grad';
       const [box, setBox] = R.useState(() => ({ w: 0, h: 0, r: 20 }));
       const [justCompleted, setJustCompleted] = R.useState(false);
       const auraTrackRef = R.useRef({ cid: '', running: false, awaitingFinishUntil: 0, timer: 0 });
@@ -7528,17 +6794,10 @@
           return () => ro.disconnect();
         }
       }, [frame]);
-      const showQuota = Boolean(options.composerQuotaHalo);
-      const showBeam = Boolean(options.composerWorkingBeam);
       const showAura = Boolean(options.composerStatusAura);
       const exec = conversationId ? adapter.executionState?.(conversationId) : null;
       const execActive = Boolean(conversationId && exec?.conversationId === conversationId && isComposerBeamExecActive(exec));
-      const beamActive = Boolean(showBeam && (
-        beamPreview
-        || execActive
-        || (!exec && running)
-      ));
-      const isRunningNow = Boolean(execActive || running || beamActive);
+      const isRunningNow = Boolean(execActive || running);
       const auraState = !showAura
         ? null
         : isRunningNow
@@ -7597,100 +6856,8 @@
           track.timer = 0;
         }
       }, []);
-      if ((!showQuota && !showBeam && !showAura) || box.w < 20 || box.h < 20) return null;
-      const quotaInfo = (showQuota || options.composerWorkingBeamPalette === 'quota') ? resolveComposerQuota(modelLabel, options.composerQuotaHaloWindow) : null;
-      const pct = quotaInfo ? Math.max(0, Math.min(100, quotaInfo.fraction * 100)) : null;
-      const tone = pct == null ? '' : pct < 20 ? 'critical' : pct < 50 ? 'warning' : 'ok';
-      let quotaSvg = null;
-      if (showQuota && quotaInfo) {
-        const pad = 5;
-        const w = box.w, hPx = box.h;
-        const { openPath, closedPath } = buildRoundedCardPath(w, hPx, box.r, pad, 0.5);
-        const full = pct >= 99.8, empty = pct <= 0.4;
-        const d = full || empty ? closedPath : openPath;
-        const isMono = options.composerQuotaHaloTone === 'monochrome';
-        const stops = tone === 'critical'
-          ? ['#DC2626', '#EF4444', '#F87171']
-          : tone === 'warning'
-            ? ['#D97706', '#F59E0B', '#FBBF24']
-            : ['#0D9488', '#10B981', '#34D399'];
-        const glowStroke = isMono ? 'color-mix(in srgb, var(--foreground) 20%, transparent)' : `url(#${gradId})`;
-        const arcStroke = isMono ? 'color-mix(in srgb, var(--foreground) 38%, transparent)' : `url(#${gradId})`;
-        const dash = full ? undefined : empty ? '0.01 100' : `${pct.toFixed(2)} 100`;
-        const dashOffset = full || empty ? undefined : -(100 - pct);
-        quotaSvg = h('svg', {
-          className: 'agy-quota-halo-svg',
-          'data-testid': 'agy-composer-quota-halo',
-          'data-tone': tone,
-          'data-halo-tone': isMono ? 'monochrome' : 'semantic',
-          'data-window': quotaInfo.window,
-          'data-percent': String(Math.round(pct)),
-          'data-dimmed': (beamActive || Boolean(auraState)) ? 'true' : undefined,
-          viewBox: `0 0 ${(w + pad * 2).toFixed(1)} ${(hPx + pad * 2).toFixed(1)}`,
-          fill: 'none',
-          'aria-hidden': true
-        },
-          !isMono && h('defs', null,
-            h('linearGradient', { id: gradId, x1: '0%', y1: '0%', x2: '100%', y2: '100%' },
-              h('stop', { offset: '0%', stopColor: stops[0] }),
-              h('stop', { offset: '55%', stopColor: stops[1] }),
-              h('stop', { offset: '100%', stopColor: stops[2] }))),
-          !full && h('path', {
-            className: 'agy-quota-halo-track',
-            d: closedPath, fill: 'none', strokeWidth: 1.65
-          }),
-          !empty && h('path', {
-            className: 'agy-quota-halo-glow',
-            d, pathLength: 100, stroke: glowStroke, strokeWidth: 4.2, strokeLinecap: 'round', strokeDasharray: dash, strokeDashoffset: dashOffset
-          }),
-          h('path', {
-            className: 'agy-quota-halo-stroke',
-            d, pathLength: 100, stroke: arcStroke, strokeWidth: 1.65, strokeLinecap: 'round',
-            strokeDasharray: empty ? '4 4' : dash,
-            strokeDashoffset: dashOffset
-          }));
-      }
-      const beamSpeed = Math.max(0.25, Math.min(2, (Number(options.composerWorkingBeamSpeed) || 100) / 100));
-      return h(R.Fragment, null,
-        quotaSvg,
-        showAura && auraState && h(ComposerStatusAura, { box, state: auraState, justCompleted }),
-        showBeam && h(ComposerWorkingBeam, { box, active: beamActive, paletteKey: options.composerWorkingBeamPalette || 'gemini', quotaTone: tone, speedScale: beamSpeed }));
-    }
-
-    function OverviewPinButton() {
-      useRevision();
-      if (!options.enabled) return null;
-      const pinned = Boolean(options.pinOverview);
-      const label = pinned
-        ? uiText('取消固定概览面板', 'Unpin Overview panel')
-        : uiText('固定概览面板（窄窗口不自动隐藏）', 'Pin Overview in narrow windows');
-      return h('button', {
-        type: 'button',
-        className: 'agy-overview-pin-btn',
-        'data-testid': 'agy-overview-pin-btn',
-        'aria-pressed': pinned,
-        'aria-label': label,
-        'data-pt-tip': label,
-        'data-pt-tip-place': 'left',
-        style: pinned
-          ? { color: 'var(--foreground)', background: 'transparent', opacity: 0.85 }
-          : { color: 'var(--muted-foreground)', background: 'transparent', opacity: 0.55 },
-        onClick: e => {
-          e?.stopPropagation?.();
-          void changeSettings({ pinOverview: !options.pinOverview });
-        }
-      }, h('svg', {
-        viewBox: '0 0 24 24',
-        fill: pinned ? 'currentColor' : 'none',
-        stroke: 'currentColor',
-        strokeWidth: pinned ? 1.2 : 1.5,
-        strokeLinecap: 'round',
-        strokeLinejoin: 'round',
-        style: { transform: pinned ? 'rotate(0deg)' : 'rotate(35deg)' },
-        'aria-hidden': true
-      },
-      h('path', { d: 'M12 17v5' }),
-      h('path', { d: 'M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z' })));
+      if (!showAura || !auraState || box.w < 20 || box.h < 20) return null;
+      return h(ComposerStatusAura, { box, state: auraState, justCompleted });
     }
 
     function renderRoot(key, parent, before, source, element, kind, sig) {
@@ -7701,7 +6868,7 @@
         const mount = document.createElement(kind === 'ext-aux-pane' ? 'div' : 'span');
         mount.dataset.agyPowertoolsRoot = kind;
         if (kind === 'ext-aux-pane') mount.setAttribute?.('data-testid', 'agy-ext-aux-pane');
-        mount.className = kind === 'outline' ? 'contents' : kind === 'ext-aux-pane' ? 'pt-ext-aux-root' : kind === 'ext-aux-tab' ? 'pt-ext-aux-tab-root' : kind === 'quota-halo' ? 'agy-quota-halo-root' : kind === 'completion' ? 'block' : kind === 'subagent-badge' ? 'inline-flex items-center shrink-0 ml-auto' : kind === 'subagent-expand' ? 'inline-flex items-center shrink-0' : ['progress','overview-quota','overview-external-workers','native-search'].includes(kind) ? 'block w-full shrink-0' : ['management','account-switcher','sidebar-running-group'].includes(kind) ? 'block w-full' : 'inline-flex items-center shrink-0';
+        mount.className = kind === 'ext-aux-pane' ? 'pt-ext-aux-root' : kind === 'ext-aux-tab' ? 'pt-ext-aux-tab-root' : kind === 'quota-halo' ? 'agy-quota-halo-root' : kind === 'completion' ? 'block' : kind === 'subagent-badge' ? 'inline-flex items-center shrink-0 ml-auto' : kind === 'subagent-expand' ? 'inline-flex items-center shrink-0' : ['progress','overview-quota','overview-external-workers','native-search'].includes(kind) ? 'block w-full shrink-0' : ['management','account-switcher'].includes(kind) ? 'block w-full' : 'inline-flex items-center shrink-0';
         parent.insertBefore(mount, before || null);
         entry = { root: ReactDOM.createRoot(mount), mount, parent, source, kind, sig: undefined };
         roots.set(key, entry);
@@ -7887,25 +7054,9 @@
       if(adapter.pendingEdit?.element&&adapter.pendingEdit.element.isConnected===false)adapter.suspendEdit?.();
       const activeId = currentId();
       if(mountedConversationId!==activeId){
-        const switchingFromChat = Boolean(mountedConversationId && activeId);
         clearResumeEditTimer();
-        clearOutlineGraceTimer();
         if(adapter.pendingEdit&&adapter.pendingEdit.cascadeId!==activeId)adapter.suspendEdit?.();
         mountedConversationId=activeId;
-        if(switchingFromChat){
-          outlineReadyAt = Date.now() + 220;
-          const prevView = document.querySelector('[data-testid="conversation-view"]');
-          if(prevView){
-            const prevOutline = roots.get(prevView);
-            if(prevOutline?.kind==='outline'){ prevOutline.root.unmount(); prevOutline.mount.remove(); roots.delete(prevView); }
-          }
-          outlineGraceTimer = setTimeout(() => {
-            outlineGraceTimer = null;
-            if (!disposed) scheduleMount(0);
-          }, 230);
-        } else {
-          outlineReadyAt = 0;
-        }
         if(activeId&&stateCache.has(activeId)){state=stateCache.get(activeId);lastId=activeId;}
         emit();
         if(activeId&&state?.conversationId!==activeId)void refresh();
@@ -7929,8 +7080,6 @@
       }
       const switcherActive = Boolean(options.enabled && options.multiAccount && options.accountSwitcher);
       const quickPanelActive = Boolean(options.enabled && options.titlebarQuickPanel);
-      if (!options.enabled || !options.composerWorkingBeam) beamPreview = false;
-      if (!options.enabled || (!options.sidebarRunningBeam && !options.sidebarRunningGroup)) sidebarBeamPreview = false;
       const bubbleActive = Boolean(options.enabled && options.userBubbleTint);
       const bubbleTint = bubbleActive
         ? (options.userBubblePreset === 'custom'
@@ -7939,25 +7088,12 @@
         : '';
       const bubbleStrength = bubbleActive && Number.isInteger(options.userBubbleStrength) && options.userBubbleStrength >= 10 && options.userBubbleStrength <= 100 ? options.userBubbleStrength : 20;
       const bubbleFg = bubbleActive ? bubbleFgFor(bubbleTint, bubbleStrength) : '';
-      const sbBeamStyle = options.enabled && options.sidebarRunningBeam
-        ? (['sweep', 'pulse-inner', 'pulse-outside'].includes(options.sidebarRunningBeamStyle) ? options.sidebarRunningBeamStyle : 'sweep')
-        : '';
-      const sbBeamSpeed = options.enabled && options.sidebarRunningBeam
-        ? String(Math.max(0.25, Math.min(2, (Number(options.sidebarRunningBeamSpeed) || 100) / 100)))
-        : '';
-      const pinOverviewActive = Boolean(options.enabled && options.pinOverview);
-      const docStyleKey = `${options.enabled && options.compact ? 1 : 0}|${options.enabled && options.keepTurnOutline ? 1 : 0}|${pinOverviewActive ? 1 : 0}|${switcherActive ? 1 : 0}|${bubbleActive ? 1 : 0}|${bubbleTint}|${bubbleStrength}|${bubbleFg}|${sbBeamStyle}|${sbBeamSpeed}`;
+      const docStyleKey = `${options.enabled && options.compact ? 1 : 0}|${switcherActive ? 1 : 0}|${bubbleActive ? 1 : 0}|${bubbleTint}|${bubbleStrength}|${bubbleFg}`;
       if (docStyleKey !== lastDocStyleKey) {
         lastDocStyleKey = docStyleKey;
         document.documentElement.toggleAttribute('data-agy-compact', options.enabled&&options.compact);
-        document.documentElement.toggleAttribute('data-agy-keep-outline', options.enabled&&options.keepTurnOutline);
-        document.documentElement.toggleAttribute('data-agy-pin-overview', pinOverviewActive);
         document.documentElement.toggleAttribute('data-agy-account-switcher', switcherActive);
         document.documentElement.toggleAttribute('data-agy-user-bubble', bubbleActive);
-        if (sbBeamStyle) document.documentElement.setAttribute?.('data-agy-sb-style', sbBeamStyle);
-        else document.documentElement.removeAttribute?.('data-agy-sb-style');
-        if (sbBeamSpeed) document.documentElement.style?.setProperty?.('--agy-sb-beam-speed', sbBeamSpeed);
-        else document.documentElement.style?.removeProperty?.('--agy-sb-beam-speed');
         if (bubbleActive) {
           document.documentElement.style?.setProperty?.('--agy-bubble-tint', bubbleTint);
           document.documentElement.style?.setProperty?.('--agy-bubble-bg', `${bubbleStrength}%`);
@@ -7974,7 +7110,6 @@
         }
       }
       followOverview();
-      syncOverviewPin();
       localizer?.apply(options.enabled?options.language:'en',options.enabled);
       if (!options.externalSubagents) {
         auxSubagentByConv.clear();
@@ -7989,7 +7124,7 @@
           Promise.resolve().then(() => { if (!disposed) emit(); });
         }
       }
-      for (const [key, entry] of roots) if (!entry.mount.isConnected || !entry.source.isConnected || (entry.kind === 'completion' && !options.timing) || (entry.kind === 'response-actions' && !options.responseBranch) || (entry.kind === 'turn-meta' && !options.turnMeta) || (entry.kind === 'message-edit' && !options.messageEdit) || (entry.kind === 'progress' && !options.progress) || (entry.kind === 'overview-quota' && !options.overviewQuota) || (entry.kind === 'overview-external-workers' && !options.externalSubagents) || ((entry.kind === 'ext-aux-pane' || entry.kind === 'ext-aux-tab') && (!options.externalSubagents || !activeAuxSubagentId || isManagementPagePath())) || (entry.kind === 'quota-halo' && !options.composerQuotaHalo && !options.composerWorkingBeam && !options.composerStatusAura) || (entry.kind === 'subagent-badge' && !options.subagentTelemetry) || (entry.kind === 'subagent-expand' && (!options.subagentTelemetry || !entry.source.querySelector?.('[data-testid="subagent-node-detail"] [data-testid="subagent-expand"]'))) || (entry.kind === 'subagent-composer' && (!options.subagentTelemetry || entry.source.querySelector?.('[data-testid="model-selector-trigger"]') || (entry.subId && adapter.composerCascadeId?.(entry.source) !== entry.subId))) || (entry.kind === 'outline' && !options.keepTurnOutline) || (entry.kind === 'account-switcher' && !switcherActive) || (entry.kind === 'native-search' && !options.sessionSearch) || (entry.kind === 'titlebar-quick' && !quickPanelActive) || (entry.kind === 'sidebar-running-group' && !options.sidebarRunningGroup)) {
+      for (const [key, entry] of roots) if (!entry.mount.isConnected || !entry.source.isConnected || (entry.kind === 'completion' && !options.timing) || (entry.kind === 'turn-meta' && !options.turnMeta) || (entry.kind === 'message-edit' && !options.messageEdit) || (entry.kind === 'progress' && !options.progress) || (entry.kind === 'overview-quota' && !options.overviewQuota) || (entry.kind === 'overview-external-workers' && !options.externalSubagents) || ((entry.kind === 'ext-aux-pane' || entry.kind === 'ext-aux-tab') && (!options.externalSubagents || !activeAuxSubagentId || isManagementPagePath())) || (entry.kind === 'quota-halo' && !options.composerStatusAura) || (entry.kind === 'subagent-badge' && !options.subagentTelemetry) || (entry.kind === 'subagent-expand' && (!options.subagentTelemetry || !entry.source.querySelector?.('[data-testid="subagent-node-detail"] [data-testid="subagent-expand"]'))) || (entry.kind === 'subagent-composer' && (!options.subagentTelemetry || entry.source.querySelector?.('[data-testid="model-selector-trigger"]') || (entry.subId && adapter.composerCascadeId?.(entry.source) !== entry.subId))) || (entry.kind === 'account-switcher' && !switcherActive) || (entry.kind === 'native-search' && !options.sessionSearch) || (entry.kind === 'titlebar-quick' && !quickPanelActive)) {
         if (entry.kind === 'subagent-expand') {
           entry.source?.removeAttribute?.('data-agy-subagent-expand-proxied');
           proxiedSubagentNodes.delete(entry.source);
@@ -8000,14 +7135,12 @@
       if (!options.timing) restoreLabels();
       if (!options.enabled || !options.composerEffortBar) clearEffortDecorations();
       if (!options.enabled || !options.subagentTelemetry) clearSubagentRowDecorations();
-      if (!options.enabled || !options.keepTurnOutline) clearOutlineAttrObserver();
       if(!options.enabled){
         restoreLabels();
         clearAuxPaneHostLayout();
         resolveOverviewHost(null);
         for(const [key,entry]of roots)if(entry.kind!=='management'){entry.root.unmount();entry.mount.remove();roots.delete(key);}
       }
-      sidebarMonitor?.sync?.();
       syncBetaAi();
       const customizations = document.querySelector('a[href="/customizations"]');
       const navContainer = customizations ? null : document.querySelector('[data-testid="sidebar-navigation-items"]');
@@ -8015,59 +7148,6 @@
       if (customizations && panels) renderRoot('management-nav', customizations.parentElement, customizations.nextSibling, customizations, h(SidebarEntry), 'management', location.pathname);
       else if (navContainer && panels) renderRoot('management-nav', navContainer, null, navContainer, h(SidebarEntry), 'management', location.pathname);
       if(!options.enabled)return;
-      const mgmtMount = roots.get('management-nav')?.mount;
-      const resolveRunningTarget = () => {
-        const navParent = customizations?.parentElement || navContainer || null;
-        const navSource = customizations || navContainer || null;
-        const fallback = {
-          parent: mgmtMount?.parentElement || navParent,
-          before: mgmtMount?.isConnected ? mgmtMount.nextSibling : (customizations?.nextSibling || null),
-          source: navSource,
-          inSectionSlot: false
-        };
-        const convList = document.querySelector?.('[data-testid="conversation-list-sidebar"]') || null;
-        if (!convList || !navParent || !navSource) return fallback;
-        let sidebarRoot = navParent;
-        while (sidebarRoot && sidebarRoot !== document.body && sidebarRoot !== document.documentElement && !sidebarRoot.contains?.(convList)) {
-          sidebarRoot = sidebarRoot.parentElement;
-        }
-        if (!sidebarRoot || sidebarRoot === document.body || sidebarRoot === document.documentElement || !sidebarRoot.contains?.(convList)) {
-          return fallback;
-        }
-        let sectionContainer = convList;
-        let convWrapper = null;
-        while (sectionContainer?.parentElement && sectionContainer.parentElement !== sidebarRoot) {
-          convWrapper = sectionContainer;
-          sectionContainer = sectionContainer.parentElement;
-        }
-        if (!sectionContainer || !convWrapper || sectionContainer === convList || sectionContainer.contains?.(navParent)) {
-          return fallback;
-        }
-        const cls = String(sectionContainer.className || '');
-        const isFlexCol = /\bflex-col\b/.test(cls)
-          || (typeof getComputedStyle === 'function' && getComputedStyle(sectionContainer)?.flexDirection === 'column');
-        if (!isFlexCol) return fallback;
-        return { parent: sectionContainer, before: convWrapper, source: navSource, inSectionSlot: true };
-      };
-      const runningTarget = resolveRunningTarget();
-      if (sidebarMonitor && options.sidebarRunningGroup && runningTarget.parent && runningTarget.source) {
-        const prevSlot = roots.get('sidebar-running-group')?.mount?.dataset?.agySidebarSectionSlot === 'true';
-        renderRoot('sidebar-running-group', runningTarget.parent, runningTarget.before, runningTarget.source, h(sidebarMonitor.RunningGroup), 'sidebar-running-group', 'mounted');
-        const runningMount = roots.get('sidebar-running-group')?.mount;
-        if (runningMount) {
-          if (runningTarget.inSectionSlot) {
-            runningMount.className = 'block w-full shrink-0';
-            runningMount.dataset.agySidebarSectionSlot = 'true';
-          } else {
-            runningMount.className = 'block w-full';
-            delete runningMount.dataset.agySidebarSectionSlot;
-          }
-          if (prevSlot !== runningTarget.inSectionSlot) sidebarMonitor.sync?.();
-        }
-      } else {
-        const staleRunning = roots.get('sidebar-running-group');
-        if (staleRunning) { staleRunning.root.unmount(); staleRunning.mount.remove(); roots.delete('sidebar-running-group'); }
-      }
       adapter.ensureRequestHook?.();
       const settingsBtn = document.querySelector('[data-testid="settings-button"]');
       if (settingsBtn?.parentElement && panels?.AccountSwitcher && switcherActive) {
@@ -8097,15 +7177,6 @@
       } else {
         const staleQuick = roots.get('titlebar-quick');
         if (staleQuick) { staleQuick.root.unmount(); staleQuick.mount.remove(); roots.delete('titlebar-quick'); }
-      }
-      const overviewHostPanel = document.querySelector('[data-testid="overview-panel"]');
-      const overviewCustomizeTrigger = overviewHostPanel?.querySelector?.('[data-testid="overview-panel-customize-trigger"]') || null;
-      if (overviewHostPanel && overviewCustomizeTrigger?.parentElement) {
-        const pinSig = `${options.pinOverview ? 1 : 0}|${options.language || ''}`;
-        renderRoot('overview-pin', overviewCustomizeTrigger.parentElement, overviewCustomizeTrigger, overviewCustomizeTrigger, h(OverviewPinButton), 'overview-pin', pinSig);
-      } else {
-        const stalePin = roots.get('overview-pin');
-        if (stalePin) { stalePin.root.unmount(); stalePin.mount.remove(); roots.delete('overview-pin'); }
       }
       const shouldDockAux = Boolean(options.enabled && options.externalSubagents && activeAuxSubagentId && !isManagementPagePath() && (panels?.DockedSubagentPane || panels?.SubagentWorkspaceView));
       if (shouldDockAux) {
@@ -8270,15 +7341,15 @@
         }
         const composerQuotaItems = options.composerQuota ? resolveComposerQuotaItems(label, options.composerQuotaWindow) : [];
         renderRoot(model, anchor.parentElement, anchor.nextSibling, model, h(NativeEntry, { data: composerData, modelLabel: label, modelEl: model, quotaInfo: composerQuotaItems[0] || null, quotaItems: composerQuotaItems, placement: 'composer' }), 'ring', composerRingSig(composerData, composerQuotaItems, label));
-        if (options.composerQuotaHalo || options.composerWorkingBeam || options.composerStatusAura) {
+        if (options.composerStatusAura) {
           let haloKey = haloKeys.get(card);
           if (!haloKey) { haloKey = Symbol('halo'); haloKeys.set(card, haloKey); }
           const running = Boolean(composerData?.turns?.at(-1)?.status === 'running');
           const hasCompletedTurn = Boolean(cid && ((composerData?.turns?.length > 0) || (composerData?.telemetry?.turnCount > 0) || (composerData?.telemetry?.requestCount > 0)));
-          const haloExec = (options.composerWorkingBeam || options.composerStatusAura) && cid ? adapter.executionState?.(cid) : null;
+          const haloExec = cid ? adapter.executionState?.(cid) : null;
           const haloBeamActive = Boolean(haloExec?.conversationId === cid && isComposerBeamExecActive(haloExec));
-          const haloSig = `${cid}|${label}|${running ? 1 : 0}|${hasCompletedTurn ? 1 : 0}|${haloBeamActive ? 1 : 0}|${options.composerQuotaHalo ? 1 : 0}|${options.composerQuotaHaloWindow || 'auto'}|${options.composerQuotaHaloTone || 'semantic'}|${options.composerWorkingBeam ? 1 : 0}|${options.composerWorkingBeamPalette || ''}|${options.composerWorkingBeamSpeed || 100}|${options.composerStatusAura ? 1 : 0}|${beamPreview ? 1 : 0}`;
-          renderRoot(haloKey, card, card.firstChild, card, h(ComposerHalo, { frame: card, modelLabel: label, conversationId: cid, running, hasCompletedTurn }), 'quota-halo', haloSig);
+          const haloSig = `${cid}|${running ? 1 : 0}|${hasCompletedTurn ? 1 : 0}|${haloBeamActive ? 1 : 0}|1`;
+          renderRoot(haloKey, card, card.firstChild, card, h(ComposerHalo, { frame: card, conversationId: cid, running, hasCompletedTurn }), 'quota-halo', haloSig);
         }
       }
       if (options.subagentTelemetry) {
@@ -8351,6 +7422,7 @@
         entry.root.unmount(); entry.mount.remove(); roots.delete(key);
       }
       if (!data) return;
+      const overviewHostPanel = document.querySelector('[data-testid="overview-panel"]');
       const { panel: overview, contentHost } = resolveOverviewHost(
         panels && (options.progress || options.externalSubagents || options.overviewQuota) ? overviewHostPanel : null);
       for (const kind of ['progress','overview-external-workers','overview-quota']) {
@@ -8369,21 +7441,6 @@
         const extEntry = options.externalSubagents ? roots.get('overview-external-workers') : null;
         const progressBefore = (extEntry?.parent === contentHost && extEntry.mount.isConnected ? extEntry.mount : null) || beforeQuota;
         renderRoot('progress',contentHost,progressBefore,overview,h(panels.Progress),'progress','mounted');
-      }
-      const view = document.querySelector('[data-testid="conversation-view"]');
-      const nativeOutline = view?.querySelector?.('[data-testid="conversation-navigator"]') || null;
-      syncOutlineAttrObserver(nativeOutline, view);
-      const nativeOutlineVisible = Boolean(nativeOutline && !isElementVisuallyHidden(nativeOutline));
-      if (nativeOutlineVisible) {
-        clearOutlineGraceTimer();
-        outlineReadyAt = 0;
-      }
-      const outlineGracePending = Boolean(outlineReadyAt && Date.now() < outlineReadyAt);
-      if (view && panels?.Outline && options.keepTurnOutline && !nativeOutlineVisible && !outlineGracePending && data.turns.length > 1) {
-        renderRoot(view, view, null, view, h(panels.Outline), 'outline', 'mounted');
-      } else if (view) {
-        const entry = roots.get(view);
-        if (entry?.kind === 'outline') { entry.root.unmount(); entry.mount.remove(); roots.delete(view); }
       }
       if (options.messageEdit) for (const user of document.querySelectorAll('[data-testid="user-input-step"]')) {
         const actions = user.querySelector('[data-testid="user-message-actions"]');
@@ -8435,11 +7492,10 @@
       };
       for (const response of document.querySelectorAll('[data-testid="agent-response"]')) {
         const cached = responseDoneCache.get(response);
-        const fastKey = `${data.conversationId}|${options.language}|${options.tokenUnit || 'compact'}|${activeCurrencyCode()}|${activeFxRateFor()}|${options.timing ? 1 : 0}|${options.responseBranch ? 1 : 0}|${options.turnMeta ? 1 : 0}`;
+        const fastKey = `${data.conversationId}|${options.language}|${options.tokenUnit || 'compact'}|${activeCurrencyCode()}|${activeFxRateFor()}|${options.timing ? 1 : 0}|${options.turnMeta ? 1 : 0}`;
         const cachedTurn = cached && cached.turnIndex >= 0 ? data.turns?.[cached.turnIndex] : null;
         if (cached && cached.fastKey === fastKey
           && cachedTurn && turnValueSig(cachedTurn) === cached.turnSig
-          && (!options.responseBranch || (cached.actionRow && roots.get(cached.actionRow)?.mount?.isConnected))
           && (!options.turnMeta || !cached.metaKey || roots.get(cached.metaKey)?.mount?.isConnected)
           && (!options.timing || !cached.hasCompletion || roots.get(response)?.mount?.isConnected)) {
           continue;
@@ -8454,12 +7510,9 @@
           entry.root.unmount(); entry.mount.remove(); roots.delete(footerKey);
         }
         let metaKey = '';
-        if (turn.status !== 'running' && (options.responseBranch || options.turnMeta)) {
+        if (turn.status !== 'running' && options.turnMeta) {
           actionRow = findResponseActionRow(response, scope, adapter);
-          if (options.responseBranch && actionRow) {
-            renderRoot(actionRow, actionRow, null, response, h(ResponseActions, { turn, conversationId: data.conversationId }), 'response-actions', `${data.conversationId}|${turn.turnNumber}|${turn.status}|${turn.stepIndexEnd}`);
-          }
-          if (options.turnMeta && actionRow && !turn.isCompactionTurn) {
+          if (actionRow && !turn.isCompactionTurn) {
             const parentFlex = typeof getComputedStyle === 'function' && actionRow.parentElement && actionRow.nextElementSibling
               ? String(getComputedStyle(actionRow.parentElement)?.display || '').includes('flex')
               : false;
@@ -8493,7 +7546,7 @@
             renderRoot(response, response, response.firstChild, response, h(Completion, { turn, tooltipOnly: true, tooltipId }), 'completion', compSig);
           } else renderRoot(response, response, response.querySelector('[data-testid="planner-response-text"]')?.closest('[data-quotable]') === response ? response.children[1] : response.firstChild, response, h(Completion, { turn, tooltipId }), 'completion', compSig);
         }
-        if (turn.status !== 'running' && ((!options.responseBranch && !options.turnMeta) || actionRow)) {
+        if (turn.status !== 'running' && (!options.turnMeta || actionRow)) {
           const turnIndex = data.turns.indexOf(turn);
           responseDoneCache.set(response, { fastKey, turnIndex, turnSig: turnValueSig(turn), actionRow, metaKey, hasCompletion });
         } else {
@@ -8525,21 +7578,6 @@
       location.assign(`/c/${encodeURIComponent(newId)}`);
     }
 
-    async function branchAndNavigate(id, stepIndex = -1) {
-      try {
-        const result = await adapter.fork(id, stepIndex, { autoRename: false });
-        if (result?.warnings?.length) {
-          notify?.({ title: t('分支提示'), message: result.warnings.map(w => t(w)).join('\n'), tag: 'agy-branch-warning' });
-        }
-        if (result?.conversationId) {
-          void adapter.renameForkedConversation?.(id, result.conversationId, state?.conversationId === id ? state?.turns?.[0]?.promptTitle : '');
-          await navigateToConversation(result.conversationId, result.projectId);
-        }
-        return result?.conversationId || null;
-      } catch (error) {
-        notify?.({ title: uiText('无法创建会话分支', 'Unable to branch conversation'), message: t(error.message), tag: 'agy-branch-error' });
-      }
-    }
     const readNativeHook = name => (name && globalThis.__agyScopeHooks && Object.hasOwn(globalThis.__agyScopeHooks, name))
       ? globalThis.__agyScopeHooks[name]
       : (name ? globalThis[name] : undefined);
@@ -8548,16 +7586,6 @@
       if (globalThis.__agyScopeHooks && Object.hasOwn(globalThis.__agyScopeHooks, name)) globalThis.__agyScopeHooks[name] = fn;
       else globalThis[name] = fn;
     };
-    const menuName=globalThis.__agyNativeBindings?.names?.menu||'lHc';
-    const originalMenu = readNativeHook(menuName);
-    const extendedMenu = function (id, menuOptions) {
-      const items = originalMenu(id, menuOptions);
-      if (!options.enabled || !options.responseBranch || !id || menuOptions.isArchived || items.some(item => item.id === 'agy-native-fork')) return items;
-      const entry = { id: 'agy-native-fork', label: t('分支会话'), icon: h(dq, { name: 'fork_left', size: 16, className: 'shrink-0 text-secondary-foreground' }), testId: 'agy-fork-session-menu-item', onClick: () => { void branchAndNavigate(id); } };
-      const index = items.findIndex(item => item.id === 'split');
-      return [...items.slice(0, index < 0 ? 3 : index), entry, ...items.slice(index < 0 ? 3 : index)];
-    };
-    if (typeof originalMenu === 'function') writeNativeHook(menuName, extendedMenu);
     const nativeContextMenuName = globalThis.__agyNativeBindings?.names?.nativeContextMenu || '';
     const originalNativeContextMenu = readNativeHook(nativeContextMenuName);
     const localizeNativeMenuItems = (list, translate, language, depth = 0) => {
@@ -8601,24 +7629,9 @@
     };
     if (typeof originalNativeContextMenu === 'function') writeNativeHook(nativeContextMenuName, localizedNativeContextMenu);
     let activeFileMenuCleanup = null;
-    let activeConvMenuCleanup = null;
-    let activeConvRenameCleanup = null;
-    let activeConvDeleteCleanup = null;
     function closeFileContextMenu() {
       activeFileMenuCleanup?.();
       activeFileMenuCleanup = null;
-    }
-    function closeConversationContextMenu() {
-      activeConvMenuCleanup?.();
-      activeConvMenuCleanup = null;
-    }
-    function closeConversationRenameDialog() {
-      activeConvRenameCleanup?.();
-      activeConvRenameCleanup = null;
-    }
-    function closeConversationDeleteDialog() {
-      activeConvDeleteCleanup?.();
-      activeConvDeleteCleanup = null;
     }
     function OpenWithAppIcon({ icon }) {
       const s = { width: 15, height: 15, flexShrink: 0, display: 'inline-block' };
@@ -8802,7 +7815,6 @@
                 ]));
     }
     function showFileContextMenu({ x, y, uri, isDirectory = false, source }) {
-      closeConversationContextMenu();
       closeFileContextMenu();
       const host = document.createElement('div');
       host.dataset.agyPowertoolsRoot = 'file-menu';
@@ -9019,7 +8031,6 @@
           }, t('保存图片')))));
     }
     function showMediaContextMenu({ x, y, img, source }) {
-      closeConversationContextMenu();
       closeFileContextMenu();
       const host = document.createElement('div');
       host.dataset.agyPowertoolsRoot = 'file-menu';
@@ -9040,614 +8051,6 @@
       window.addEventListener('resize', cleanup, { signal: menuController.signal });
       window.addEventListener('blur', cleanup, { signal: menuController.signal });
       const menu = h(MediaContextMenu, { x, y, img, source, onClose: cleanup });
-      const sourceEl = source || document.querySelector('[data-testid="conversation-view"],a[href="/customizations"]') || document.body.firstElementChild;
-      const tree = sourceEl ? adapter.wrap(menu, sourceEl) : menu;
-      root.render(Boundary ? h(Boundary, null, tree) : tree);
-    }
-    function ConversationRenameDialog({ conversationId, initialTitle, onRenameHandler, onClose }) {
-      const [val, setVal] = R.useState(initialTitle || '');
-      const [saving, setSaving] = R.useState(false);
-      const [errorMsg, setErrorMsg] = R.useState('');
-      const inputRef = R.useRef(null);
-      const aliveRef = R.useRef(true);
-      R.useEffect(() => {
-        aliveRef.current = true;
-        const el = inputRef.current;
-        if (el) {
-          el.focus?.();
-          el.select?.();
-        }
-        const tId = setTimeout(() => {
-          if (!aliveRef.current) return;
-          inputRef.current?.focus?.();
-          inputRef.current?.select?.();
-        }, 25);
-        return () => { aliveRef.current = false; clearTimeout(tId); };
-      }, []);
-      R.useEffect(() => {
-        const onEsc = e => {
-          if (e.key !== 'Escape') return;
-          e.preventDefault();
-          e.stopPropagation();
-          if (!saving) onClose();
-        };
-        document.addEventListener('keydown', onEsc, { capture: true });
-        return () => document.removeEventListener('keydown', onEsc, { capture: true });
-      }, [saving, onClose]);
-      const submit = async e => {
-        e?.preventDefault?.();
-        const trimmed = String(val || '').trim();
-        if (!trimmed || saving) return;
-        if (trimmed === String(initialTitle || '').trim()) { onClose(); return; }
-        setSaving(true);
-        setErrorMsg('');
-        try {
-          if (typeof onRenameHandler === 'function') {
-            await onRenameHandler(trimmed);
-            await adapter.renameConversation?.(conversationId, trimmed).catch(() => {});
-          } else {
-            const res = await adapter.renameConversation?.(conversationId, trimmed);
-            if (!res || res.ok === false) throw new Error(res?.error || uiText('重命名会话失败', 'Failed to rename conversation'));
-          }
-          sidebarMonitor?.sync?.(true);
-          setTimeout(() => { if (!disposed) sidebarMonitor?.sync?.(true); }, 250);
-          onClose();
-        } catch (err) {
-          if (!aliveRef.current) return;
-          const msg = err?.message || uiText('重命名会话失败', 'Failed to rename conversation');
-          setErrorMsg(msg);
-          setSaving(false);
-        }
-      };
-      return h('div', {
-        'data-testid': 'agy-conv-rename-dialog',
-        style: {
-          position: 'fixed', top: 0, left: 0,
-          width: 'var(--agy-viewport-width, 100vw)', height: 'var(--agy-viewport-height, 100vh)',
-          zIndex: 99980, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: 'rgba(0,0,0,0.42)', padding: 16, boxSizing: 'border-box'
-        },
-        onMouseDown: e => { if (e.target === e.currentTarget && !saving) onClose(); }
-      },
-        h('form', {
-          onSubmit: submit,
-          style: {
-            width: 'min(400px, calc(var(--agy-viewport-width, 100vw) - 32px))',
-            background: 'var(--card)', color: 'var(--foreground)',
-            border: '1px solid var(--border)', borderRadius: 12,
-            boxShadow: '0 16px 40px rgba(0,0,0,0.28)', padding: 16,
-            display: 'flex', flexDirection: 'column', gap: 12
-          },
-          onMouseDown: e => e.stopPropagation()
-        },
-          h('div', { style: { fontSize: 14, fontWeight: 600 } }, uiText('重命名会话', 'Rename conversation')),
-          h('input', {
-            ref: inputRef,
-            type: 'text',
-            autoFocus: true,
-            value: val,
-            disabled: saving,
-            'data-testid': 'agy-conv-rename-input',
-            onChange: e => setVal(e.target.value),
-            onKeyDown: e => { if (e.key !== 'Escape') e.stopPropagation(); },
-            style: {
-              width: '100%', boxSizing: 'border-box', padding: '8px 10px', borderRadius: 8,
-              border: '1px solid var(--border)', background: 'var(--background)',
-              color: 'var(--foreground)', fontSize: 13, outline: 'none'
-            }
-          }),
-          errorMsg && h('div', { style: { fontSize: 12, color: 'var(--destructive, var(--error, #ef4444))' } }, errorMsg),
-          h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: 8 } },
-            h('button', {
-              type: 'button',
-              disabled: saving,
-              onClick: onClose,
-              style: {
-                padding: '6px 12px', borderRadius: 8, border: '1px solid var(--border)',
-                background: 'var(--secondary)', color: 'var(--foreground)', fontSize: 12.5, cursor: saving ? 'default' : 'pointer'
-              }
-            }, uiText('取消', 'Cancel')),
-            h('button', {
-              type: 'submit',
-              disabled: saving || !String(val || '').trim(),
-              'data-testid': 'agy-conv-rename-submit',
-              style: {
-                padding: '6px 12px', borderRadius: 8, border: 'none',
-                background: 'var(--primary)', color: 'var(--primary-foreground, #fff)',
-                fontSize: 12.5, fontWeight: 500,
-                opacity: (saving || !String(val || '').trim()) ? 0.55 : 1,
-                cursor: (saving || !String(val || '').trim()) ? 'default' : 'pointer'
-              }
-            }, uiText('保存', 'Save')))));
-    }
-    function openConversationRenameDialog({ conversationId, initialTitle, onRenameHandler, source }) {
-      closeConversationRenameDialog();
-      const host = document.createElement('div');
-      host.dataset.agyPowertoolsRoot = 'conv-rename-modal';
-      document.body.appendChild(host);
-      const root = ReactDOM.createRoot(host);
-      let closed = false;
-      const cleanup = () => {
-        if (closed) return;
-        closed = true;
-        if (activeConvRenameCleanup === cleanup) activeConvRenameCleanup = null;
-        setTimeout(() => { root.unmount(); host.remove(); }, 0);
-      };
-      activeConvRenameCleanup = cleanup;
-      const dialog = h(ConversationRenameDialog, { conversationId, initialTitle, onRenameHandler, onClose: cleanup });
-      const sourceEl = source || document.querySelector('[data-testid="conversation-view"],a[href="/customizations"]') || document.body.firstElementChild;
-      const tree = sourceEl ? adapter.wrap(dialog, sourceEl) : dialog;
-      root.render(Boundary ? h(Boundary, null, tree) : tree);
-    }
-    function ConversationDeleteDialog({ conversationId, title, onDeleteHandler, onClose }) {
-      const [deleting, setDeleting] = R.useState(false);
-      const [errorMsg, setErrorMsg] = R.useState('');
-      const aliveRef = R.useRef(true);
-      R.useEffect(() => {
-        aliveRef.current = true;
-        const onEsc = e => {
-          if (e.key !== 'Escape') return;
-          e.preventDefault();
-          e.stopPropagation();
-          if (!deleting) onClose();
-        };
-        document.addEventListener('keydown', onEsc, { capture: true });
-        return () => { aliveRef.current = false; document.removeEventListener('keydown', onEsc, { capture: true }); };
-      }, [deleting, onClose]);
-      const confirmDelete = async () => {
-        if (deleting) return;
-        setDeleting(true);
-        setErrorMsg('');
-        try {
-          if (typeof onDeleteHandler === 'function') {
-            await onDeleteHandler();
-          } else {
-            const res = await adapter.deleteConversation?.(conversationId);
-            if (!res || res.ok === false) throw new Error(res?.error || uiText('删除会话失败', 'Failed to delete conversation'));
-          }
-          unfocusedFinishedIds.delete(conversationId);
-          sidebarMonitor?.clearRetained?.(conversationId);
-          sidebarMonitor?.sync?.(true);
-          syncTaskbarBadge();
-          onClose();
-        } catch (err) {
-          if (!aliveRef.current) return;
-          setErrorMsg(err?.message || uiText('删除会话失败', 'Failed to delete conversation'));
-          setDeleting(false);
-        }
-      };
-      return h('div', {
-        'data-testid': 'agy-conv-delete-dialog',
-        style: {
-          position: 'fixed', top: 0, left: 0,
-          width: 'var(--agy-viewport-width, 100vw)', height: 'var(--agy-viewport-height, 100vh)',
-          zIndex: 99980, display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: 'rgba(0,0,0,0.42)', padding: 16, boxSizing: 'border-box'
-        },
-        onMouseDown: e => { if (e.target === e.currentTarget && !deleting) onClose(); }
-      },
-        h('div', {
-          style: {
-            width: 'min(400px, calc(var(--agy-viewport-width, 100vw) - 32px))',
-            background: 'var(--card)', color: 'var(--foreground)',
-            border: '1px solid var(--border)', borderRadius: 12,
-            boxShadow: '0 16px 40px rgba(0,0,0,0.28)', padding: 16,
-            display: 'flex', flexDirection: 'column', gap: 12
-          },
-          onMouseDown: e => e.stopPropagation()
-        },
-          h('div', { style: { fontSize: 14, fontWeight: 600 } }, uiText('删除会话', 'Delete conversation')),
-          title && h('div', { style: { fontSize: 12.5, color: 'var(--muted-foreground)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, title),
-          h('div', { style: { fontSize: 12.5, color: 'var(--foreground)' } }, uiText('永久删除此会话？此操作不可撤销。', 'Delete this conversation permanently? This action cannot be undone.')),
-          errorMsg && h('div', { style: { fontSize: 12, color: 'var(--destructive, var(--error, #ef4444))' } }, errorMsg),
-          h('div', { style: { display: 'flex', justifyContent: 'flex-end', gap: 8 } },
-            h('button', {
-              type: 'button',
-              disabled: deleting,
-              onClick: onClose,
-              style: {
-                padding: '6px 12px', borderRadius: 8, border: '1px solid var(--border)',
-                background: 'var(--secondary)', color: 'var(--foreground)', fontSize: 12.5, cursor: deleting ? 'default' : 'pointer'
-              }
-            }, uiText('取消', 'Cancel')),
-            h('button', {
-              type: 'button',
-              disabled: deleting,
-              'data-testid': 'agy-conv-delete-confirm',
-              onClick: () => { void confirmDelete(); },
-              style: {
-                padding: '6px 12px', borderRadius: 8, border: 'none',
-                background: 'var(--destructive, var(--error, #ef4444))', color: '#fff',
-                fontSize: 12.5, fontWeight: 500, opacity: deleting ? 0.55 : 1, cursor: deleting ? 'default' : 'pointer'
-              }
-            }, uiText('删除', 'Delete')))));
-    }
-    function openConversationDeleteDialog({ conversationId, title, onDeleteHandler, source }) {
-      closeConversationDeleteDialog();
-      const host = document.createElement('div');
-      host.dataset.agyPowertoolsRoot = 'conv-delete-modal';
-      document.body.appendChild(host);
-      const root = ReactDOM.createRoot(host);
-      let closed = false;
-      const cleanup = () => {
-        if (closed) return;
-        closed = true;
-        if (activeConvDeleteCleanup === cleanup) activeConvDeleteCleanup = null;
-        setTimeout(() => { root.unmount(); host.remove(); }, 0);
-      };
-      activeConvDeleteCleanup = cleanup;
-      const dialog = h(ConversationDeleteDialog, { conversationId, title, onDeleteHandler, onClose: cleanup });
-      const sourceEl = source || document.querySelector('[data-testid="conversation-view"],a[href="/customizations"]') || document.body.firstElementChild;
-      const tree = sourceEl ? adapter.wrap(dialog, sourceEl) : dialog;
-      root.render(Boundary ? h(Boundary, null, tree) : tree);
-    }
-    const ConvMenuBoundary = typeof R.Component === 'function'
-      ? class ConvMenuBoundary extends R.Component {
-          constructor(props) { super(props); this.state = { failed: false }; }
-          static getDerivedStateFromError() { return { failed: true }; }
-          componentDidCatch() {}
-          render() { return this.state.failed ? this.props.fallback() : this.props.children; }
-        }
-      : ({ children }) => children;
-    const localizeConvMenuLabel = label => {
-      if (typeof label !== 'string' || !label) return label;
-      if (!options.enabled || options.localizeHostUi === false || options.language === 'en') return label;
-      if (typeof globalThis.__agyI18n?.t === 'function') {
-        const tr = globalThis.__agyI18n.t(label, options.language);
-        if (typeof tr === 'string' && tr) return tr;
-      }
-      return t(label);
-    };
-    function ConversationMenuList({ items, onClose, onOpenSub, onCloseSub, activeSubKey, afterAction }) {
-      const rendered = [];
-      for (let i = 0; i < items.length; i++) {
-        const entry = items[i];
-        if (!entry) continue;
-        if (entry.render !== undefined) {
-          rendered.push(h(R.Fragment, { key: entry.id || `render-${i}` }, entry.render));
-          continue;
-        }
-        if (entry.type === 'separator') {
-          if (rendered.length > 0 && rendered[rendered.length - 1]?.props?.['data-agy-sep'] !== 'true') {
-            rendered.push(h('div', { key: `sep-${i}`, 'data-agy-sep': 'true', style: { height: 1, margin: '4px 6px', background: 'var(--border)' } }));
-          }
-          continue;
-        }
-        if (entry.type === 'label') {
-          rendered.push(h('div', {
-            key: entry.id || `label-${i}`,
-            'data-testid': entry.testId,
-            style: { padding: '4px 8px', fontSize: 12, color: 'var(--muted-foreground)', userSelect: 'none', pointerEvents: 'none' }
-          }, localizeConvMenuLabel(entry.label)));
-          continue;
-        }
-        const subItems = Array.isArray(entry.items) ? entry.items : (Array.isArray(entry.subItems) ? entry.subItems : null);
-        if (entry.type === 'submenu' && subItems && subItems.length > 0) {
-          const itemKey = entry.id || `sub-${i}`;
-          const isOpenSub = activeSubKey === itemKey;
-          rendered.push(h('div', {
-            key: itemKey,
-            'data-agy-sub-active': isOpenSub ? 'true' : undefined,
-            style: isOpenSub ? { background: 'var(--secondary)', borderRadius: 6 } : undefined,
-            onMouseEnter: e => onOpenSub(itemKey, subItems, e.currentTarget),
-            onMouseLeave: () => onCloseSub()
-          }, h(GC, {
-            icon: entry.icon || h(dq, { name: 'chevron_right', size: 16, className: 'shrink-0 text-secondary-foreground' }),
-            disabled: Boolean(entry.disabled),
-            'data-testid': entry.testId || `agy-conv-sub-${itemKey}`,
-            onClick: e => { e.preventDefault?.(); e.stopPropagation?.(); onOpenSub(itemKey, subItems, e.currentTarget); }
-          }, h('span', { style: { display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 12 } },
-            h('span', null, localizeConvMenuLabel(entry.label)),
-            h(dq, { name: 'chevron_right', size: 14, className: 'shrink-0 text-muted-foreground' })))));
-          continue;
-        }
-        const handler = typeof entry.onClick === 'function' ? entry.onClick : (typeof entry.action === 'function' ? entry.action : null);
-        const isDisabled = Boolean(entry.disabled || !handler);
-        const isDestructive = Boolean(entry.destructive || entry.id === 'delete');
-        rendered.push(h(KC, { key: entry.id || `item-${i}`, asChild: true }, h(GC, {
-          icon: entry.icon,
-          disabled: isDisabled,
-          selected: entry.checked,
-          className: isDestructive ? 'text-destructive focus:text-destructive' : undefined,
-          'data-testid': entry.testId || (entry.id ? `agy-conv-item-${entry.id}` : undefined),
-          onMouseEnter: () => onCloseSub(true),
-          onClick: e => {
-            if (isDisabled) return;
-            onClose();
-            try { handler(e); } catch {}
-            afterAction();
-          }
-        }, h('span', { style: { display: 'inline-flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', gap: 12 } },
-          h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, localizeConvMenuLabel(entry.label)),
-          typeof entry.accelerator === 'string' && entry.accelerator && h('span', { style: { fontSize: 11.5, color: 'var(--muted-foreground)', flexShrink: 0 } }, entry.accelerator)))));
-      }
-      while (rendered.length > 0 && rendered[rendered.length - 1]?.props?.['data-agy-sep'] === 'true') rendered.pop();
-      return rendered;
-    }
-    function NativeConversationMenuItems({
-      conversationId, summary, isUnread, isRunning, isArchived,
-      onClose, onOpenRename, onOpenDelete, onToggleUnread, onTogglePin, onArchiveToggle, onStop,
-      onOpenSub, onCloseSub, activeSubKey, afterAction, fallback
-    }) {
-      const useConvActions = (typeof convActions === 'function' ? convActions : null) || globalThis.__agyNativeBindings?.convActions || (typeof globalThis.convActions === 'function' ? globalThis.convActions : null) || globalThis.__agyNativeBindings?.bindings?.convActions || null;
-      const nativeActions = typeof useConvActions === 'function' ? useConvActions(conversationId) : null;
-      const builder = readNativeHook(menuName);
-      if (typeof builder !== 'function') return fallback();
-      const rawItems = builder(conversationId, {
-        isArchived: Boolean(isArchived),
-        isUnread: Boolean(isUnread),
-        onRenameClick: () => { onClose(); onOpenRename(nativeActions?.handleRename || null); },
-        onPinClick: e => { void onTogglePin(nativeActions, e); },
-        onMarkAsReadClick: e => { void onToggleUnread(!isUnread, nativeActions, e); },
-        onArchiveClick: !isArchived ? (e => { void onArchiveToggle(true, nativeActions, e); }) : undefined,
-        onRestoreClick: isArchived ? (e => { void onArchiveToggle(false, nativeActions, e); }) : undefined,
-        onStopClick: isRunning ? (e => { void onStop(nativeActions, e); }) : undefined,
-        onDeleteClick: () => { onClose(); onOpenDelete(nativeActions?.handleDelete || null); },
-        onCreateGroup: undefined
-      });
-      if (!Array.isArray(rawItems) || rawItems.length === 0) return fallback();
-      return h(ConversationMenuList, {
-        items: rawItems,
-        onClose,
-        onOpenSub,
-        onCloseSub,
-        activeSubKey,
-        afterAction
-      });
-    }
-    function ConversationContextMenu({ x, y, conversationId, source, onClose }) {
-      const [open, setOpen] = R.useState(false);
-      const [subState, setSubState] = R.useState(null);
-      const subTimerRef = R.useRef(null);
-      const subHoverRef = R.useRef(false);
-      const subActionStartedRef = R.useRef(false);
-      R.useLayoutEffect(() => { setOpen(true); }, []);
-      R.useEffect(() => () => clearTimeout(subTimerRef.current), []);
-      const summary = adapter.conversationSummary?.(conversationId, currentId(), isWindowFocused(), unfocusedFinishedIds) || null;
-      const title = summary?.title || conversationId;
-      const isArchived = Boolean(summary?.archived);
-      const isPinned = Boolean(summary?.pinned);
-      const isRunning = summary?.status === 'running' || summary?.status === 'waiting' || summary?.status === 'stopping';
-      const isUnread = Boolean(
-        summary?.status === 'unread'
-        || summary?.markedAsUnread
-        || unfocusedFinishedIds.has(conversationId)
-        || (adapter.unreadConversations?.(currentId(), isWindowFocused(), unfocusedFinishedIds) || []).some(item => item.id === conversationId)
-      );
-      const afterAction = () => {
-        sidebarMonitor?.sync?.(true);
-        syncTaskbarBadge();
-        setTimeout(() => { if (!disposed) { sidebarMonitor?.sync?.(true); syncTaskbarBadge(); } }, 180);
-      };
-      const openSub = (key, items, anchorEl) => {
-        clearTimeout(subTimerRef.current);
-        const rect = anchorEl?.getBoundingClientRect?.();
-        const vw = window.innerWidth || 1280;
-        const vh = window.innerHeight || 800;
-        const subW = 240;
-        const estH = Math.min(320, Math.max(44, items.length * 34 + 12));
-        const left = rect
-          ? ((rect.right + 4 + subW <= vw - 8) ? rect.right + 4 : Math.max(8, rect.left - subW - 4))
-          : Math.max(8, Math.min(vw - subW - 8, x + 210));
-        const top = rect
-          ? Math.max(8, Math.min(vh - estH - 8, rect.top - 4))
-          : Math.max(8, Math.min(vh - estH - 8, y));
-        setSubState({ key, items, left, top });
-      };
-      const closeSub = (immediate = false) => {
-        clearTimeout(subTimerRef.current);
-        if (immediate) { setSubState(null); return; }
-        subTimerRef.current = setTimeout(() => { if (!subHoverRef.current) setSubState(null); }, 130);
-      };
-      const onOpenRename = nativeHandleRename => {
-        openConversationRenameDialog({ conversationId, initialTitle: title, onRenameHandler: nativeHandleRename, source });
-      };
-      const onOpenDelete = nativeHandleDelete => {
-        openConversationDeleteDialog({ conversationId, title, onDeleteHandler: nativeHandleDelete, source });
-      };
-      const onToggleUnread = async (nextUnread, nativeActions, e) => {
-        try {
-          if (nativeActions && (nextUnread ? typeof nativeActions.handleMarkAsUnread === 'function' : typeof nativeActions.handleMarkAsRead === 'function')) {
-            await (nextUnread ? nativeActions.handleMarkAsUnread(e) : nativeActions.handleMarkAsRead(e));
-          } else {
-            const res = await adapter.setConversationUnread?.(conversationId, nextUnread);
-            if (!res || res.ok === false) throw new Error(res?.error || uiText('更新未读状态失败', 'Failed to update unread status'));
-          }
-          if (!nextUnread) {
-            unfocusedFinishedIds.delete(conversationId);
-            sidebarMonitor?.clearRetained?.(conversationId);
-          }
-          afterAction();
-        } catch (err) {
-          notify?.({ title: uiText('更新未读状态失败', 'Failed to update unread status'), message: err?.message || '', tag: 'agy-conv-unread-error' });
-        }
-      };
-      const onTogglePin = async (nativeActions, e) => {
-        try {
-          if (nativeActions && (nativeActions.isPinned ? typeof nativeActions.handleUnpin === 'function' : typeof nativeActions.handlePin === 'function')) {
-            await (nativeActions.isPinned ? nativeActions.handleUnpin(e) : nativeActions.handlePin(e));
-          } else {
-            await adapter.setConversationPinned?.(conversationId, !isPinned);
-          }
-          afterAction();
-        } catch {}
-      };
-      const onArchiveToggle = async (archive, nativeActions, e) => {
-        try {
-          if (nativeActions && (archive ? typeof nativeActions.handleArchive === 'function' : typeof nativeActions.handleRestore === 'function')) {
-            await (archive ? nativeActions.handleArchive(e) : nativeActions.handleRestore(e));
-          } else {
-            await adapter.setConversationArchived?.(conversationId, archive);
-          }
-          if (archive) {
-            unfocusedFinishedIds.delete(conversationId);
-            sidebarMonitor?.clearRetained?.(conversationId);
-          }
-          afterAction();
-        } catch {}
-      };
-      const onStop = async (nativeActions, e) => {
-        try {
-          if (nativeActions && typeof nativeActions.handleStop === 'function') {
-            await nativeActions.handleStop(e);
-          } else {
-            const res = await adapter.stopConversation?.(conversationId);
-            if (!res || res.ok === false) throw new Error(res?.error || uiText('停止任务失败', 'Failed to stop conversation'));
-          }
-          afterAction();
-        } catch (err) {
-          notify?.({ title: uiText('停止任务失败', 'Failed to stop conversation'), message: err?.message || '', tag: 'agy-conv-stop-error' });
-        }
-      };
-      const copyText = async value => {
-        let copied = false;
-        try {
-          await navigator.clipboard.writeText(value);
-          copied = true;
-        } catch {
-          let ta;
-          try {
-            ta = document.createElement('textarea');
-            ta.value = String(value ?? '');
-            ta.setAttribute('readonly', '');
-            ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
-            document.body?.appendChild(ta);
-            ta.select();
-            copied = Boolean(document.execCommand?.('copy'));
-          } catch {} finally {
-            ta?.remove();
-          }
-        }
-        if (copied) notify?.({ title: uiText('已复制', 'Copied'), message: value, tag: 'agy-conv-copy-ok' });
-      };
-      const renderFallback = () => {
-        const fbItems = isArchived
-          ? [
-              { id: 'restore', label: uiText('恢复', 'Restore'), icon: h(dq, { name: 'unarchive', size: 16, className: 'shrink-0 text-secondary-foreground' }), onClick: () => { void onArchiveToggle(false, null); } },
-              { type: 'separator' },
-              { id: 'delete', label: uiText('删除', 'Delete'), icon: h(dq, { name: 'delete', size: 16, className: 'shrink-0 text-destructive' }), destructive: true, onClick: () => { onOpenDelete(null); } }
-            ]
-          : [
-              { id: 'rename', label: uiText('重命名', 'Rename'), icon: h(dq, { name: 'edit', size: 16, className: 'shrink-0 text-secondary-foreground' }), onClick: () => { onOpenRename(null); } },
-              { id: 'pin', label: isPinned ? uiText('取消置顶', 'Unpin') : uiText('置顶', 'Pin'), icon: h(dq, { name: isPinned ? 'keep_off' : 'keep', size: 16, className: 'shrink-0 text-secondary-foreground' }), onClick: () => { void onTogglePin(null); } },
-              { id: 'mark-read', label: isUnread ? uiText('标为已读', 'Mark Read') : uiText('标为未读', 'Mark Unread'), icon: h(dq, { name: isUnread ? 'mark_chat_read' : 'mark_chat_unread', size: 16, className: 'shrink-0 text-secondary-foreground' }), onClick: () => { void onToggleUnread(!isUnread, null); } },
-              { type: 'separator' },
-              ...(options.responseBranch ? [{ id: 'agy-native-fork', label: t('分支会话'), icon: h(dq, { name: 'fork_left', size: 16, className: 'shrink-0 text-secondary-foreground' }), testId: 'agy-fork-session-menu-item', onClick: () => { void branchAndNavigate(conversationId); } }] : []),
-              { type: 'separator' },
-              { id: 'copy-name', label: uiText('复制会话名称', 'Copy conversation name'), icon: h(dq, { name: 'content_copy', size: 16, className: 'shrink-0 text-secondary-foreground' }), onClick: () => { void copyText(title); } },
-              { id: 'copy-id', label: uiText('复制会话 ID', 'Copy conversation ID'), icon: h(dq, { name: 'content_copy', size: 16, className: 'shrink-0 text-secondary-foreground' }), onClick: () => { void copyText(conversationId); } },
-              { type: 'separator' },
-              ...(isRunning ? [{ id: 'stop', label: uiText('停止', 'Stop'), icon: h(dq, { name: 'stop_circle', size: 16, className: 'shrink-0 text-secondary-foreground' }), onClick: () => { void onStop(null); } }] : []),
-              { id: 'archive', label: uiText('归档', 'Archive'), icon: h(dq, { name: 'archive', size: 16, className: 'shrink-0 text-secondary-foreground' }), onClick: () => { void onArchiveToggle(true, null); } },
-              { id: 'delete', label: uiText('删除', 'Delete'), icon: h(dq, { name: 'delete', size: 16, className: 'shrink-0 text-destructive' }), destructive: true, onClick: () => { onOpenDelete(null); } }
-            ];
-        return h(ConversationMenuList, {
-          items: fbItems,
-          onClose,
-          onOpenSub: openSub,
-          onCloseSub: closeSub,
-          activeSubKey: subState?.key || '',
-          afterAction
-        });
-      };
-      const keepSub = () => { subHoverRef.current = true; clearTimeout(subTimerRef.current); };
-      return h(R.Fragment, null,
-        h(HC, {
-          open,
-          onOpenChange: (next, details) => {
-            if (!next) {
-              if (subHoverRef.current) { details?.cancel?.(); return; }
-              onClose();
-            }
-          },
-          disableMobileSheet: true
-        },
-          h(IC, { asChild: true }, h('span', { style: { position: 'fixed', left: x, top: y, width: 1, height: 1, pointerEvents: 'none' } })),
-          h(JC, { side: 'bottom', align: 'start', sideOffset: 2, className: 'min-w-[200px] p-1', 'data-testid': 'agy-conv-context-menu' },
-            h(ConvMenuBoundary, { fallback: renderFallback },
-              h(NativeConversationMenuItems, {
-                conversationId, summary, isUnread, isRunning, isArchived,
-                onClose, onOpenRename, onOpenDelete, onToggleUnread, onTogglePin, onArchiveToggle, onStop,
-                onOpenSub: openSub, onCloseSub: closeSub, activeSubKey: subState?.key || '', afterAction,
-                fallback: renderFallback
-              })))),
-        subState && h('div', {
-          role: 'menu',
-          'data-testid': 'agy-conv-context-submenu',
-          onMouseEnter: keepSub,
-          onPointerEnter: keepSub,
-          onPointerDown: e => { keepSub(); e.stopPropagation?.(); },
-          onMouseLeave: () => { subHoverRef.current = false; closeSub(); },
-          onMouseDown: e => { keepSub(); e.preventDefault?.(); e.stopPropagation?.(); },
-          style: {
-            position: 'fixed', left: subState.left, top: subState.top, zIndex: 99960,
-            minWidth: 180, maxWidth: 240, maxHeight: 320, overflowY: 'auto',
-            padding: 4, borderRadius: 10, border: '1px solid var(--border)',
-            background: 'var(--card)', color: 'var(--foreground)',
-            boxShadow: '0 10px 28px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.08)'
-          }
-        }, ...subState.items.map((sub, idx) => {
-          if (!sub) return null;
-          if (sub.type === 'separator') return h('div', { key: `ssep-${idx}`, style: { height: 1, margin: '4px 6px', background: 'var(--border)' } });
-          if (sub.type === 'label') return h('div', { key: `slabel-${idx}`, style: { padding: '4px 8px', fontSize: 12, color: 'var(--muted-foreground)' } }, localizeConvMenuLabel(sub.label));
-          const subHandler = typeof sub.onClick === 'function' ? sub.onClick : (typeof sub.action === 'function' ? sub.action : null);
-          const subDisabled = Boolean(sub.disabled || !subHandler);
-          const subDestructive = Boolean(sub.destructive);
-          return h('button', {
-            key: sub.id || `subitem-${idx}`,
-            type: 'button',
-            role: 'menuitem',
-            disabled: subDisabled,
-            'data-testid': sub.testId || (sub.id ? `agy-conv-subitem-${sub.id}` : undefined),
-            onMouseDown: e => { keepSub(); e.preventDefault?.(); e.stopPropagation?.(); },
-            onMouseEnter: e => { if (!subDisabled && e?.currentTarget?.style) e.currentTarget.style.background = 'var(--secondary)'; },
-            onMouseLeave: e => { if (e?.currentTarget?.style) e.currentTarget.style.background = 'transparent'; },
-            onClick: e => {
-              if (subDisabled || subActionStartedRef.current) return;
-              subActionStartedRef.current = true;
-              subHoverRef.current = false;
-              let res;
-              try { res = subHandler(e); } catch {}
-              onClose();
-              Promise.resolve(res).then(afterAction, afterAction);
-            },
-            style: {
-              display: 'flex', alignItems: 'center', gap: 8, width: '100%', padding: '6px 8px',
-              borderRadius: 6, border: 'none', background: 'transparent',
-              color: subDestructive ? 'var(--destructive, var(--error, #ef4444))' : 'var(--foreground)',
-              fontSize: 13, textAlign: 'left', cursor: subDisabled ? 'default' : 'pointer',
-              opacity: subDisabled ? 0.5 : 1
-            }
-          }, sub.icon, h('span', { style: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } }, localizeConvMenuLabel(sub.label)));
-        })));
-    }
-    function showConversationContextMenu({ x, y, conversationId, source }) {
-      closeFileContextMenu();
-      closeConversationContextMenu();
-      sidebarMonitor?.hideHoverCard?.(false);
-      const host = document.createElement('div');
-      host.dataset.agyPowertoolsRoot = 'conv-menu';
-      document.body.appendChild(host);
-      const root = ReactDOM.createRoot(host);
-      const menuController = new AbortController();
-      let closed = false;
-      const cleanup = () => {
-        if (closed) return;
-        closed = true;
-        menuController.abort();
-        if (activeConvMenuCleanup === cleanup) activeConvMenuCleanup = null;
-        setTimeout(() => { root.unmount(); host.remove(); }, 0);
-      };
-      activeConvMenuCleanup = cleanup;
-      document.addEventListener('keydown', e => {
-        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cleanup(); }
-      }, { capture: true, signal: menuController.signal });
-      document.addEventListener('scroll', e => {
-        if (!e.target?.closest?.('[data-testid="agy-conv-context-menu"],[data-testid="agy-conv-context-submenu"]')) cleanup();
-      }, { capture: true, signal: menuController.signal });
-      window.addEventListener('resize', cleanup, { signal: menuController.signal });
-      window.addEventListener('blur', cleanup, { signal: menuController.signal });
-      const menu = h(ConversationContextMenu, { x, y, conversationId, source, onClose: cleanup });
       const sourceEl = source || document.querySelector('[data-testid="conversation-view"],a[href="/customizations"]') || document.body.firstElementChild;
       const tree = sourceEl ? adapter.wrap(menu, sourceEl) : menu;
       root.render(Boundary ? h(Boundary, null, tree) : tree);
@@ -9800,18 +8203,10 @@
     }
     document.addEventListener('contextmenu', event => {
       if(!options.enabled)return;
-      const runItem = event.target.closest?.('.pt-run-item[data-conversation-id]');
-      const runConvId = runItem?.getAttribute?.('data-conversation-id') || '';
-      if (runConvId && runConvId !== '__preview__') {
-        event.preventDefault(); event.stopPropagation();
-        showConversationContextMenu({ x: event.clientX, y: event.clientY, conversationId: runConvId, source: runItem });
-        return;
-      }
       const row = event.target.closest?.('.agy-sidebar-row');
       const link = row?.querySelector('a[href^="/c/"]');
       const button = row?.querySelector('button[aria-label="More options"]');
       if (link && button) {
-        closeConversationContextMenu();
         event.preventDefault(); event.stopPropagation();
         if (button.getAttribute('aria-expanded') !== 'true') button.click();
         return;
@@ -9881,7 +8276,6 @@
           if (!focused) unfocusedFinishedIds.add(id);
         }
       }
-      if (unfocusedFinishedIds.size !== prevUnfocusedSize) sidebarMonitor?.sync?.();
       const badgeActive = options.enabled && options.taskbarBadge;
       const count = badgeActive
         ? (typeof adapter.unreadCount === 'function'
@@ -9902,10 +8296,10 @@
     if (titleObserver && titleElement) titleObserver.observe(titleElement, { childList: true, characterData: true, subtree: true });
     const focusTarget = typeof window !== 'undefined' ? window : globalThis;
     if (typeof focusTarget?.addEventListener === 'function') {
-      focusTarget.addEventListener('focus', () => { const id = currentId(); if (id) unfocusedFinishedIds.delete(id); syncTaskbarBadge(); sidebarMonitor?.sync?.(); }, { signal: signalController.signal });
-      focusTarget.addEventListener('blur', () => { syncTaskbarBadge(); sidebarMonitor?.sync?.(); }, { signal: signalController.signal });
+      focusTarget.addEventListener('focus', () => { const id = currentId(); if (id) unfocusedFinishedIds.delete(id); syncTaskbarBadge(); }, { signal: signalController.signal });
+      focusTarget.addEventListener('blur', () => { syncTaskbarBadge(); }, { signal: signalController.signal });
     }
-    document.addEventListener('visibilitychange', () => { syncTaskbarBadge(); sidebarMonitor?.sync?.(); }, { signal: signalController.signal });
+    document.addEventListener('visibilitychange', () => { syncTaskbarBadge(); }, { signal: signalController.signal });
 
     let refreshQueued = false, lastRunningConvId = '', lastBeamRunningConvId = '', lastStateFetchedAt = 0;
     const stateValueSig = r => {
@@ -10022,7 +8416,6 @@
         }
         syncUpdateBanner();
         syncTaskbarBadge(execution);
-        sidebarMonitor?.sync?.();
         syncBetaAi();
         if (fromInterval && !switchedId && !isNowRunning && !wasRunning && !turnJustFinished && id && state?.conversationId === id && lastStateFetchedAt > 0 && nowMs - lastStateFetchedAt < 6000) {
           return;
@@ -10226,16 +8619,12 @@
       get subagents() { return subagentList.map(meta => ({ ...meta, stats: subagentStats.get(meta.id) || null })); },
       get dashboard(){return dashboard;},
       dispose() {
-        disposed = true; auxSubagentByConv.clear(); externalWorkersByConv.clear(); lastAuxConvId = ''; auxConvSwitchSeq++; clearActiveAuxState({ unmount: true }); auxPaneWidth = 0; setSwitching(false); pendingSwitchMismatchToast = null; macDirectLauncher = null; loadingMacDirectLauncher = null; windowsDirectLauncher = null; loadingWindowsDirectLauncher = null; beamPreview = false; sidebarBeamPreview = false; lastDocStyleKey = ''; lastOverviewPinKey = ''; lastOverviewPinAt = 0; lastOverviewPinResizeAt = 0; touchDragging = false; scrollActive = false; imeComposing = false; pendingDeferredMount = false; pendingFinalCopy = null; if (wrappedClipboardWriteText && clipObj?.writeText === wrappedClipboardWriteText) { try { if (hadOwnWriteText) clipObj.writeText = origClipboardWriteText; else delete clipObj.writeText; } catch {} } clearResumeEditTimer(); clearOutlineGraceTimer(); clearOutlineAttrObserver(); clearOverviewPinResizeTimer(); hideProxyBanner(); hideUpdateBanner(); stopUpdateInstallPoll(); clearTimeout(updateCheckStartupTimer); clearInterval(updateCheckPeriodicTimer); cancelAutoSwitch(); titleObserver?.disconnect(); if (typeof document.title === 'string') document.title = stripTitleBadge(document.title); closeFileContextMenu(); autoAllowController?.dispose?.(); signalController.abort(); stopOverviewNavigation?.(); stopResolvedNavigation?.(); observer.disconnect(); clearInterval(timer); clearTimeout(mountTimer); clearTimeout(touchReleaseTimer); clearTimeout(scrollReleaseTimer); clearTimeout(subagentBatchTimer); subagentBatchTimer = null; unfocusedFinishedIds.clear(); previewInflight.clear(); stateCache.clear(); subagentStats.clear(); subagentFetchedSig.clear(); subagentList = [];
-        if (readNativeHook(menuName) === extendedMenu) writeNativeHook(menuName, originalMenu);
+        disposed = true; auxSubagentByConv.clear(); externalWorkersByConv.clear(); lastAuxConvId = ''; auxConvSwitchSeq++; clearActiveAuxState({ unmount: true }); auxPaneWidth = 0; setSwitching(false); pendingSwitchMismatchToast = null; macDirectLauncher = null; loadingMacDirectLauncher = null; windowsDirectLauncher = null; loadingWindowsDirectLauncher = null; lastDocStyleKey = ''; touchDragging = false; scrollActive = false; imeComposing = false; pendingDeferredMount = false; pendingFinalCopy = null; if (wrappedClipboardWriteText && clipObj?.writeText === wrappedClipboardWriteText) { try { if (hadOwnWriteText) clipObj.writeText = origClipboardWriteText; else delete clipObj.writeText; } catch {} } clearResumeEditTimer(); hideProxyBanner(); hideUpdateBanner(); stopUpdateInstallPoll(); clearTimeout(updateCheckStartupTimer); clearInterval(updateCheckPeriodicTimer); cancelAutoSwitch(); titleObserver?.disconnect(); if (typeof document.title === 'string') document.title = stripTitleBadge(document.title); closeFileContextMenu(); autoAllowController?.dispose?.(); signalController.abort(); stopOverviewNavigation?.(); stopResolvedNavigation?.(); observer.disconnect(); clearInterval(timer); clearTimeout(mountTimer); clearTimeout(touchReleaseTimer); clearTimeout(scrollReleaseTimer); clearTimeout(subagentBatchTimer); subagentBatchTimer = null; unfocusedFinishedIds.clear(); previewInflight.clear(); stateCache.clear(); subagentStats.clear(); subagentFetchedSig.clear(); subagentList = [];
         if (nativeContextMenuName && readNativeHook(nativeContextMenuName) === localizedNativeContextMenu) writeNativeHook(nativeContextMenuName, originalNativeContextMenu);
-        closeConversationContextMenu();
-        closeConversationRenameDialog();
-        closeConversationDeleteDialog();
         resolveOverviewHost(null);
         for (const entry of roots.values()) { entry.root.unmount(); entry.mount.remove(); } roots.clear();
         clearEffortDecorations();
-        disposeBetaAi(); delete globalThis.__agyBetaAi; sidebarMonitor?.dispose?.(); clearSubagentRowDecorations(); restoreLabels(); localizer?.dispose(); panels?.dispose(); adapter.dispose?.(); densityStyle.remove(); globalThis.__agyLinuxViewportState?.restore?.(); delete globalThis.__agyLinuxViewportState; clearViewportProps(document.documentElement); persistentAccentEl?.remove?.(); persistentAccentEl = null; customCssStyle?.remove?.(); customCssStyle = null; if (typeof document.getElementById === 'function') document.getElementById(CUSTOM_CSS_STYLE_ID)?.remove?.(); themePresetStyle?.remove?.(); themePresetStyle = null; if (typeof document.getElementById === 'function') document.getElementById(THEME_PRESET_STYLE_ID)?.remove?.(); document.documentElement?.removeAttribute?.('data-agy-theme-preset'); globalThis.__agyCustomCssAppliedActive = false; document.documentElement.removeAttribute('data-agy-sb-style'); document.documentElement.style?.removeProperty?.('--agy-sb-beam-speed'); document.documentElement.removeAttribute('data-agy-custom-weight'); document.documentElement.style?.removeProperty?.('--agy-custom-weight'); document.documentElement.removeAttribute('data-agy-custom-font'); document.documentElement.style?.removeProperty?.('--agy-custom-font'); document.documentElement.removeAttribute('data-agy-compact'); document.documentElement.removeAttribute('data-agy-keep-outline'); document.documentElement.removeAttribute('data-agy-pin-overview'); document.documentElement.removeAttribute('data-agy-account-switcher'); document.documentElement.removeAttribute('data-agy-user-bubble'); document.documentElement.removeAttribute('data-agy-bubble-fg'); document.documentElement.style?.removeProperty?.('--agy-bubble-tint'); document.documentElement.style?.removeProperty?.('--agy-bubble-bg'); document.documentElement.style?.removeProperty?.('--agy-bubble-border'); document.documentElement.style?.removeProperty?.('--agy-bubble-fg'); listeners.clear();
+        disposeBetaAi(); delete globalThis.__agyBetaAi; clearSubagentRowDecorations(); restoreLabels(); localizer?.dispose(); panels?.dispose(); adapter.dispose?.(); densityStyle.remove(); globalThis.__agyLinuxViewportState?.restore?.(); delete globalThis.__agyLinuxViewportState; clearViewportProps(document.documentElement); customCssStyle?.remove?.(); customCssStyle = null; if (typeof document.getElementById === 'function') document.getElementById(CUSTOM_CSS_STYLE_ID)?.remove?.(); globalThis.__agyCustomCssAppliedActive = false; document.documentElement.removeAttribute('data-agy-custom-weight'); document.documentElement.style?.removeProperty?.('--agy-custom-weight'); document.documentElement.removeAttribute('data-agy-custom-font'); document.documentElement.style?.removeProperty?.('--agy-custom-font'); document.documentElement.removeAttribute('data-agy-compact'); document.documentElement.removeAttribute('data-agy-account-switcher'); document.documentElement.removeAttribute('data-agy-user-bubble'); document.documentElement.removeAttribute('data-agy-bubble-fg'); document.documentElement.style?.removeProperty?.('--agy-bubble-tint'); document.documentElement.style?.removeProperty?.('--agy-bubble-bg'); document.documentElement.style?.removeProperty?.('--agy-bubble-border'); document.documentElement.style?.removeProperty?.('--agy-bubble-fg'); listeners.clear();
         for (const entry of pending.values()) { clearTimeout(entry.timer); entry.reject(new Error('已断开')); } pending.clear();
         delete globalThis.__agyPowertools; delete globalThis.__agyPowertoolsReceive; delete globalThis.__agyPowertoolsSetCodexQuota; delete globalThis.__agyPowertoolsSetFxRate; delete globalThis.__agyApplyCustomCss;
       }
