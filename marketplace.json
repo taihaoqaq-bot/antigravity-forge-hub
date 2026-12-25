@@ -1,6 +1,6 @@
 {
   "name": "antigravity-forge-hub",
-  "description": "AG Forge all-in-one native Antigravity workbench (v2.40-v2.43+): built-in agy-fast batch accelerator, Prompt Cache TTL & weekly share, BM25 spill search, pure-Node doctor, Skill security auditor & GitHub installer, trilingual (zh-CN/zh-TW/en) localization, overview quota/pricing dashboard, speed-popover effort slider, HyperOS 4 aura, no-TUN direct launch, and CodeGraph/Graphify suite.",
+  "description": "Lean AG Forge all-in-one native Antigravity workbench (v2.40-v2.43+): built-in agy-fast batch accelerator, Prompt Cache TTL & weekly share, BM25 spill search, pure-Node doctor, overview quota/pricing dashboard, speed-popover effort slider, HyperOS 4 aura, no-TUN direct launch, and CodeGraph/Graphify suite with native-duplicate modules removed.",
   "owner": {
     "name": "taihaoqaq-bot",
     "url": "https://github.com/taihaoqaq-bot"
@@ -9,13 +9,13 @@
     {
       "name": "ag-forge",
       "displayName": "AG Forge",
-      "version": "2.4.0",
-      "description": "一体化 Antigravity 原生工作台与极速图谱研发套件（兼容 v2.40-v2.43+）：深度融合 agy-fast 批处理加速 MCP 与 BM25 大日志检索、Prompt Cache 保鲜倒计时与任务周额度占比、Skill 静态安全体检与 GitHub 体检安装、简/繁/英三语原生汉化、概览额度/热力图/价格看板、速率弹窗推理强度拉伸条、澎湃 OS 4 状态荧光、免 TUN 零黑窗直启与 CodeGraph/Graphify 双轨图谱。",
+      "version": "2.5.0",
+      "description": "一体化 Antigravity 精简原生工作台与极速图谱研发套件（兼容 v2.40-v2.43+）：深度融合 agy-fast 批处理加速 MCP 与 BM25 大日志检索、Prompt Cache 保鲜倒计时与任务周额度占比、概览额度/热力图/价格看板、速率弹窗推理强度拉伸条、澎湃 OS 4 状态荧光、免 TUN 零黑窗直启与 CodeGraph/Graphify 双轨图谱，底层移除全部与官方原生重复/冲突的功能模块。",
       "logo": "https://raw.githubusercontent.com/taihaoqaq-bot/antigravity-forge-hub/main/plugins/ag-forge/assets/logo.svg",
       "source": {
         "type": "archive",
-        "url": "https://github.com/taihaoqaq-bot/antigravity-forge-hub/releases/download/v2.4.0/ag-forge-v2.4.0.zip",
-        "sha256": "2fb86618693586e576bc9bc3ad9e8dd87883be314c5f2b04a92c6ef85f893bba"
+        "url": "https://github.com/taihaoqaq-bot/antigravity-forge-hub/releases/download/v2.5.0/ag-forge-v2.5.0.zip",
+        "sha256": "5d5a7e8a2c0b9c03dbb27b7579dbbb0c99854b929386c4664f95a441871f2cbd"
       },
       "author": {
         "name": "taihaoqaq-bot",
@@ -35,9 +35,7 @@
         "telemetry",
         "quota",
         "effort-slider",
-        "extensions-manager",
         "proxy",
-        "i18n",
         "workflow",
         "1x-quota",
         "mcp"

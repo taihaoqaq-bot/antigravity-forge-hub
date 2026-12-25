@@ -1,5 +1,3 @@
-import { getLocalePack } from './locales/index.mjs';
-import { toZhTw } from './zh-tw.mjs';
 import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, rmSync, unlinkSync, renameSync, chmodSync, statSync, lstatSync, copyFileSync, utimesSync, realpathSync, openSync, readSync, closeSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import { homedir, tmpdir } from 'node:os';
@@ -2615,8 +2613,7 @@ export function maybePromptPostUpdateRelaunch({
     writeJson(stateFile, { ...prev, lastPromptAt: now, lastPromptLsAddress: env.ANTIGRAVITY_LS_ADDRESS });
   }
 
-  const entries = getLocalePack(language);
-  const text = (zh,en) => language === 'zh-CN' ? zh : language === 'zh-TW' ? toZhTw(zh) : entries?.uiEntries[en] || entries?.entries[en] || en;
+  const text = (zh, en) => language === 'en' ? en : zh;
   const message = [text('检测到 Antigravity 已升级，请重启以重新启用 AG Forge 插件。','Antigravity was updated. Restart to re-enable the AG Forge plugin?'),
     text('是否现在立即重启客户端？（当前会话记录会自动保留）','Your open conversations will be preserved.')].join('\n\n');
 

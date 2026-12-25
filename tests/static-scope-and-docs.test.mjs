@@ -957,8 +957,6 @@ function extractSiblingBundleExports() {
   const siblings = [
     'native-ssh-paste.mjs',
     'native-sidebar-drop.mjs',
-    'native-composer-drop.mjs',
-    'native-auto-allow.mjs',
     'native-client.js'
   ];
   const names = new Set();
@@ -1043,7 +1041,7 @@ test('zero undeclared free identifiers and zero same-scope TDZ across core nativ
   );
 });
 
-test('docs, manifests, and v2.4.0 changelog contain zero retired feature dead references or forbidden middle-dot', () => {
+test('docs, manifests, and latest changelog contain zero retired feature dead references or forbidden middle-dot', () => {
   const docFiles = [
     'README.md',
     'SECURITY.md',
@@ -1066,7 +1064,11 @@ test('docs, manifests, and v2.4.0 changelog contain zero retired feature dead re
     /13\s*种界面语言/,
     /13-language/i,
     /3\s*内置\s*Skills/i,
-    /AG_FORGE_COMPAT_REV/
+    /AG_FORGE_COMPAT_REV/,
+    /extensions-manager/i,
+    /external-agent-mcp/i,
+    /技能安全体检/,
+    /三语原生汉化/
   ];
 
   for (const rel of docFiles) {
@@ -1077,11 +1079,11 @@ test('docs, manifests, and v2.4.0 changelog contain zero retired feature dead re
     assert.equal(content.includes('\u00b7'), false, `${rel} must not contain forbidden middle-dot U+00B7`);
   }
 
-  // Latest CHANGELOG section + core Chinese docs & maintain.ps1 must contain zero U+00B7
+  // Latest CHANGELOG sections + core Chinese docs & maintain.ps1 must contain zero U+00B7
   const changelog = readFileSync(join(REPO_ROOT, 'CHANGELOG.md'), 'utf8');
-  const v240Section = changelog.split('## [v2.3.7]')[0] || '';
-  assert.ok(v240Section.includes('## [v2.4.0]'), 'CHANGELOG.md must include v2.4.0 section at top');
-  assert.equal(v240Section.includes('\u00b7'), false, 'CHANGELOG.md v2.4.0 section must not contain middle-dot U+00B7');
+  const latestSections = changelog.split('## [v2.3.7]')[0] || '';
+  assert.ok(latestSections.includes('## [v2.5.0]'), 'CHANGELOG.md must include v2.5.0 section at top');
+  assert.equal(latestSections.includes('\u00b7'), false, 'CHANGELOG.md latest sections must not contain middle-dot U+00B7');
 
   for (const rel of [
     'plugins/ag-forge/rules/AGENTS.md',

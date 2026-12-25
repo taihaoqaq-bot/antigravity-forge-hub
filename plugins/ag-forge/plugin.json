@@ -2,9 +2,9 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "ag-forge",
   "displayName": "AG Forge",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "logo": "assets/logo.svg",
-  "description": "一体化 Antigravity 原生工作台与极速图谱研发套件：深度融合 agy-fast 批处理加速 MCP 与 BM25 大日志检索、Prompt Cache 保鲜倒计时与任务周额度占比、Skill 静态安全体检与 GitHub 体检安装、简/繁/英三语原生汉化、概览额度/热力图/价格看板、速率弹窗推理强度拉伸条、澎湃 OS 4 状态荧光、免 TUN 零黑窗直启与 CodeGraph/Graphify 双轨图谱（兼容 Antigravity v2.40-v2.43+，已精简与官方原生重叠的主题预设、分支、侧栏监控与大纲）。",
+  "description": "一体化 Antigravity 精简原生工作台与极速图谱研发套件：深度融合 agy-fast 批处理加速 MCP 与 BM25 大日志检索、Prompt Cache 保鲜倒计时与任务周额度占比、概览额度/热力图/价格看板、速率弹窗推理强度拉伸条、澎湃 OS 4 状态荧光、免 TUN 零黑窗直启与 CodeGraph/Graphify 双轨图谱（兼容 Antigravity v2.40-v2.43+，底层物理移除全部与客户端原生重复的功能模块）。",
   "author": {
     "name": "taihaoqaq-bot",
     "url": "https://github.com/taihaoqaq-bot"
@@ -23,9 +23,7 @@
     "telemetry",
     "quota",
     "effort-slider",
-    "extensions-manager",
     "proxy",
-    "i18n",
     "workflow",
     "1x-quota",
     "mcp"

@@ -2,6 +2,24 @@
 
 本文件记录 **Antigravity Forge Hub** 的重要版本变更与升级说明。
 
+## [v2.5.0] - 2026-12-25
+
+### Changed & Slimmed（全面去重 Antigravity v2.18-v2.43.1 原生能力，再净删 29.6k 行代码与 18 个退役模块）
+- **移除客户端原生 DOM 汉化劫持，回归极简面板双语（`lib/native-i18n.js` + `lib/settings.mjs` + `lib/launcher.mjs` + `lib/updates.mjs` + `lib/sidecar-ui.mjs`）**：
+  - 随着 Antigravity `v2.43.1` 原生简体中文全面生效（`chrome.i18n.getUILanguage() === "zh-CN"`），物理删除 133 KB 原生 DOM 词典、`MutationObserver` / `TreeWalker` 遍历、`lib/zh-tw.mjs`、`lib/locales/`、`swarmI18nSource` 与 `nativeContextMenu` 内部闭包 Hook；
+  - 将 `lib/native-i18n.js` 重写为 2.8 KB 纯插件自身面板简/英双语辅助（零客户端 DOM 侵入，自动兼容旧配置 `zh-TW` 映射为 `zh-CN`）。
+- **物理移除 10 大与 Antigravity 原生重复/冲突的功能模块与 Beta 冗余套件（再净减约 29,668 行，插件体积 4.45 MB -> 3.09 MB）**：
+  - 移除每轮用时双显冲突（`timing` / `toolDetails` / `Completion`），交还客户端原生 `已工作 Xs`；
+  - 移除阶段汇报 Prompt 注入与 `segment` 内部闭包 Hook（`stageUpdates`），全插件高危内部闭包 Hook 从 3 个缩减至仅剩 **1 个（`resolve`）**；
+  - 移除原生搜索弹窗劫持（`sessionSearch` / `lib/transcript-search.mjs`），交还原生 `Ctrl+K` 全文检索；
+  - 移除外部子智能体套件与右侧栏劫持（`externalSubagents` / `lib/external-agent.mjs` / `lib/external-compaction.mjs` / `lib/worker-process.mjs` / `scripts/external-agent-mcp.mjs` / `SubagentWorkspaceView`），并将 `lib/codex-bridge.mjs` 从 90.6 KB 瘦身为 3.6 KB 无子进程纯本地 rollout 额度读取器；
+  - 移除自动允许权限模拟点击（`autoAllow` / `lib/native-auto-allow.mjs`）、重复内置插件与技能管理页（`lib/extensions-manager.mjs` / `lib/skill-auditor.mjs`）、自定义字体与自定义 CSS 注入（`lib/native-fonts.js` / `custom.css`）、切换会话强制保持概览与标题栏未读篡改（`keepOverviewOpen` / `taskbarBadge`）、重复粘贴拦截（`lib/native-composer-drop.mjs` / `pasteCollapse`）、`native-client.js` 残留的 5 个 `fork*` 死函数，以及整套未启用的 Beta 翻译/意图预测/自定义 AI 供应商模块（`lib/native-beta-ai.js` / `lib/ai-provider.mjs` / `lib/ai-providers-store.mjs` / `lib/translator.mjs` / `lib/conversation-title-translator.mjs` / `lib/intent-predictor.mjs`）；
+  - 设置页分类由 7 项精简为 5 项（常规与外观 / 动效与交互 / 统计与增强 / 账号与网络 / 系统与维护），完整保留 3D 状态球任务进度、1M 上下文上限、输入框状态荧光（运行红/空闲绿）、速率码表与推理强度拉伸条、5h/周双环额度与累计 Token/缓存保鲜倒计时、右上角快捷概览、免 TUN 代理与双轨图谱批处理加速链。
+
+### Added（原生上下文圆环防双显礼让与回归测试强化）
+- **输入框上下文圆环自动礼让（`lib/native-ui.js`）**：新增 `hasNativeContextIndicator`，检测到客户端原生 `设置 > 外观 > 高级设置` 中的 `[data-testid="context-usage-indicator"]` 已启用时自动隐藏插件自身上下文圆环，杜绝双圆环重叠，同时保持速率、推理拉伸条、双环额度与累计 Token 正常显示。
+- **回归门禁更新（`scripts/check_repo_quality.mjs` + `tests/static-scope-and-docs.test.mjs` + `tests/v230-modules.test.mjs` + `tests/v233-compat-patches.test.mjs`）**：新增退役符号与配置键零残留校验、单闭包 Hook（`resolve`）约束、防双圆环礼让校验与 5 分类设置页渲染无异常测试。
+
 ## [v2.4.0] - 2026-12-24
 
 ### Added & Compatible（Antigravity v2.40-v2.43.1 全兼容、Gemini Helium 支持与原生语言礼让）

@@ -11,9 +11,9 @@ function readCachedNativeQuotaSummary(state, forceRefresh) {
 }
 
 (() => {
-  const version='2.4.0';
+  const version='2.5.0';
   const bundleHash=typeof globalThis.__agyBundleHash==='string'?globalThis.__agyBundleHash:'';
-  const hookNames=globalThis.__agyNativeBindings?.names||{resolve:'sjc',segment:'Yyc'};
+  const hookNames=globalThis.__agyNativeBindings?.names||{resolve:'sjc'};
   const readNativeHook=name=>(name&&globalThis.__agyScopeHooks&&Object.hasOwn(globalThis.__agyScopeHooks,name))?globalThis.__agyScopeHooks[name]:(name?globalThis[name]:undefined);
   const writeNativeHook=(name,fn)=>{if(!name)return;if(globalThis.__agyScopeHooks&&Object.hasOwn(globalThis.__agyScopeHooks,name))globalThis.__agyScopeHooks[name]=fn;else globalThis[name]=fn;};
   if(globalThis.__agyNativeAdapter?.version===version&&(!bundleHash||globalThis.__agyNativeAdapter?.bundleHash===bundleHash)&&globalThis.__agyNativeAdapter.active)return;
@@ -1347,25 +1347,14 @@ function readCachedNativeQuotaSummary(state, forceRefresh) {
     }
     throw new Error('当前输入框暂不支持直接引用该文件');
   }
-  let originalSend,wrappedSend,sendService,originalResolve,originalSegmentRender,stageSegmentRender;
-  let contextLimit=0,stageUpdatesEnabled=false,runtimeEnabled=true;
+  let originalSend,wrappedSend,sendService,originalResolve;
+  let contextLimit=0,runtimeEnabled=true;
   let pendingEdit=null;
   const editListeners=new Set(),notifyEdit=()=>{for(const listener of editListeners)listener(pendingEdit);};
   function onEditChange(listener){editListeners.add(listener);return()=>editListeners.delete(listener);}
-  const stageUpdateRule='During this task, communicate brief visible progress updates in the user-facing response alongside tool calls. Before the first substantial tool action, write one concise sentence explaining the immediate next action and its purpose. After a meaningful finding, change of direction, or a few execution steps, write one or two concise sentences stating the result and next action. These are intermediate updates, not final answers: continue executing the task after each update. Do not narrate every command. Do not put updates only in private thinking, tool summaries, task artifacts, or notify_user. Use the user language. Never invent progress or expose private reasoning.';
   function configureRequest(base) {
     const config=tc(I.CascadeConfigSchema,base);
     if(contextLimit>0)config.checkpointConfig=Wb(I.CheckpointConfigSchema,{...config.checkpointConfig,maxTokenLimit:contextLimit,tokenThreshold:contextLimit});
-    if(stageUpdatesEnabled){
-      config.plannerConfig ||= Wb(I.CascadePlannerConfigSchema,{});
-      config.plannerConfig.noToolExplanation=false;
-      config.plannerConfig.noToolSummary=false;
-      const prompts=config.plannerConfig.promptSectionCustomizationConfig||Wb(I.PromptSectionCustomizationConfigSchema,{});
-      const names=['powertools_stage_updates','powertools_efficient_io'];
-      prompts.appendPromptSections=[...(prompts.appendPromptSections||[]).filter(p=>!names.includes(p.title)),
-        Wb(I.PromptSectionSchema,{title:names[0],content:stageUpdateRule})];
-      config.plannerConfig.promptSectionCustomizationConfig=prompts;
-    }
     return config;
   }
   function installRequestOverrides(source){
@@ -1376,7 +1365,7 @@ function readCachedNativeQuotaSummary(state, forceRefresh) {
         originalSend = resolved.sendUserCascadeMessage;
       } catch { /* Conversation service may not be mounted yet during early boot (e.g. SSH window). */ }
     }
-    const hasConfigOverride=contextLimit>0||stageUpdatesEnabled;
+    const hasConfigOverride=contextLimit>0;
     if(typeof readNativeHook(hookNames.resolve)==='function'){
       originalResolve ||= readNativeHook(hookNames.resolve);
       writeNativeHook(hookNames.resolve,runtimeEnabled&&hasConfigOverride?function(...args){
@@ -1387,7 +1376,7 @@ function readCachedNativeQuotaSummary(state, forceRefresh) {
     if(originalSend){
       async function sendWithOverrides(payload,...args){
         const edit=runtimeEnabled&&pendingEdit&&payload?.cascadeId===pendingEdit.cascadeId?pendingEdit:null;
-        const activeConfigOverride=runtimeEnabled&&(contextLimit>0||stageUpdatesEnabled);
+        const activeConfigOverride=runtimeEnabled&&contextLimit>0;
         if(edit){
           pendingEdit=null;suspendedEdits.delete(edit.cascadeId);restoreComposerHome(edit);installRequestOverrides();notifyEdit();
           const optimisticRevert=edit.optimistic?.applyOptimisticRevert?.(edit.cascadeId,edit.stepIndex-1);
@@ -1426,31 +1415,7 @@ function readCachedNativeQuotaSummary(state, forceRefresh) {
     if (![0,256000,500000,1000000].includes(limit)) throw new Error('不支持的上下文上限');
     contextLimit=limit;installRequestOverrides();
   }
-  function setEnabled(enabled){runtimeEnabled=enabled!==false;if(!runtimeEnabled){cancelEdit();suspendedEdits.clear();}setStageUpdates(stageUpdatesEnabled);}
-  function setStageUpdates(enabled){
-    stageUpdatesEnabled=enabled===true;installRequestOverrides();
-    if(typeof readNativeHook(hookNames.segment)==='function'){
-      originalSegmentRender ||= readNativeHook(hookNames.segment);
-      stageSegmentRender ||= function(...args){
-        const result=originalSegmentRender.apply(this,args);
-        if(isAutoCommitRequest(args[0])||isAutoCommitConversation(currentConversationId()))return result;
-        if(!runtimeEnabled||!stageUpdatesEnabled||result?.body?.type!=='collapsible')return result;
-        const groups=result.body.content?.groups||[];
-        const isUpdate=g=>g.type==='step'&&g.step?.step?.case==='plannerResponse'&&g.step.step.value?.response?.trim();
-        const leading=result.leadingSteps||[],updates=leading.filter(isUpdate);
-        if(!updates.length&&!groups.some(isUpdate))return result;
-        // While running, retain native text/tool order without the outer fold.
-        // On completion, move the leading updates into that fold as well.
-        // The native tail contains the final answer and stays outside it.
-        const active=result.body.isActive||args[0]?.isRunning&&args[0]?.isLastTurn&&args[0]?.segment?.isLatest;
-        if(active)return{...result,body:{type:'inline',content:result.body.content}};
-        return{...result,leadingSteps:leading.filter(g=>!isUpdate(g)),body:{...result.body,
-          defaultExpanded:false,isActive:false,triggerVisible:true,
-          content:{...result.body.content,groups:[...updates,...groups]}}};
-      };
-      writeNativeHook(hookNames.segment,runtimeEnabled&&stageUpdatesEnabled?stageSegmentRender:originalSegmentRender);
-    }
-  }
+  function setEnabled(enabled){runtimeEnabled=enabled!==false;if(!runtimeEnabled){cancelEdit();suspendedEdits.clear();}installRequestOverrides();}
   function installPage(component) {
     const r=router(); if (!r || typeof VD!=='function') return false;
     const ensureRoute = (routePath, routeComp) => {
@@ -1594,101 +1559,6 @@ function readCachedNativeQuotaSummary(state, forceRefresh) {
       }
       throw error;
     }
-  }
-  async function forkPoint(conversationId, stepIndex) {
-    if (stepIndex === -1) return -1;
-    const data = await service().getCascadeTrajectory({ cascadeId: conversationId });
-    const steps = data.trajectory.steps;
-    const next = steps.find(step => HU(step.metadata) > stepIndex && step.step?.case === 'userInput');
-    return next ? HU(next.metadata) - 1 : -1;
-  }
-  function defaultBranchTitle() {
-    const lang = globalThis.__agyLocalization?.language || globalThis.__agyInitialSettings?.language || 'en';
-    const resolved = globalThis.__agyI18n?.uiText?.('分支会话', 'Fork conversation', lang)
-      || globalThis.__agyI18n?.t?.('分支会话', lang);
-    if (resolved) return resolved;
-    if (lang === 'zh-TW') return typeof globalThis.__agyToZhTw === 'function' ? globalThis.__agyToZhTw('分支会话') : '分支會話';
-    return lang.startsWith('zh-') ? '分支会话' : 'Fork conversation';
-  }
-  function nextBranchTitle(sourceTitle, existingTitles = []) {
-    const base = String(sourceTitle || '').trim().replace(/\s*\(\d+\)$/, '').trim() || defaultBranchTitle();
-    const taken = new Set((existingTitles || []).map(item => String(item || '').trim()).filter(Boolean));
-    let index = 1;
-    while (taken.has(`${base} (${index})`)) index++;
-    return `${base} (${index})`;
-  }
-  async function renameForkedConversation(sourceId, newId, fallbackTitle = '') {
-    if (!sourceId || !newId || sourceId === newId) return null;
-    const svc = service();
-    if (typeof svc.updateConversationAnnotations !== 'function') return null;
-    const map = store()?.getState()?.trajectorySummaries?.summaries || {};
-    const sourceEntry = map[sourceId];
-    const domSourceTitle = typeof document !== 'undefined'
-      ? document.querySelector?.(`a[href="/c/${sourceId}"],a[href^="/c/${sourceId}?"]`)?.textContent?.trim()
-      : '';
-    const sourceTitle = (sourceEntry?.annotations?.title || sourceEntry?.summary || domSourceTitle || fallbackTitle || '').trim();
-    const summaryTitles = Object.values(map).map(entry => (entry?.annotations?.title || entry?.summary || '').trim());
-    const domTitles = typeof document !== 'undefined'
-      ? [...(document.querySelectorAll?.('a[href^="/c/"]') || [])].map(el => el.textContent?.trim())
-      : [];
-    const title = nextBranchTitle(sourceTitle, [...summaryTitles, ...domTitles]);
-    const annotations = typeof YF === 'object' && YF?.ConversationAnnotationsSchema && typeof Wb === 'function'
-      ? Wb(YF.ConversationAnnotationsSchema, { title })
-      : { title };
-    const apply = () => svc.updateConversationAnnotations([newId], annotations, true);
-    try { await apply(); } catch {}
-    if (typeof setTimeout === 'function') setTimeout(() => { void Promise.resolve(apply()).catch(() => {}); }, 450);
-    return title;
-  }
-  function isSubagentForkError(error) {
-    return /invoked subagents/i.test(String(error?.message || error || ''));
-  }
-  async function forkViaSideQuestion(conversationId, targetStepIndex = -1) {
-    const svc = service();
-    if (typeof svc.startCascade !== 'function' || typeof svc.forkConversation !== 'function') {
-      throw new Error('Side question fork promotion is unavailable');
-    }
-    const sqId = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-      ? crypto.randomUUID()
-      : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2, 10)}`;
-    const baseTrajectoryIdentifier = typeof I === 'object' && I?.BaseTrajectoryIdentifierSchema && typeof Wb === 'function'
-      ? Wb(I.BaseTrajectoryIdentifierSchema, { identifier: { case: 'cascadeId', value: conversationId } })
-      : { identifier: { case: 'cascadeId', value: conversationId } };
-    let started = false;
-    try {
-      await svc.startCascade({
-        cascadeId: sqId,
-        trajectoryType: 22,
-        source: 1,
-        baseTrajectoryIdentifier
-      });
-      started = true;
-      return await svc.forkConversation({
-        sourceCascadeId: sqId,
-        forkAtStepIndex: targetStepIndex,
-        targetForkWorkspace: 1
-      });
-    } finally {
-      if (started && typeof svc.deleteCascadeTrajectory === 'function') {
-        try { await svc.deleteCascadeTrajectory(sqId); } catch {}
-      }
-    }
-  }
-  async function fork(conversationId, stepIndex = -1, { exact = false, autoRename = true, allowSideQuestionFallback = true } = {}) {
-    if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$/.test(conversationId || '') || !Number.isInteger(stepIndex) || stepIndex < -1) throw new Error('Invalid fork point');
-    if (!exact) stepIndex = await forkPoint(conversationId, stepIndex);
-    const svc = service();
-    let response, promotedViaSideQuestion = false;
-    try {
-      response = await svc.forkConversation({ sourceCascadeId: conversationId, forkAtStepIndex: stepIndex, targetForkWorkspace: 1 });
-    } catch (error) {
-      if (!allowSideQuestionFallback || !isSubagentForkError(error) || typeof svc.startCascade !== 'function') throw error;
-      response = await forkViaSideQuestion(conversationId, stepIndex);
-      promotedViaSideQuestion = true;
-    }
-    if (!response?.newCascadeId) throw new Error('Antigravity returned no forked conversation');
-    if (autoRename) await renameForkedConversation(conversationId, response.newCascadeId);
-    return { conversationId: response.newCascadeId, projectId: response.newProjectId || '', forkedAtStepIndex: response.forkedAtStepIndex, warnings: response.warnings || [], promotedViaSideQuestion };
   }
   async function hydrateMedia(media,stepHandler){
     return (await Promise.all((media||[]).map(async item=>{
@@ -2576,7 +2446,7 @@ function readCachedNativeQuotaSummary(state, forceRefresh) {
     }
     return { ok: false, reason: 'menu-item-not-found' };
   }
-  globalThis.__agyNativeAdapter = { version,bundleHash,get active(){return !disposed;},get stageUpdates(){return runtimeEnabled&&stageUpdatesEnabled;},get pendingEdit(){return pendingEdit;},onEditChange,beginEdit,suspendEdit,resumeEdit,getSuspendedEdit,clearSuspendedEdits,cancelEdit,ensureRequestHook,fiber, providers, service, authService, cloudCodeService, retrieveUserQuotaSummary, projectService, pinProjectsInSidebar, createProjectsFromDroppedEntries, loginSession, onLoginSessionChange, cancelAccountLogin, startAccountLogin, reconnectSshWindow, wrap, store, subscribeStore, router, overview, capabilities, parseModelEffortLabel, modelEffortOptions, allModelEffortFamilies, selectModelEffort, isAutoCommitConversation, executionState, runningConversationIds, runningConversations, unreadCount, unreadConversations, conversationSummary, conversationDirectory, subagents, openSubagent, focusSideQuestion, composerCascadeId, fileTreeEntry, findComposer, composerAttachments, composerSupportsTextAttach, canAttachMention, attachFilesToComposer, attachFileToComposer, setEnabled, setContextLimit, setStageUpdates, installPage, fork, forkViaSideQuestion, forkPoint, nextBranchTitle, renameForkedConversation, renameConversation, setConversationUnread, setConversationPinned, setConversationArchived, stopConversation, deleteConversation, userMessage, extractFinalResponseFromSteps, finalResponseText, navigateTurn, replaceText, editAndResend,
-    dispose(){disposed=true;liveActivityByConv.clear();optimisticTitles.clear();optimisticUnread.clear();trackedSideQuestions.clear();storeListeners.clear();suspendedEdits.clear();cancelEdit({restoreDraft:false});editListeners.clear();if(sendService&&originalSend)sendService.sendUserCascadeMessage=originalSend;if(originalResolve)writeNativeHook(hookNames.resolve,originalResolve);if(originalSegmentRender&&readNativeHook(hookNames.segment)===stageSegmentRender)writeNativeHook(hookNames.segment,originalSegmentRender);} };
+  globalThis.__agyNativeAdapter = { version,bundleHash,get active(){return !disposed;},get pendingEdit(){return pendingEdit;},onEditChange,beginEdit,suspendEdit,resumeEdit,getSuspendedEdit,clearSuspendedEdits,cancelEdit,ensureRequestHook,fiber, providers, service, authService, cloudCodeService, retrieveUserQuotaSummary, projectService, pinProjectsInSidebar, createProjectsFromDroppedEntries, loginSession, onLoginSessionChange, cancelAccountLogin, startAccountLogin, reconnectSshWindow, wrap, store, subscribeStore, router, overview, capabilities, parseModelEffortLabel, modelEffortOptions, allModelEffortFamilies, selectModelEffort, isAutoCommitConversation, executionState, runningConversationIds, runningConversations, unreadCount, unreadConversations, conversationSummary, conversationDirectory, subagents, openSubagent, focusSideQuestion, composerCascadeId, fileTreeEntry, findComposer, composerAttachments, composerSupportsTextAttach, canAttachMention, attachFilesToComposer, attachFileToComposer, setEnabled, setContextLimit, installPage, renameConversation, setConversationUnread, setConversationPinned, setConversationArchived, stopConversation, deleteConversation, userMessage, extractFinalResponseFromSteps, finalResponseText, navigateTurn, replaceText, editAndResend,
+    dispose(){disposed=true;liveActivityByConv.clear();optimisticTitles.clear();optimisticUnread.clear();trackedSideQuestions.clear();storeListeners.clear();suspendedEdits.clear();cancelEdit({restoreDraft:false});editListeners.clear();if(sendService&&originalSend)sendService.sendUserCascadeMessage=originalSend;if(originalResolve)writeNativeHook(hookNames.resolve,originalResolve);} };
   try { if (pageSource()) installRequestOverrides(); } catch {}
 })();

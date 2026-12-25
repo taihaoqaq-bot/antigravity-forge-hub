@@ -3,34 +3,40 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { atomicWriteJson } from './atomic-fs.mjs';
 import { DEFAULT_PROXY_BYPASS, isValidProxyBypass, isValidProxyUrl, normalizeProxyBypass, normalizeProxyUrl } from './proxy.mjs';
-
-import { SUPPORTED_LANGUAGES, matchLocale } from './locales/index.mjs';
 import { CURRENCIES, CURRENCY_META } from './pricing.mjs';
-export { SUPPORTED_LANGUAGES, CURRENCIES, CURRENCY_META };
+
+export const LANGUAGE_LABELS = Object.freeze({
+  'zh-CN': '简体中文',
+  en: 'English'
+});
+export const SUPPORTED_LANGUAGES = Object.freeze(Object.keys(LANGUAGE_LABELS));
+export { CURRENCIES, CURRENCY_META };
+
+export function matchLocale(raw) {
+  const tag = String(raw || '').split(/[.@]/)[0].trim().replaceAll('_', '-').toLowerCase();
+  return /^zh(?:-|$)/.test(tag) ? 'zh-CN' : 'en';
+}
 
 export const OVERVIEW_RANGE_OPTIONS = Object.freeze(['weeklyQuota', 'today', '24h', 'yesterday', 'week', 'month', '30d', 'all']);
 export const PRICING_MODES = Object.freeze(['standard', 'promo']);
 export const TOKEN_UNITS = Object.freeze(['compact', 'zh']);
 export const USER_BUBBLE_PRESETS = Object.freeze(['accent', 'slate', 'ocean', 'sage', 'sand', 'plum', 'custom']);
 export const COMPOSER_INDICATOR_TONES = Object.freeze(['semantic', 'muted']);
-export const THINKING_TRANSLATE_ENGINES = Object.freeze(['free', 'ai']);
-export const THINKING_DISPLAY_MODES = Object.freeze(['replace', 'bilingual']);
-export const THINKING_TRIGGER_MODES = Object.freeze(['auto', 'manual']);
-export const AUTO_ALLOW_SCOPES = Object.freeze(['once', 'session']);
 export const AUTO_SWITCH_QUOTA_GROUPS = Object.freeze(['any', 'active', 'gemini', 'claude']);
 export const UPDATE_CHANNELS = Object.freeze(['stable', 'beta']);
-export const EXTERNAL_PERMISSIONS = Object.freeze(['read-only', 'workspace-write', 'workspace-exec', 'full-access']);
 export const FORGE_COMPACT_THRESHOLDS = Object.freeze([60, 65, 70]);
 export const FORGE_WORKFLOW_MODES = Object.freeze(['balanced', 'strict', 'light']);
 export const SETTINGS_EXPORT_FORMAT = 'ag-forge-settings';
 export const COMPATIBLE_SETTINGS_EXPORT_FORMATS = new Set(['ag-forge-settings', 'agy-powertools-settings']);
 export const SETTINGS_EXPORT_SCHEMA_VERSION = 1;
 export const SETTINGS_IMPORT_MAX_BYTES = 128 * 1024;
-export const NON_PORTABLE_SETTING_KEYS = new Set(['enabled', 'multiAccount', 'autoSwitchAccount', 'autoSwitchQuotaGroup', 'autoAllow', 'proxyManageShortcuts', 'syncEnabled', 'syncDir', 'syncDeviceName', 'syncSshHosts', 'betaThinkingTranslate', 'betaActivityTranslate', 'betaSidebarTitleTranslate', 'betaComposerPredict', 'betaAiModel', 'betaAiTranslateModel', 'betaAiPredictModel', 'externalSubagents', 'externalWorkerTarget', 'externalPermission', 'externalCodexEffort', 'externalCodexServiceTier']);
+export const NON_PORTABLE_SETTING_KEYS = new Set([
+  'enabled', 'multiAccount', 'autoSwitchAccount', 'autoSwitchQuotaGroup',
+  'proxyManageShortcuts', 'syncEnabled', 'syncDir', 'syncDeviceName', 'syncSshHosts'
+]);
 const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/;
 const CONTROL_CHARS_RE = /[\u0000-\u001f\u007f]/;
 const SYNC_SSH_HOST_UNSAFE_RE = /[\x00-\x20\x7f`'"\\;$|&<>]/;
-const BETA_CONTROL_RE = /[\x00-\x1f\x7f]/;
 
 function splitSyncSshHosts(raw) {
   return String(raw || '')
@@ -58,35 +64,6 @@ function normalizeSyncSshHosts(value) {
   return out.join(', ');
 }
 
-function isValidBetaAiModel(value) {
-  return typeof value === 'string' && value.length <= 240 && !BETA_CONTROL_RE.test(value);
-}
-
-const EXTERNAL_TARGET_MAX_LENGTH = 200;
-const EXTERNAL_CODEX_EFFORT_RE = /^[a-zA-Z0-9_-]{0,32}$/;
-const EXTERNAL_CODEX_SERVICE_TIER_RE = /^[a-zA-Z0-9_-]{0,32}$/;
-
-function isValidExternalWorkerTarget(value) {
-  if (typeof value !== 'string' || value.length > 256 || BETA_CONTROL_RE.test(value)) return false;
-  return value.trim().length <= EXTERNAL_TARGET_MAX_LENGTH;
-}
-
-function isValidExternalCodexEffort(value) {
-  if (typeof value !== 'string' || value.length > 64 || BETA_CONTROL_RE.test(value)) return false;
-  return EXTERNAL_CODEX_EFFORT_RE.test(value.trim());
-}
-
-function isValidExternalCodexServiceTier(value) {
-  if (typeof value !== 'string' || value.length > 64 || BETA_CONTROL_RE.test(value)) return false;
-  return EXTERNAL_CODEX_SERVICE_TIER_RE.test(value.trim());
-}
-
-const PASTE_COLLAPSE_MIN_THRESHOLD = 200;
-const PASTE_COLLAPSE_MAX_THRESHOLD = 100000;
-function clampPasteCollapseThreshold(value) {
-  return Math.min(PASTE_COLLAPSE_MAX_THRESHOLD, Math.max(PASTE_COLLAPSE_MIN_THRESHOLD, Math.round(value)));
-}
-
 export function detectSystemLanguage({ locale, env = process.env } = {}) {
   const candidates = [
     locale,
@@ -107,24 +84,131 @@ export const DEFAULT_LANGUAGE = detectSystemLanguage();
 
 export const DEFAULT_SETTINGS = Object.freeze({
   enabled: true,
-  customCssEnabled: false,
   sshCommandPaste: true,
-  pasteCollapse: false,
-  pasteCollapseThreshold: 2000,
   sidebarFolderDrop: true,
   sidebarFolderDropPin: false,
-  customFont: '', customFontWeight: 0,
-  compact: true, userBubbleTint: false, userBubblePreset: 'accent', userBubbleColor: '#2F75C3', userBubbleStrength: 20, contextRing: true, speedStats: true, composerIndicatorTone: 'semantic', composerIndicatorCompact: false, composerQuota: false, composerQuotaWindow: 'auto', timing: true, toolDetails: true, turnMeta: false,
-  messageEdit: true, fileContextMenu: true, sessionSearch: true, autoAllow: false, autoAllowScope: 'once', autoAllowTurboOnly: true, progress: true, progressOrb: true, overviewQuota: false, overviewCodexQuota: false, titlebarQuickPanel: true, composerStatusAura: false, composerEffortBar: false, subagentTelemetry: true, keepOverviewOpen:true, taskbarBadge:true, macAutoRelaunch:true, autoCheckUpdates:false, autoInstallUpdates:false, updateChannel:'stable', multiAccount:false, accountSwitcher:true, accountViewMode:'list', accountQuotaWindow:'5h', autoSwitchAccount:false, autoSwitchQuotaGroup:'any', proxyEnabled:false, proxyUrl:'', proxyBypass:DEFAULT_PROXY_BYPASS, proxyForceHttp1:false, proxyManageShortcuts:true, syncEnabled:false, syncDir:'', syncDeviceName:'', syncSshHosts:'', syncPrivacyMode:false, syncSharedQuotaPool:false, stageUpdates:true, language: DEFAULT_LANGUAGE, overviewRange: 'weeklyQuota', pricingMode: 'standard', tokenUnit: 'compact', currency: 'USD', contextLimit: 0,
-  betaThinkingTranslate: false, betaActivityTranslate: false, betaSidebarTitleTranslate: false, betaThinkingEngine: 'free', betaThinkingDisplay: 'replace', betaThinkingTrigger: 'auto', betaComposerPredict: false, betaAiModel: '', betaAiTranslateModel: '', betaAiPredictModel: '',
+  compact: true,
+  userBubbleTint: false,
+  userBubblePreset: 'accent',
+  userBubbleColor: '#2F75C3',
+  userBubbleStrength: 20,
+  contextRing: true,
+  speedStats: true,
+  composerIndicatorTone: 'semantic',
+  composerIndicatorCompact: false,
+  composerQuota: false,
+  composerQuotaWindow: 'auto',
+  turnMeta: false,
+  messageEdit: true,
+  fileContextMenu: true,
+  progress: true,
+  progressOrb: true,
+  overviewQuota: false,
+  overviewCodexQuota: false,
+  titlebarQuickPanel: true,
+  composerStatusAura: false,
+  composerEffortBar: false,
+  subagentTelemetry: true,
+  macAutoRelaunch: true,
+  autoCheckUpdates: false,
+  autoInstallUpdates: false,
+  updateChannel: 'stable',
+  multiAccount: false,
+  accountSwitcher: true,
+  accountViewMode: 'list',
+  accountQuotaWindow: '5h',
+  autoSwitchAccount: false,
+  autoSwitchQuotaGroup: 'any',
+  proxyEnabled: false,
+  proxyUrl: '',
+  proxyBypass: DEFAULT_PROXY_BYPASS,
+  proxyForceHttp1: false,
+  proxyManageShortcuts: true,
+  syncEnabled: false,
+  syncDir: '',
+  syncDeviceName: '',
+  syncSshHosts: '',
+  syncPrivacyMode: false,
+  syncSharedQuotaPool: false,
+  language: DEFAULT_LANGUAGE,
+  overviewRange: 'weeklyQuota',
+  pricingMode: 'standard',
+  tokenUnit: 'compact',
+  currency: 'USD',
+  contextLimit: 0,
   bundledRules: true,
-  externalSubagents: false, externalWorkerTarget: '', externalPermission: 'read-only', externalCodexEffort: '', externalCodexServiceTier: '',
-  forgeSessionProbeEnabled: true, forgeCompactThreshold: 65, forgeWorkflowMode: 'balanced'
+  forgeSessionProbeEnabled: true,
+  forgeCompactThreshold: 65,
+  forgeWorkflowMode: 'balanced'
 });
-const validSetting = (key,value) => key === 'customFontWeight' ? [0,300,400,500,600,700].includes(value) : key === 'customFont' ? (typeof value === 'string' && value.length <= 128 && !/[;{}\\<>\u0000-\u001f\u007f-\u009f\u2028\u2029]/.test(value)) : key === 'pasteCollapseThreshold' ? (typeof value === 'number' && Number.isFinite(value)) : key === 'syncDir' ? (typeof value === 'string' && value.length <= 512 && !CONTROL_CHARS_RE.test(value)) : key === 'syncDeviceName' ? (typeof value === 'string' && value.length <= 64 && !CONTROL_CHARS_RE.test(value)) : key === 'syncSshHosts' ? isValidSyncSshHosts(value) : key === 'language' ? SUPPORTED_LANGUAGES.includes(value) : key === 'overviewRange' ? OVERVIEW_RANGE_OPTIONS.includes(value) : key === 'pricingMode' ? PRICING_MODES.includes(value) : key === 'tokenUnit' ? TOKEN_UNITS.includes(value) : key === 'currency' ? CURRENCIES.includes(value) : key === 'userBubblePreset' ? USER_BUBBLE_PRESETS.includes(value) : key === 'userBubbleColor' ? (typeof value === 'string' && HEX_COLOR_RE.test(value.trim())) : key === 'userBubbleStrength' ? (Number.isInteger(value) && value >= 10 && value <= 100) : key === 'accountViewMode' ? ['list','card'].includes(value) : key === 'accountQuotaWindow' ? ['5h','weekly'].includes(value) : key === 'autoSwitchQuotaGroup' ? AUTO_SWITCH_QUOTA_GROUPS.includes(value) : key === 'composerQuotaWindow' ? ['auto','5h','weekly','both'].includes(value) : key === 'composerIndicatorTone' ? COMPOSER_INDICATOR_TONES.includes(value) : key === 'contextLimit' ? [0,256000,500000,1000000].includes(value) : key === 'proxyUrl' ? isValidProxyUrl(value) : key === 'proxyBypass' ? isValidProxyBypass(value) : key === 'autoAllowScope' ? AUTO_ALLOW_SCOPES.includes(value) : key === 'updateChannel' ? UPDATE_CHANNELS.includes(value) : key === 'betaThinkingEngine' ? THINKING_TRANSLATE_ENGINES.includes(value) : key === 'betaThinkingDisplay' ? THINKING_DISPLAY_MODES.includes(value) : key === 'betaThinkingTrigger' ? THINKING_TRIGGER_MODES.includes(value) : (key === 'betaAiModel' || key === 'betaAiTranslateModel' || key === 'betaAiPredictModel') ? isValidBetaAiModel(value) : key === 'externalWorkerTarget' ? isValidExternalWorkerTarget(value) : key === 'externalPermission' ? EXTERNAL_PERMISSIONS.includes(value) : key === 'externalCodexEffort' ? isValidExternalCodexEffort(value) : key === 'externalCodexServiceTier' ? isValidExternalCodexServiceTier(value) : key === 'forgeCompactThreshold' ? (typeof value !== 'boolean' && value !== null && value !== '' && FORGE_COMPACT_THRESHOLDS.includes(Number(value))) : key === 'forgeWorkflowMode' ? FORGE_WORKFLOW_MODES.includes(value) : typeof value === 'boolean';
-const coerceSetting = (key, value) => key === 'customFont' || key === 'syncDir' || key === 'syncDeviceName' ? value.trim() : key === 'pasteCollapseThreshold' ? clampPasteCollapseThreshold(value) : key === 'syncSshHosts' ? normalizeSyncSshHosts(value) : key === 'proxyUrl' ? (normalizeProxyUrl(value) || '') : key === 'proxyBypass' ? (normalizeProxyBypass(value) || DEFAULT_PROXY_BYPASS) : key === 'userBubbleColor' ? value.trim().toUpperCase() : key === 'forgeCompactThreshold' ? Number(value) : (key === 'betaAiModel' || key === 'betaAiTranslateModel' || key === 'betaAiPredictModel' || key === 'externalWorkerTarget' || key === 'externalCodexEffort' || key === 'externalCodexServiceTier') ? value.trim() : value;
+
+const validSetting = (key, value) => key === 'syncDir'
+  ? (typeof value === 'string' && value.length <= 512 && !CONTROL_CHARS_RE.test(value))
+  : key === 'syncDeviceName'
+    ? (typeof value === 'string' && value.length <= 64 && !CONTROL_CHARS_RE.test(value))
+    : key === 'syncSshHosts'
+      ? isValidSyncSshHosts(value)
+      : key === 'language'
+        ? (SUPPORTED_LANGUAGES.includes(value) || value === 'zh-TW')
+        : key === 'overviewRange'
+          ? OVERVIEW_RANGE_OPTIONS.includes(value)
+          : key === 'pricingMode'
+            ? PRICING_MODES.includes(value)
+            : key === 'tokenUnit'
+              ? TOKEN_UNITS.includes(value)
+              : key === 'currency'
+                ? CURRENCIES.includes(value)
+                : key === 'userBubblePreset'
+                  ? USER_BUBBLE_PRESETS.includes(value)
+                  : key === 'userBubbleColor'
+                    ? (typeof value === 'string' && HEX_COLOR_RE.test(value.trim()))
+                    : key === 'userBubbleStrength'
+                      ? (Number.isInteger(value) && value >= 10 && value <= 100)
+                      : key === 'accountViewMode'
+                        ? ['list', 'card'].includes(value)
+                        : key === 'accountQuotaWindow'
+                          ? ['5h', 'weekly'].includes(value)
+                          : key === 'autoSwitchQuotaGroup'
+                            ? AUTO_SWITCH_QUOTA_GROUPS.includes(value)
+                            : key === 'composerQuotaWindow'
+                              ? ['auto', '5h', 'weekly', 'both'].includes(value)
+                              : key === 'composerIndicatorTone'
+                                ? COMPOSER_INDICATOR_TONES.includes(value)
+                                : key === 'contextLimit'
+                                  ? [0, 256000, 500000, 1000000].includes(value)
+                                  : key === 'proxyUrl'
+                                    ? isValidProxyUrl(value)
+                                    : key === 'proxyBypass'
+                                      ? isValidProxyBypass(value)
+                                      : key === 'updateChannel'
+                                        ? UPDATE_CHANNELS.includes(value)
+                                        : key === 'forgeCompactThreshold'
+                                          ? (typeof value !== 'boolean' && value !== null && value !== '' && FORGE_COMPACT_THRESHOLDS.includes(Number(value)))
+                                          : key === 'forgeWorkflowMode'
+                                            ? FORGE_WORKFLOW_MODES.includes(value)
+                                            : typeof value === 'boolean';
+
+const coerceSetting = (key, value) => key === 'syncDir' || key === 'syncDeviceName'
+  ? value.trim()
+  : key === 'syncSshHosts'
+    ? normalizeSyncSshHosts(value)
+    : key === 'language'
+      ? (value === 'zh-TW' ? 'zh-CN' : value)
+      : key === 'proxyUrl'
+        ? (normalizeProxyUrl(value) || '')
+        : key === 'proxyBypass'
+          ? (normalizeProxyBypass(value) || DEFAULT_PROXY_BYPASS)
+          : key === 'userBubbleColor'
+            ? value.trim().toUpperCase()
+            : key === 'forgeCompactThreshold'
+              ? Number(value)
+              : value;
+
 export function normalizeSettings(value = {}) {
-  return Object.fromEntries(Object.entries(DEFAULT_SETTINGS).map(([key, fallback]) => [key, validSetting(key,value[key]) ? coerceSetting(key,value[key]) : (Array.isArray(fallback) ? [...fallback] : fallback)]));
+  return Object.fromEntries(Object.entries(DEFAULT_SETTINGS).map(([key, fallback]) => [
+    key,
+    validSetting(key, value[key]) ? coerceSetting(key, value[key]) : (Array.isArray(fallback) ? [...fallback] : fallback)
+  ]));
 }
 
 export function stripProxyUrlCredentials(raw) {
@@ -250,7 +334,7 @@ export function createSettingsStore(directory = join(homedir(), '.gemini', 'anti
     set(patch) {
       if (!patch || typeof patch !== 'object' || Array.isArray(patch)) throw new Error('设置格式无效');
       for (const [key, value] of Object.entries(patch)) {
-        if (!Object.hasOwn(DEFAULT_SETTINGS, key) || !validSetting(key,value)) throw new Error('设置选项无效');
+        if (!Object.hasOwn(DEFAULT_SETTINGS, key) || !validSetting(key, value)) throw new Error('设置选项无效');
       }
       const value = normalizeSettings({ ...this.get(), ...patch });
       atomicWriteJson(path, value);

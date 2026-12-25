@@ -61,7 +61,7 @@ if (isDirectRun) {
     syncForgeWorkflowSettings(settings.get(), { home: paths.home, sidecarDataDir: layout.sidecarDataDir, env: process.env });
   } catch {}
 
-  const version = JSON.parse(readFileSync(join(PLUGIN_ROOT, 'package.json'), 'utf8')).version || '2.4.0';
+  const version = JSON.parse(readFileSync(join(PLUGIN_ROOT, 'package.json'), 'utf8')).version || '2.5.0';
   updateStatus(paths.home, version);
 
   const remoteSsh = isRemoteSshEnvironment();
@@ -276,23 +276,9 @@ if (isDirectRun) {
       return verifyRelaunchStarted(scheduled, { dataDir: layout.pluginDataDir });
     },
     onSetSettings: patch => {
-      const prev = settings.get();
       const nextPatch = patch && typeof patch === 'object' && !Array.isArray(patch) ? { ...patch } : patch;
-      if (
-        Object.hasOwn(DEFAULT_SETTINGS, 'betaSidebarTitleTranslateSince') &&
-        nextPatch &&
-        nextPatch.betaSidebarTitleTranslate === true &&
-        !prev.betaSidebarTitleTranslate &&
-        !(Number(nextPatch.betaSidebarTitleTranslateSince) > 0)
-      ) {
-        nextPatch.betaSidebarTitleTranslateSince = Date.now();
-      }
       const next = settings.set(nextPatch);
       try { syncForgeWorkflowSettings(next, { home: paths.home, sidecarDataDir: layout.sidecarDataDir, env: process.env }); } catch {}
-      if (stopRuntime) {
-        if (prev.betaThinkingTranslate && !next.betaThinkingTranslate) stopRuntime.purgeTranslateCache?.();
-        stopRuntime.syncTitleRenamer?.();
-      }
       if (fxStore && next.currency && next.currency !== 'USD') void fxStore.refresh({ currency: next.currency }).catch(() => {});
       return next;
     },

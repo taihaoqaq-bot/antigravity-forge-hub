@@ -2,7 +2,6 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { atomicWriteJson } from './atomic-fs.mjs';
 import { createProxyFetcher, httpsRequestThroughProxy, resolveEffectiveProxyConfig, shouldBypassProxy } from './proxy.mjs';
-import { toZhTw } from './zh-tw.mjs';
 
 let systemProxyRead;
 let systemProxyExpiresAt = 0;
@@ -148,8 +147,7 @@ export function extractReleaseNotesForLanguage(rawNotes,language='en'){
     return {zh:clean(sections.zh),en:clean(sections.en)};
   };
   const {zh,en}=splitSections(text);
-  if(language==='zh-CN'&&zh)return zh;
-  if(language==='zh-TW'&&zh)return toZhTw(zh);
+  if((language==='zh-CN'||language==='zh-TW')&&zh)return zh;
   return en||text;
 }
 

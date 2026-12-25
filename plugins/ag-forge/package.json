@@ -1,7 +1,7 @@
 {
   "name": "ag-forge",
-  "version": "2.4.0",
-  "description": "All-in-one native Antigravity workbench (v2.40-v2.43+): built-in agy-fast batch accelerator, Prompt Cache TTL & weekly share, BM25 spill log search, pure-Node doctor, Skill security auditor & safe GitHub installer, trilingual (zh-CN/zh-TW/en) localization, overview quota & pricing, speed-popover effort slider, HyperOS 4 aura, no-TUN proxy, and CodeGraph/Graphify suite.",
+  "version": "2.5.0",
+  "description": "Lean all-in-one native Antigravity workbench (v2.40-v2.43+): built-in agy-fast batch accelerator, Prompt Cache TTL & weekly share, BM25 spill log search, pure-Node doctor, overview quota & pricing, speed-popover effort slider, HyperOS 4 aura, no-TUN proxy, and CodeGraph/Graphify suite with native-duplicate modules removed.",
   "private": true,
   "license": "MIT",
   "repository": {

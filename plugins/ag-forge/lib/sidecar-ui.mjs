@@ -3,8 +3,7 @@ import { createServer } from 'node:http';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { getLocalePack, SUPPORTED_LANGUAGES } from './locales/index.mjs';
-import { toZhTw } from './zh-tw.mjs';
+import { SUPPORTED_LANGUAGES } from './settings.mjs';
 
 function findPreloadJs(env) {
   const candidates = [
@@ -50,12 +49,12 @@ function buildLocalizedCopy() {
     compatTitleFallback: '检测到 Antigravity 升级导致原生工作台暂不兼容',
     compatDesc: '客户端升级后部分原生界面组件发生变化，左侧栏 AG Forge 入口暂时无法挂载。可在此处检查更新或前往发布页下载适配版本。',
     activeTitle: 'AG Forge 运行正常',
-    activeDesc: '原生工作台、概览额度与价格看板、速率弹窗推理强度拉伸条、插件与技能管理、澎湃 OS 4 状态荧光、累计 Token 与免 TUN 代理均已就绪。完整设置请点击左侧栏「AG Forge」。',
+    activeDesc: '原生工作台、概览额度与价格看板、速率弹窗推理强度拉伸条、澎湃 OS 4 状态荧光、累计 Token 与免 TUN 代理均已就绪。完整设置请点击左侧栏「AG Forge」。',
     disabledTitle: 'AG Forge 原生增强当前已暂停',
     disabledDesc: '可在左侧栏「AG Forge → 设置」中重新开启总开关。',
     sshTitle: '当前处于 SSH 远端模式',
     sshDesc: '远端主机无本地桌面调试接口。请在本地桌面端启用 AG Forge，开启本地客户端后即可增强并同步远端会话统计。',
-    fullHint: '完整工作台（概览 / 图谱 / 速率强度滑块 / 插件与技能 / 澎湃荧光 / 免 TUN）：点击左侧栏 AG Forge',
+    fullHint: '完整工作台（概览 / 图谱 / 速率强度滑块 / 澎湃荧光 / 免 TUN）：点击左侧栏 AG Forge',
     relaunch: '立即重启启用',
     relaunchProxy: '带代理重启启用',
     proxyPendingDesc: '已开启免 TUN 本地代理但当前窗口尚未生效，点击下方按钮可带完整代理参数重启 Antigravity。',
@@ -112,13 +111,6 @@ function buildLocalizedCopy() {
       failed: '当前不支持 Sidecar 内覆盖安装，请前往 GitHub Releases。'
     }
   };
-  const tw = {};
-  for (const [k, v] of Object.entries(zh)) {
-    if (typeof v === 'string') tw[k] = toZhTw(v);
-    else if (v && typeof v === 'object') {
-      tw[k] = Object.fromEntries(Object.entries(v).map(([sk, sv]) => [sk, toZhTw(sv)]));
-    }
-  }
   const en = {
     brand: 'AG Forge',
     legacyTitle: 'Legacy Agy Powertools is still enabled',
@@ -130,12 +122,12 @@ function buildLocalizedCopy() {
     compatTitleFallback: 'Client update requires binding update',
     compatDesc: 'Some native bindings changed after update. Check releases below for a compatible build.',
     activeTitle: 'AG Forge is active',
-    activeDesc: 'Native workbench, unified quota & pricing overview, speed-popover effort slider, plugins & skills manager, HyperOS 4 aura, session tokens, and no-TUN proxy are active. Open "AG Forge" in the left sidebar for full controls.',
+    activeDesc: 'Native workbench, unified quota & pricing overview, speed-popover effort slider, HyperOS 4 aura, session tokens, and no-TUN proxy are active. Open "AG Forge" in the left sidebar for full controls.',
     disabledTitle: 'AG Forge native UI is paused',
     disabledDesc: 'Re-enable the master toggle under AG Forge → Settings.',
     sshTitle: 'SSH Remote window',
     sshDesc: 'No local desktop debugging interface on remote host. Run AG Forge on your local desktop to enhance SSH windows.',
-    fullHint: 'Full workbench (Overview / Forge & Graph / Effort Slider / Plugins & Skills / HyperOS Aura / No-TUN): click AG Forge in left sidebar',
+    fullHint: 'Full workbench (Overview / Forge & Graph / Effort Slider / HyperOS Aura / No-TUN): click AG Forge in left sidebar',
     relaunch: 'Relaunch now',
     relaunchProxy: 'Relaunch with proxy',
     proxyPendingDesc: 'No-TUN proxy is configured but not active in this window yet. Relaunch to apply.',
@@ -192,14 +184,14 @@ function buildLocalizedCopy() {
       failed: 'Please upgrade via GitHub Releases.'
     }
   };
-  return { 'zh-CN': zh, 'zh-TW': tw, en };
+  return { 'zh-CN': zh, en };
 }
 
-export function renderAuxPaneHtml({ version = '2.4.0', language = 'zh-CN' } = {}) {
+export function renderAuxPaneHtml({ version = '2.5.0', language = 'zh-CN' } = {}) {
   const initialLang = SUPPORTED_LANGUAGES.includes(language) ? language : 'zh-CN';
   const copyMap = buildLocalizedCopy();
   const safeCopyJson = JSON.stringify(copyMap).replace(/</g, '\\u003c');
-  const safeVerJson = JSON.stringify(String(version || '2.4.0')).replace(/</g, '\\u003c');
+  const safeVerJson = JSON.stringify(String(version || '2.5.0')).replace(/</g, '\\u003c');
   const safeLangJson = JSON.stringify(initialLang).replace(/</g, '\\u003c');
   return `<!doctype html>
 <html lang="${initialLang}">
@@ -776,7 +768,7 @@ function sendJson(res, statusCode, payload) {
 export function startSidecarWebUi({
   port = Number(process.env.ANTIGRAVITY_SIDECAR_WEB_PORT || 0),
   token = process.env.ANTIGRAVITY_SIDECAR_UI_TOKEN || '',
-  version = '2.4.0',
+  version = '2.5.0',
   getStatus,
   onRelaunch,
   onSetSettings,

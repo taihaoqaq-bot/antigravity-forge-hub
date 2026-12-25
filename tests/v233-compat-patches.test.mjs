@@ -9,7 +9,7 @@ import vm from 'node:vm';
 
 import { isHubTarget, nativeSource } from '../plugins/ag-forge/lib/native-host.mjs';
 import { readLocalBundle } from '../plugins/ag-forge/lib/native-cache.mjs';
-import { getLocalePack, SUPPORTED_LANGUAGES } from '../plugins/ag-forge/lib/locales/index.mjs';
+import { SUPPORTED_LANGUAGES } from '../plugins/ag-forge/lib/settings.mjs';
 import { buildCleanTargetEnv, runRelaunchWorkerCli } from '../plugins/ag-forge/lib/relaunch-worker.mjs';
 import { renderAuxPaneHtml } from '../plugins/ag-forge/lib/sidecar-ui.mjs';
 import { parseUpdateFocus, readProgress } from '../plugins/ag-forge/lib/progress.mjs';
@@ -18,49 +18,37 @@ import { createQuotaTracker } from '../plugins/ag-forge/lib/quota.mjs';
 import { modelIdentity } from '../plugins/ag-forge/lib/dashboard.mjs';
 import { collectPackage } from '../plugins/ag-forge/lib/package.mjs';
 
-test('v2.3.3 P1-A: nativeSource compiles cleanly, hooks nativeContextMenu, and tracks renderHealthy', () => {
+test('v2.43+ P1-A: nativeSource compiles cleanly, limits internal closure hook to resolve only, and tracks renderHealthy', () => {
   const src = nativeSource('https://127.0.0.1:42100', ['HC', 'Uy'], {
     settingsObj: { enabled: true, language: 'zh-CN' },
     readBindingHints: true
   });
   assert.doesNotThrow(() => new vm.Script(src), 'nativeSource must be syntactically valid JS');
-  assert.ok(src.includes('names.nativeContextMenu'), 'hookVarsFor must include nativeContextMenu');
+  assert.ok(src.includes("const required=['resolve']"), 'hookVarsFor must only require resolve');
+  assert.ok(!src.includes('names.nativeContextMenu'), 'retired nativeContextMenu hook must not be bundled');
+  assert.ok(!src.includes("['resolve','segment']"), 'retired segment hook must not be bundled');
   assert.ok(src.includes('renderHealthy'), 'restore guard must check renderHealthy');
   assert.ok(src.includes('readCachedNativeQuotaSummary'), 'cached quota reader must be bundled');
   assert.ok(src.includes("options?.path||'/ag-forge'"), 'AG Forge /ag-forge route factory must be preserved');
 });
 
-test('v2.43 P1-B: i18n stays lean trilingual, localizes v2.43 labels/patterns, and yields when native chrome.i18n matches', () => {
+test('v2.43+ P1-B: i18n is panel-only bilingual (zh-CN/en) with zero native client DOM MutationObserver hijacking', () => {
   const i18nSrc = readFileSync(new URL('../plugins/ag-forge/lib/native-i18n.js', import.meta.url), 'utf8');
-  let mockNativeLocale = 'en';
-  const sandbox = {
-    globalThis: {},
-    chrome: { i18n: { getUILanguage: () => mockNativeLocale } },
-    document: {
-      body: null,
-      createTreeWalker: () => ({ nextNode: () => null }),
-      querySelectorAll: () => []
-    },
-    NodeFilter: { SHOW_TEXT: 4, SHOW_ELEMENT: 1, FILTER_ACCEPT: 1, FILTER_REJECT: 2 },
-    MutationObserver: class { observe() {} disconnect() {} },
-    localStorage: { getItem: () => null, setItem: () => {} }
-  };
+  assert.ok(!i18nSrc.includes('MutationObserver'), 'native-i18n.js must not observe or mutate native client DOM');
+  assert.ok(!i18nSrc.includes('createTreeWalker'), 'native-i18n.js must not walk native client DOM');
+  const sandbox = { globalThis: {} };
   sandbox.globalThis = sandbox;
   sandbox.__agyInitialSettings = { enabled: true, language: 'zh-CN' };
   vm.runInNewContext(i18nSrc, sandbox);
 
-  assert.deepEqual([...SUPPORTED_LANGUAGES], ['zh-CN', 'zh-TW', 'en']);
-  assert.equal(getLocalePack('fr'), null);
-  assert.equal(sandbox.__agyI18n.t('Fork in Current Folder', 'zh-CN'), '在当前文件夹创建分支');
-  assert.equal(sandbox.__agyI18n.t('Fork in New Git Worktree', 'zh-CN'), '在新 Git 工作树创建分支');
-  assert.equal(sandbox.__agyI18n.t('Customize Sidebar', 'zh-CN'), '自定义侧栏');
-  assert.equal(sandbox.__agyI18n.t('Turn 113 of 113', 'zh-CN'), '第 113 / 113 轮');
-  assert.equal(sandbox.__agyI18n.t('3/3 steps. Show plan', 'zh-CN'), '3/3 步 | 查看计划');
-
-  assert.equal(sandbox.__agyLocalization.nativeUiAlreadyLocalized('zh-CN'), false);
-  mockNativeLocale = 'zh-CN';
-  assert.equal(sandbox.__agyLocalization.nativeUiAlreadyLocalized('zh-CN'), true);
-  assert.equal(sandbox.__agyLocalization.nativeUiAlreadyLocalized('en'), false);
+  assert.deepEqual([...SUPPORTED_LANGUAGES], ['zh-CN', 'en']);
+  assert.equal(sandbox.__agyI18n.t('紧凑排版', 'zh-CN'), '紧凑排版');
+  assert.equal(sandbox.__agyI18n.t('紧凑排版', 'en'), 'Compact layout');
+  assert.equal(sandbox.__agyI18n.uiText('中文', 'English', 'zh-CN'), '中文');
+  assert.equal(sandbox.__agyI18n.uiText('中文', 'English', 'en'), 'English');
+  assert.equal(sandbox.__agyLocalization.language, 'zh-CN');
+  sandbox.__agyLocalization.apply('en');
+  assert.equal(sandbox.__agyLocalization.language, 'en');
 });
 
 test('v2.3.3 P1-C: relaunch-worker double-forks on AGY_RELAUNCH_DETACH_SELF and scrubs case-mixed proxy env', async () => {
@@ -378,6 +366,9 @@ test('v2.41 compat: native-bindings supports CompactTooltip + localized sidebarI
   assert.equal(r241.names.UP, 'UP');
   assert.equal(r241.names.menu, undefined);
   assert.equal(r241.names.sidebarItems, undefined);
+  assert.equal(r241.names.segment, undefined);
+  assert.equal(r241.names.nativeContextMenu, undefined);
+  assert.deepEqual(Object.keys(r241.bindings.names), ['resolve']);
 
   const rBoth = buildCtx({ tooltipName: 'CompactTooltip', legacySidebar: true, includeBothTooltips: true });
   assert.equal(rBoth.names.Sy, 'LegacyTip');
@@ -388,7 +379,7 @@ test('v2.41 compat: native-bindings supports CompactTooltip + localized sidebarI
   assert.ok(src.includes('recordCompatFailure'), 'nativeSource must record compat failure counts');
 });
 
-test('v2.43 native deduplication: removed conflicting theme presets, sidebar monitor, responseBranch, keepTurnOutline, and efficientIO at source', () => {
+test('v2.43+ native deduplication: removed conflicting features at source and yields contextRing to native indicator', () => {
   const uiSrc = readFileSync(new URL('../plugins/ag-forge/lib/native-ui.js', import.meta.url), 'utf8');
   const panelsSrc = readFileSync(new URL('../plugins/ag-forge/lib/native-panels.js', import.meta.url), 'utf8');
   const settingsSrc = readFileSync(new URL('../plugins/ag-forge/lib/settings.mjs', import.meta.url), 'utf8');
@@ -408,7 +399,21 @@ test('v2.43 native deduplication: removed conflicting theme presets, sidebar mon
     'composerWorkingBeam',
     'composerQuotaHalo',
     'OverviewPinButton',
-    'pinOverview'
+    'pinOverview',
+    'ExtensionsManagerPanel',
+    'NativeSearchEnhancer',
+    'installAutoAllow',
+    'BetaCustomAiSection',
+    'ExternalSubagentsSection',
+    'SubagentWorkspaceView',
+    'CustomFontSetting',
+    'CustomCssSetting',
+    'syncTaskbarBadge',
+    'followOverview',
+    'setStageUpdates',
+    'localizedNativeContextMenu',
+    'swarmI18nSource',
+    'pasteCollapse'
   ]) {
     assert.ok(!uiSrc.includes(sym), `native-ui.js must not contain ${sym}`);
     assert.ok(!panelsSrc.includes(sym), `native-panels.js must not contain ${sym}`);
@@ -416,6 +421,7 @@ test('v2.43 native deduplication: removed conflicting theme presets, sidebar mon
     assert.ok(!hostSrc.includes(sym), `native-host.mjs must not contain ${sym}`);
   }
   assert.ok(uiSrc.includes('const AURA_PALETTES =') && uiSrc.includes('function buildRoundedCardPath('), 'ComposerStatusAura helpers must remain defined');
+  assert.ok(uiSrc.includes('hasNativeContextIndicator') && uiSrc.includes('[data-testid="context-usage-indicator"]'), 'contextRing must yield when native context-usage-indicator is active');
 });
 
 test('v2.43 regression: overviewHostPanel is declared before resolveOverviewHost and Settings() renders all categories without ReferenceError', () => {
@@ -573,23 +579,11 @@ test('v2.43 regression: overviewHostPanel is declared before resolveOverviewHost
     progressOrb: true,
     overviewQuota: true,
     overviewCodexQuota: true,
-    timing: true,
-    toolDetails: true,
-    autoAllow: true,
-    pasteCollapse: true,
-    pasteCollapseThreshold: 2000,
     sidebarFolderDrop: true,
     autoSwitchAccount: true,
-    multiAccount: true,
-    betaThinkingTranslate: true,
-    betaThinkingEngine: 'free',
-    betaThinkingDisplay: 'replace',
-    betaThinkingTrigger: 'auto',
-    betaSidebarTitleTranslate: true,
-    betaComposerPredict: true,
-    externalSubagents: true
+    multiAccount: true
   };
-  for (const cat of ['general', 'beams', 'features', 'accounts', 'plugins', 'system', 'beta']) {
+  for (const cat of ['general', 'beams', 'features', 'accounts', 'system']) {
     assert.doesNotThrow(() => runSettings(allOn, cat), `Settings() category "${cat}" must render without error`);
   }
 });

@@ -78,7 +78,6 @@
     if(uniqueToasts.length===1){bindings.um=uniqueToasts[0].value;names.um=uniqueToasts[0].name;}
     find('HU',s=>s.includes('sourceTrajectoryStepInfo?.stepIndex')&&s.length<150);
     find('resolve',s=>s.includes('lookupCustomModelInfo')&&s.includes('customModelInfoOverride')&&s.includes('checkpointConfig=void 0')&&s.length<900);
-    find('segment',s=>s.includes('getStepRendererConfig:')&&s.includes('hasBeenCollapsed:')&&s.includes('leadingSteps:'));
     const schemas=[...new Map(entries.filter(e=>{try{return e.value&&typeof e.value==='object'&&Object.getOwnPropertyDescriptor(e.value,'CascadeConfigSchema')?.value;}catch{return false;}}).map(e=>[e.value,e])).values()];
     if(schemas.length===1){bindings.I=schemas[0].value;names.I=schemas[0].name;}else missing.push('protobuf schemas');
     const annSchemas=[...new Map(entries.filter(e=>{try{return e.value&&typeof e.value==='object'&&Object.getOwnPropertyDescriptor(e.value,'ConversationAnnotationsSchema')?.value;}catch{return false;}}).map(e=>[e.value,e])).values()];
@@ -96,7 +95,6 @@
     findOptional('Gy',s=>s.includes('.isCollapsed()')&&s.includes('.insertNodes(')&&s.includes('discrete:!0')&&s.length<300);
     findOptional('createProjectMsg',s=>s.includes('projectResources:{resources:')&&s.includes('isWorkspaceOnly:')&&s.includes('fileAccessPolicy:')&&s.length<400);
     findOptional('markdown',s=>s.includes('plannerResponse')&&s.includes('disableBrowserPreview:')&&s.includes('latexFeature'));
-    findOptional('nativeContextMenu',s=>s.includes('showContextMenu')&&s.includes('Failed to display native context menu')&&s.length<600);
     const clone=bindings.resolve&&body(bindings.resolve).match(/=([\w$]+)\([\w$]+\.CascadeConfigSchema,/);
     const cloneValue=clone&&entries.find(e=>e.name===clone[1])?.value;
     if(typeof cloneValue==='function'){bindings.tc=cloneValue;names.tc=clone[1];}else missing.push('protobuf clone');
@@ -107,7 +105,7 @@
     find('IJ',s=>s.includes('._dirtyElements')&&s.includes('._dirtyLeaves')&&s.includes('._parsed=!0')&&s.includes('JSON.parse'));
     find('LN',s=>s.includes('JSON.stringify')&&s.includes('version:1')&&(s.includes('contextScope')&&s.includes('chunk.case')||s.includes('singleParagraph')&&s.includes('type:"root"')));
     if(missing.length)throw Error('Antigravity compatibility: '+missing.join('; '));
-    bindings.names={resolve:names.resolve,segment:names.segment,nativeContextMenu:names.nativeContextMenu};
+    bindings.names={resolve:names.resolve};
     return {bindings,names};
   };
 })();

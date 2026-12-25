@@ -50,15 +50,14 @@ for (const file of jsFiles) {
   }
 }
 
-// 4. Lean trilingual locale verification (zh-CN / zh-TW / en; retired 10 bulky foreign packs)
-const localesDir = join(PLUGIN_ROOT, 'lib', 'locales');
-const localeMod = await import(pathToFileURL(join(localesDir, 'index.mjs')).href);
-assert.deepEqual([...localeMod.SUPPORTED_LANGUAGES], ['zh-CN', 'zh-TW', 'en'], 'AG Forge must stay lean trilingual (zh-CN/zh-TW/en)');
-const extraLocaleFiles = readdirSync(localesDir).filter(name => name.endsWith('.mjs') && name !== 'index.mjs');
-assert.deepEqual(extraLocaleFiles, [], `Unexpected bulky foreign locale files: ${extraLocaleFiles.join(', ')}`);
-const localeFiles = ['index.mjs'];
-const localeReport = { supported: localeMod.SUPPORTED_LANGUAGES };
-const baselineKeys = new Set(localeMod.SUPPORTED_LANGUAGES);
+// 4. Lean bilingual panel language verification (zh-CN / en; native client handles client UI i18n)
+const settingsMod = await import(pathToFileURL(join(PLUGIN_ROOT, 'lib', 'settings.mjs')).href);
+assert.deepEqual([...settingsMod.SUPPORTED_LANGUAGES], ['zh-CN', 'en'], 'AG Forge panels must stay lean bilingual (zh-CN/en)');
+assert.equal(existsSync(join(PLUGIN_ROOT, 'lib', 'locales')), false, 'Retired lib/locales directory must not exist');
+assert.equal(existsSync(join(PLUGIN_ROOT, 'lib', 'zh-tw.mjs')), false, 'Retired lib/zh-tw.mjs must not exist');
+const localeFiles = ['settings.mjs'];
+const localeReport = { supported: settingsMod.SUPPORTED_LANGUAGES };
+const baselineKeys = new Set(settingsMod.SUPPORTED_LANGUAGES);
 
 // 5. Compliance: pure ASCII filenames, MIT notices, no duplicate root skills/ag-host-bridge, no personal paths
 assert.equal(existsSync(join(REPO_ROOT, 'skills', 'ag-host-bridge')), false, 'Duplicate root skills/ag-host-bridge should not exist');
