@@ -74,15 +74,16 @@ jobs:
           $zip = "${{ steps.build.outputs.zip }}"
           $sha = "${{ steps.build.outputs.sha256 }}"
           $cnt = "${{ steps.build.outputs.files }}"
-          $notes = @"
-## AG Forge $tag
-
-- Archive: ``ag-forge-v$ver.zip`` ($cnt files)
-- SHA-256: ``$sha``
-- Marketplace manifest: https://raw.githubusercontent.com/${{ github.repository }}/main/marketplace.json
-
-See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for full release notes.
-"@
+          $bt = [char]96
+          $notes = @(
+            "## AG Forge $tag",
+            "",
+            "- Archive: ${bt}ag-forge-v$ver.zip${bt} ($cnt files)",
+            "- SHA-256: ${bt}$sha${bt}",
+            "- Marketplace manifest: https://raw.githubusercontent.com/${{ github.repository }}/main/marketplace.json",
+            "",
+            "See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for full release notes."
+          ) -join "`n"
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) {
             gh release upload $tag $zip --clobber
